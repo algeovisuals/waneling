@@ -94,6 +94,14 @@ button:focus-visible{outline:3px solid #ffc84a;outline-offset:2px}.pad button:fo
 #pause>div{gap:7px}#book{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#told{max-width:52em}#desc{font-size:11px;line-height:1.5;padding:11px;min-height:0;max-height:52cqh;overflow:auto;touch-action:pan-y}#grid{max-height:52cqh}#row{display:none}#tabs .b{min-height:40px}#mhead{top:calc(var(--st) + 18px)}#mkey{max-height:calc(100cqh - 160px);width:min(560px,calc(100% - 108px - var(--sl) - var(--sr)));display:grid;grid-template-columns:1fr 1fr;column-gap:10px}#mkey>b{grid-column:1/-1}#mcard{max-height:calc(100cqh - 160px)}.b{min-height:44px;padding:4px 8px}}
 @container stage (max-height:480px){#talk>div{min-height:96px;padding:12px}#face{width:62px;height:62px}#credits{gap:9px;justify-content:flex-start}}
 #xfer{position:absolute;inset:0;display:grid;place-items:center;background:#07060ff2;padding:calc(var(--st) + 10px) calc(var(--sr) + 18px) calc(var(--sb) + 10px) calc(var(--sl) + 18px);overflow:auto;touch-action:pan-y}#xfer>div{display:grid;gap:9px;grid-template-columns:1fr 1fr 1fr;width:min(560px,100%)}#xslot,#xmsg,#xtext,#xload{grid-column:1/-1}#xslot{font-weight:400;font-size:18px;color:#ffc84a;text-align:center}#xmsg{margin:0;min-height:3.4em;font-size:12px;line-height:1.7;text-align:center;white-space:pre-line}#xtext{font:16px/1.4 ui-monospace,monospace;background:#140c14;color:#d9dccb;border:0;border-radius:0;box-shadow:0 0 0 2px #6a431e;padding:9px;resize:none;-webkit-user-select:text;user-select:text;word-break:break-all}#xfer .b:disabled{opacity:.4}#xfer .b{font-size:12px}
+/* --- μεγάλη οθόνη (υπολογιστής) --- */
+.big #home nav{width:auto;grid-template-columns:repeat(6,calc(52px*var(--k)));column-gap:calc(7px*var(--k));gap:calc(2px*var(--k)) calc(7px*var(--k))}.big #home nav .w{width:calc(340px*var(--k));max-width:46cqw}
+.big #home .b{min-height:calc(38px*var(--k));font-size:calc(13px*var(--k));padding:calc(2px*var(--k)) 0}.big #home .b.hot{min-height:calc(62px*var(--k));font-size:calc(17px*var(--k));padding-bottom:calc(6px*var(--k))}.big #home .b small{font-size:calc(10px*var(--k))}
+.big #home .vol,.big #home .slot,.big #home .xfer{width:auto;height:calc(50px*var(--k));min-height:0;margin-top:calc(2px*var(--k));padding:0;font-size:0}
+.big #pause>div,.big #talk>div,.big #xfer>div,.big #shop>div,.big #travel>div,.big #mhead,.big #mkey,.big #mcard,.big #mlegend,.big #mtools,.big #mclose{zoom:var(--q)}
+.big #shop>div{width:min(780px,100%);gap:10px 16px;grid-template-columns:minmax(0,1.05fr) minmax(0,.6fr) minmax(0,.6fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"scene goods goods" "scene desc desc" "quip desc desc" "quip buy close"}.big #squip{align-self:center;grid-row:3/5;min-height:0}.big #scoins{right:auto;left:8px}
+.big #grid.beast{max-height:270px}.big #home .b small{font-size:calc(9.5px*var(--k))}
+.big #menu,.big #chart{width:calc(52px*var(--q));height:calc(52px*var(--q));background-size:calc(44px*var(--q)) calc(44px*var(--q))}.big #chart{top:calc(var(--st) + 6px + 54px*var(--q))}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#credits>*{animation:none;opacity:1}}
 </style>
 </head>
@@ -141,33 +149,33 @@ button:focus-visible{outline:3px solid #ffc84a;outline-offset:2px}.pad button:fo
 </nav></div>
 <div id="xfer" hidden><div><b id="xslot"></b><p id="xmsg" role="status"></p><textarea id="xtext" rows="3" hidden spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Progress code"></textarea><button id="xload" class="b hot" hidden></button><button id="xout" class="b">Export progress</button><button id="xin" class="b">Import progress</button><button id="xclose" class="b">Close</button></div></div>
 </div>
-<script src="world.js?v=202612241852"></script>
-<script src="art.js?v=202612241852"></script>
-<script src="audio.js?v=202612241852"></script>
+<script src="world.js?v=202612241859"></script>
+<script src="art.js?v=202612241859"></script>
+<script src="audio.js?v=202612241859"></script>
 <script>const $ = id => document.getElementById(id);</script>
-<script src="foes.js?v=202612241852"></script>
-<script src="foes2.js?v=202612241852"></script>
-<script src="quests.js?v=202612241852"></script>
-<script src="inventory.js?v=202612241852"></script>
-<script src="extras.js?v=202612241852"></script>
-<script src="town.js?v=202612241852"></script>
-<script src="hive.js?v=202612241852"></script>
-<script src="tailor.js?v=202612241852"></script>
-<script src="duel.js?v=202612241852"></script>
-<script src="hud.js?v=202612241852"></script>
-<script src="atlas.js?v=202612241852"></script>
-<script src="purse.js?v=202612241852"></script>
-<script src="arms.js?v=202612241852"></script>
-<script src="nearly.js?v=202612241852"></script>
-<script src="nearart.js?v=202612241852"></script>
-<script src="moments.js?v=202612241852"></script>
-<script src="village.js?v=202612241852"></script>
-<script src="runner.js?v=202612241852"></script>
-<script src="far.js?v=202612241852"></script>
-<script src="wardrobe.js?v=202612241852"></script>
-<script src="blend.js?v=202612241852"></script>
-<script src="menu.js?v=202612241852"></script>
-<script src="xfer.js?v=202612241852"></script>
-<script src="game.js?v=202612241852"></script>
+<script src="foes.js?v=202612241859"></script>
+<script src="foes2.js?v=202612241859"></script>
+<script src="quests.js?v=202612241859"></script>
+<script src="inventory.js?v=202612241859"></script>
+<script src="extras.js?v=202612241859"></script>
+<script src="town.js?v=202612241859"></script>
+<script src="hive.js?v=202612241859"></script>
+<script src="tailor.js?v=202612241859"></script>
+<script src="duel.js?v=202612241859"></script>
+<script src="hud.js?v=202612241859"></script>
+<script src="atlas.js?v=202612241859"></script>
+<script src="purse.js?v=202612241859"></script>
+<script src="arms.js?v=202612241859"></script>
+<script src="nearly.js?v=202612241859"></script>
+<script src="nearart.js?v=202612241859"></script>
+<script src="moments.js?v=202612241859"></script>
+<script src="village.js?v=202612241859"></script>
+<script src="runner.js?v=202612241859"></script>
+<script src="far.js?v=202612241859"></script>
+<script src="wardrobe.js?v=202612241859"></script>
+<script src="blend.js?v=202612241859"></script>
+<script src="menu.js?v=202612241859"></script>
+<script src="xfer.js?v=202612241859"></script>
+<script src="game.js?v=202612241859"></script>
 </body>
 </html>

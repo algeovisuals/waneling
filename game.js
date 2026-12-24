@@ -367,6 +367,8 @@ function layout(){
   TURN = touchUI&&innerHeight>innerWidth; document.documentElement.classList.toggle('turn',TURN); W = TURN?IH:innerWidth; H = TURN?innerWidth:innerHeight; $('stage').style.width = TURN?W+'px':''; $('stage').style.height = TURN?H+'px':''; dpr = Math.min(devicePixelRatio||1,3); cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
   const s = getComputedStyle($('safe')); safe = {t:parseFloat(s.paddingTop)||0,r:parseFloat(s.paddingRight)||0,b:parseFloat(s.paddingBottom)||0,l:parseFloat(s.paddingLeft)||0};
   view = H; Z = Math.max(1,Math.round(Math.min(H*dpr/208,W*dpr/300)));
+  /* μεγάλη οθόνη: τα κουμπιά και τα κείμενα μεγαλώνουν μαζί με τα pixel. Στο κινητό βγαίνει 1 */
+  { const k = Math.max(1,Z/dpr/2), q = Math.max(1,Math.min(k,H/590,W/900)), R_ = document.documentElement; R_.classList.toggle('big',k>1.05); R_.style.setProperty('--k',k.toFixed(3)); R_.style.setProperty('--q',q.toFixed(3)); }
   VW = Math.ceil(cv.width/Z); VH = Math.ceil(view*dpr/Z); low.width = dark.width = VW; low.height = dark.height = VH; ui.width = VW; ui.height = Math.ceil(cv.height/Z);
   const R = W-safe.r, B = H-safe.b;
   btns = {jump:[R-60,B-62,35],attack:[R-143,B-50,33],dash:[R-74,B-144,28],spark:[R-154,B-128,27],heal:[R-222,B-54,27],swap:[R-206,B-112,19]}; joyHome = [safe.l+84,B-80];
