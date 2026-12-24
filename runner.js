@@ -28,3 +28,10 @@ function runnerStep(dt){ const b = bosses.find(b => b.kind==='runner'); if(!b||b
 /* μια γραμμή στο πάτωμα, φθαρμένη από τα βήματά της */
 function runnerDraw(vis){ if(!vis(75*TS,92*TS,300)) return; g.fillStyle = '#1b3a58'; for(let x=64*TS;x<86*TS;x+=3) if(hash(x,5)>.25) g.fillRect(x,92*TS+1+(hash(x,6)*2|0),3,1); for(let i=0;i<11;i++) for(const s of [0,1]){ const x = s?87*TS+13:62*TS, h = 3+hash(i,s)*9|0; g.fillStyle = '#0c2036'; g.fillRect(x,(83.5+i*.75)*TS|0,3,h); } lamp(75*TS,86*TS,90,COLD); }
 { const F0 = DIALOG.fani; DIALOG.fani = n => { if(save.linnet&&!save.s_lin&&n){ save.s_lin = true; return ['You’re wearing it like she did. The green.','There were two Linnets. They used to race to the well and back, and one of them always let the other one win.','I never found out which one went first.']; } return F0(n); }; }
+/* ============ ΔΡΟΜΟΙ ΠΙΣΩ: όπου κατεβαίνεις χωρίς ικανότητες, ανεβαίνεις κιόλας χωρίς ικανότητες ============ */
+/* το πηγάδι ανάμεσα στο Εργοστάσιο και το Αρχείο: πατήματα κάθε 3-4 πλακίδια */
+for(const [x,y,w] of [[171,124,3],[183,124,3],[189,124,3],[177,134,3],[174,141,3],[177,148,3],[177,155,3]]) put_(x,y,w,1,2);
+/* από το νερό του Βυθού πίσω στο Αρχείο */
+put_(103,173,2,1,2); put_(106,170,2,1,2);
+/* Αρχείο, ανατολικός γκρεμός: από δεξιά προς τα αριστερά δεν περνούσες με σκέτο Rush */
+put_(217,154,3,1,2); put_(204,155,2,1,2);
