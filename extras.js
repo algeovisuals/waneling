@@ -50,7 +50,7 @@ function padSeen(on){ if(padOn===on) return; padOn = on; document.documentElemen
 for(const n of ['touchstart','mousedown']) addEventListener(n,() => padSeen(false),{capture:true,passive:true});
 /* μενού με χειριστήριο: ο σταυρός πάει στο κοντινότερο κουμπί προς τα εκεί που δείχνεις */
 function padMenu(S,b){
-  const box = shop?'#shop':travel?'#travel':mode==='menu'?'#home':mode==='end'?'#credits':paused&&mode==='play'&&!A0?'#pause':null;
+  const box = !$('xfer').hidden?'#xfer':shop?'#shop':travel?'#travel':mode==='menu'?'#home':mode==='end'?'#credits':paused&&mode==='play'&&!A0?'#pause':null;
   if(mode==='intro'&&S.jump&&!padWas.jump&&tale&&tale.t>.7) return taleNext();
   const dir = box?['up','down','left','right'].find(k => S[k])||'':''; if(!dir) padDir = ''; if(!box) return;
   const all = [...document.querySelectorAll(box+' button')].filter(q => !q.disabled&&q.getClientRects().length), at = all.includes(document.activeElement)?document.activeElement:null, now = performance.now();
@@ -60,7 +60,7 @@ function padMenu(S,b){
     if(to_){ to_.focus({preventScroll:true}); to_.scrollIntoView({block:'nearest',inline:'nearest'}); SND.play('ui'); } }
   if(S.jump&&!padWas.jump){ if(at) at.click(); else (all.find(q => q.classList.contains('hot'))||all[0])?.focus({preventScroll:true}); }
   if(box==='#pause'){ const n = b(5)&&!padWas.r1?1:b(4)&&!padWas.l1?-1:0, T = [...$('tabs').children]; if(n){ const i = T.findIndex(q => q.dataset.t===tab); T[(i+n+T.length)%T.length].click(); } else if(b(1)&&!padWas.dash) pause(false); }
-  if(box==='#travel'&&b(1)&&!padWas.dash) closeTravel();
+  if(box==='#xfer'&&b(1)&&!padWas.dash) xshow(false); if(box==='#travel'&&b(1)&&!padWas.dash) closeTravel();
 }
 /* το iPhone ξυπνάει το χειριστήριο πιο σίγουρα όταν η σελίδα ακούει τα events και έχει το focus */
 let padRef = null;
