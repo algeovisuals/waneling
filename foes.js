@@ -106,7 +106,7 @@ function warnDraw(h,x,y){
 function hazDraw(){
   for(const b of bosses) if(b.kind==='priest'&&b.mark&&(b.st==='gone'||b.st==='in')){ const x=Math.round(b.mark), y=b.F, q=b.st==='in'?1:Math.min(1,b.tm/.5); for(let i=0;i<3;i++){ const H=Math.round((10+i*5)*q+Math.sin(t*20+i)*2), X=x-7+i*7; g.fillStyle='#0a0c14'; g.fillRect(X-2,y-H-2,5,H+2); g.fillStyle='#5fe0ff'; g.fillRect(X-1,y-H-1,3,H+1); g.fillStyle='#ffffff'; g.fillRect(X,y-H+3,1,Math.max(0,H-3)); } lamp(x,y-14,40+q*40,[95,224,255]); }
   for(const h of haz){ const x=Math.round(h.x), y=Math.round(h.y), on=h.t>=h.wait, k=on?Math.min(1,(h.t-h.wait)/.08):0, out=Math.max(0,(h.t-h.wait-h.live)/.15);
-    if(h.k==='root'){ if(!on) warnDraw(h,x,y); else { const H=Math.round(42*k*(1-out)); g.fillStyle='#2a1a14'; for(let i=0;i<H;i++){ const w=Math.max(1,(1-i/42)*8); g.fillRect(Math.round(x-w/2+Math.sin(i*.35)*2)-1,y-i,Math.round(w)+2,1); } g.fillStyle='#8a5a3a'; for(let i=0;i<H-2;i++){ const w=Math.max(1,(1-i/42)*6); g.fillRect(Math.round(x-w/2+Math.sin(i*.35)*2),y-i,Math.round(w),1); if(i%9===4) g.fillRect(x+(i%2?4:-6),y-i,3,1); } g.fillStyle='#c99a5e'; for(let i=0;i<H-3;i+=2) g.fillRect(Math.round(x-1+Math.sin(i*.35)*2),y-i,1,2); } }
+    if(h.k==='root'){ if(!on){ rootWarn(h,x,y,Math.min(1,h.t/h.wait)); warnDraw(h,x,y); } else rootDraw(h,x,y); if(0){ const H=Math.round(42*k*(1-out)); g.fillStyle='#2a1a14'; for(let i=0;i<H;i++){ const w=Math.max(1,(1-i/42)*8); g.fillRect(Math.round(x-w/2+Math.sin(i*.35)*2)-1,y-i,Math.round(w)+2,1); } g.fillStyle='#8a5a3a'; for(let i=0;i<H-2;i++){ const w=Math.max(1,(1-i/42)*6); g.fillRect(Math.round(x-w/2+Math.sin(i*.35)*2),y-i,Math.round(w),1); if(i%9===4) g.fillRect(x+(i%2?4:-6),y-i,3,1); } g.fillStyle='#c99a5e'; for(let i=0;i<H-3;i+=2) g.fillRect(Math.round(x-1+Math.sin(i*.35)*2),y-i,1,2); } }
     if(h.k==='pillar'&&!on) warnDraw(h,x,y); else if(h.k==='pillar'){ const W=on?Math.round(18*k*(1-out)):2+Math.round(h.t*6)%3; for(let i=0;i<120;i+=3){ const o=on?Math.round(Math.sin(t*30+i*.2)*2):0; g.fillStyle=on?'#1f7fd0':'#1f7fd0'; if(!on&&i%9) continue; g.fillRect(x-W/2+o|0,y-i-3,W,3); if(on){ g.fillStyle='#5fe0ff'; g.fillRect(x-W/3+o|0,y-i-3,W*.66|0,3); g.fillStyle='#ffffff'; g.fillRect(x-W/7+o|0,y-i-3,Math.max(1,W*.3|0),3); } } lamp(x,y-30,on?110:40,[95,224,255]); }
     if(h.k==='beam'&&!on) warnDraw(h,x,y); else if(h.k==='beam'){ const W=on?Math.round(24*k*(1-out)):1; g.globalAlpha=on?.85:.5; g.fillStyle='#b8a8ff'; g.fillRect(x-W/2|0,y-420,W||1,420); if(on){ g.fillStyle='#f6eeff'; g.fillRect(x-W*.3|0,y-420,W*.6|0,420); g.fillStyle='#ffffff'; g.fillRect(x-W*.12|0,y-420,Math.max(1,W*.24|0),420); lamp(x,y-20,100,PALE); lamp(x,y-120,100,PALE); } g.globalAlpha=1; }
   }
@@ -258,6 +258,7 @@ const BOSSART = {
   }
 };
 function drawBoss(b){
+  if(LORDART[b.kind]) return lordBoss(b);
   if(b.kind==='guard') return bossSprite(b,t);
   if(b.kind==='shade'||b.kind==='runner'||b.kind==='thrower') return shadeSprite(b);
   const B=bossPix.clear(); BOSSART[b.kind](B,b,Math.floor(t*15)/15); B.shade([...BRAMP,BODY]); B.outline(b.kind==='eater'?'#0f0c20':'#090b12'); if(b.flash>0) B.flat('#ffffff'); return B.done();
