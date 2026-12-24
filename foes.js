@@ -259,14 +259,14 @@ const BOSSART = {
 };
 function drawBoss(b){
   if(b.kind==='guard') return bossSprite(b,t);
-  if(b.kind==='shade'||b.kind==='runner') return shadeSprite(b);
+  if(b.kind==='shade'||b.kind==='runner'||b.kind==='thrower') return shadeSprite(b);
   const B=bossPix.clear(); BOSSART[b.kind](B,b,Math.floor(t*15)/15); B.shade([...BRAMP,BODY]); B.outline(b.kind==='eater'?'#0f0c20':'#090b12'); if(b.flash>0) B.flat('#ffffff'); return B.done();
 }
 /* Η Σκιά έχει τις κινήσεις του ήρωα και άλλα χρώματα */
 const shadePix = new Pix(80,72);
 function shadeSprite(b){
-  const real=p; p={...real,mirror:1,wind:0,heavy:false,x:b.x,y:b.y,vx:b.vx,vy:b.vy,face:b.dir,floor:b.floor,swing:b.swing||0,way:b.way||1,dir:b.sdir?[0,1]:[b.dir,0],dash:b.st==='dash'?1:0,hurtT:0,land:b.st==='rest'||b.st==='ready'?.1:0,sit:0,run:(b.x/34)%99,cx:-Math.abs(b.vx)*.045,cy:Math.max(-11,Math.min(3,-b.vy*.03)),fire:b.rage?99:0,lit:0,scarf:real.scarf.map((s,i)=>({x:b.x-b.dir*(4+i*2.5),y:b.y-15+Math.sin(t*7+i)*i*.5}))};
+  const real=p; p={...real,mirror:b.kind==='thrower'?'sliver':1,empty:b.out>0,aim:b.st==='aim',wind:0,heavy:false,x:b.x,y:b.y,vx:b.vx,vy:b.vy,face:b.dir,floor:b.floor,swing:b.swing||0,way:b.way||1,dir:b.sdir?[0,1]:[b.dir,0],dash:b.st==='dash'?1:0,hurtT:0,land:b.st==='rest'||b.st==='ready'?.1:0,sit:0,run:(b.x/34)%99,cx:-Math.abs(b.vx)*.045,cy:Math.max(-11,Math.min(3,-b.vy*.03)),fire:b.rage?99:0,lit:0,scarf:real.scarf.map((s,i)=>({x:b.x-b.dir*(4+i*2.5),y:b.y-15+Math.sin(t*7+i)*i*.5}))};
   const c=heroSprite(heroPose()); p=real; const d=shadePix.d; d.set(heroPix.d); const M=shadeSprite.m??=new Map([['#ff6a4d','#6b4a8a'],['#d8322f','#2f2244'],['#8f1b2b','#1a1228'],['#fff0a8','#ff8aa0'],['#ffc84a','#e0344a'],['#c9822a','#8a1a34'],['#140c14','#050308'],['#fffbe0','#ffffff'],['#d5e6ea','#8a7aa8'],['#ffffff','#d8c9f0'],['#090b12','#c04a7a']].map(([a,b])=>[K(a),K(b)]));
-  for(let i=0;i<d.length;i++) if(d[i]) d[i]=b.flash>0?0xffffffff:(b.kind==='runner'?RUNM:M).get(d[i])??d[i]; return shadePix.done();
+  for(let i=0;i<d.length;i++) if(d[i]) d[i]=b.flash>0?0xffffffff:(b.kind==='runner'?RUNM:b.kind==='thrower'?WRENM:M).get(d[i])??d[i]; return shadePix.done();
 }
 const BORG = {guard:[76,100],shade:[38,56]};

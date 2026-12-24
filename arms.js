@@ -6,7 +6,7 @@ const ARMS = {
   clap:{cd:.46,fast:.34,atk:.13,mul:2.1,heavy:1.3,wind:.16,fire:2,len:.38,push:250,back:50,stop:[.1,.15],pogo:1.12},
   pin:{cd:.2,fast:.15,atk:.08,mul:.68,heavy:.95,wind:0,fire:.7,len:.17,push:55,back:45,stop:[.025,.09],pogo:.94}
 };
-const ownArms = () => ['blade','clap','pin'].filter(k => k==='blade'||save[k]), armId = () => save.arm&&save.arm!=='blade'&&save[save.arm]?save.arm:'blade', arm = () => ARMS[armId()];
+let ownArms = () => ['blade','clap','pin'].filter(k => k==='blade'||save[k]); const armId = () => save.arm&&save.arm!=='blade'&&save[save.arm]?save.arm:'blade', arm = () => ARMS[armId()];
 function setArm(k,quiet){ if(armId()===k) return; save.arm = k; p.wind = 0; p.abuf = 0; p.swing = p.atk = 0; p.stitch = null; p.armT = .22; if(!quiet) sfx(k==='clap'?'clank':'equip',{rate:k==='clap'?.6:k==='pin'?1.7:1,vol:.8,gap:0}); bitsAt(p.x+p.face*8,p.y-14,9,k==='clap'?['#ffe08a','#c9822a']:k==='pin'?['#ffffff','#d8322f']:['#d5e6ea','#ffc84a'],70,30,2); }
 const nextArm = () => { const L = ownArms(); return L[(L.indexOf(armId())+1)%L.length]; };
 /* πού πιάνει το κάθε όπλο */

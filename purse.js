@@ -4,7 +4,7 @@
 let coins = [], jarsLeft = null, coinShow = 0, coinBump = 0;
 const JARS = [[143,158],[293,68],[534,142],[241,38],[80,104],[238,104],[486,162],[352,38],[139,194],[166,126],[41,214],[79,68],[319,38],[357,186],[238,20],[253,166],[263,186],[11,42],[200,104],[525,72],[142,82],[96,134],[194,158],[20,76],[211,20],[128,48],[432,74],[224,68],[461,54],[442,88],[150,66],[469,186],[544,42],[360,134],[164,212],[586,108],[488,56],[113,104],[504,110],[445,186],[299,160],[247,128],[226,158],[53,200],[124,123],[354,170],[171,192],[118,158],[96,186],[54,115],[157,102]];
 const COINS = {crawler:1,moth:1,hopper:2,spitter:2,ram:3,shield:3,wisp:2,drop:1,crow:2,page:2,lurk:2,gull:2,sailor:3,turret:3,fish:2,jelly:2,crab:3,bee:1,grub:2};
-const felled = () => BOSSES.filter(b => save[b.id]&&b.id!=='linnet').length;
+const felled = () => BOSSES.filter(b => save[b.id]&&b.id!=='linnet'&&b.id!=='wren').length;
 function spill(x,y,n,up=150){ if(rush||n<=0) return; while(n>0){ const v = n>=15&&Math.random()<.7?5:1; n -= v; coins.push({x:x+rand(-5,5),y:y+rand(-4,2),vx:rand(-75,75),vy:-rand(up*.55,up*1.25),v,age:0,seed:Math.random()*9}); } }
 const coinDrop = f => { if(f.mine||trial) return; spill(f.x,f.y-f.h/2,f.hunt?25:(COINS[f.k]||1)*(f.elite?4:1)); };
 const bossDrop = b => { spill(b.x,b.y-b.h/2,24+felled()*5,230); sfx('spill',{gap:0}); };
@@ -19,7 +19,7 @@ function purseStep(dt){
     else { c.vy = Math.min(c.vy+620*dt,380); const nx = c.x+c.vx*dt, ny = c.y+c.vy*dt; if(solid(at(nx/TS|0,(c.y-1)/TS|0))) c.vx *= -.5; else c.x = nx; const v = at(c.x/TS|0,ny/TS|0); if(c.vy>0&&(solid(v)||v===3||(v===2||v===6)&&(ny%TS)<6)){ c.y = (ny/TS|0)*TS; if(c.vy>90&&c.age<2) sfx('coin',{x:c.x,y:c.y,vol:.18,rate:.7,gap:.09}); c.vy = c.vy>70?c.vy*-.42:0; c.vx *= .6; } else if(c.vy<0&&solid(v)) c.vy = 0; else c.y = ny; }
     if(!dead&&c.age>.3&&d<13){ c.gone = 1; earn(c.v); bits.push({x:c.x,y:c.y,vx:0,vy:-20,life:.2,c:'#fffbe0',s:2,g:0,dust:1}); } if(c.age>26) c.gone = 1; }
   if(coins.some(c => c.gone)) coins = coins.filter(c => !c.gone);
-  const J = save.jars ??= {}, hits = p.atk>0?swingBox():null; JARS.forEach(([x,y],i) => { if(J[i]) return; const b = [x*TS+1,y*TS-17,14,17]; if(!(hits&&meet(hits,b)||sparks.some(s => meet([s.x-6,s.y-6,12,12],b)))) return; J[i] = 1; stop = .04; quake(2); sfx('jar'); sfx('spill',{vol:.7}); bitsAt(x*TS+8,y*TS-8,16,['#a4886a','#6a5240','#4f5aa8','#ffe08a'],120,50,3); spill(x*TS+8,y*TS-10,8+i*7%5); store(); });
+  const J = save.jars ??= {}, hits = p.atk>0?swingBox():null; JARS.forEach(([x,y],i) => { if(J[i]) return; const b = [x*TS+1,y*TS-17,14,17]; if(!(hits&&meet(hits,b)||sparks.some(s => meet([s.x-6,s.y-6,12,12],b))||shardMeets(b))) return; J[i] = 1; stop = .04; quake(2); sfx('jar'); sfx('spill',{vol:.7}); bitsAt(x*TS+8,y*TS-8,16,['#a4886a','#6a5240','#4f5aa8','#ffe08a'],120,50,3); spill(x*TS+8,y*TS-10,8+i*7%5); store(); });
   const C = save.coin||0; if(coinShow!==C){ const s = Math.max(1,Math.ceil(Math.abs(C-coinShow)*dt*9)); coinShow = Math.abs(C-coinShow)<=s?C:coinShow+Math.sign(C-coinShow)*s; } coinBump = Math.max(0,coinBump-dt);
 }
 const coinArt = (f,big) => sprite('coin'+f+big,14,14,6,7,b => { const w = [3,2,0,2][f], L = big?['#ffffff','#c8d0ff','#7d86c8']:['#fffbe0','#ffc84a','#b8762a'], h = big?4:3; for(let y=-h;y<=h;y++){ const W = Math.round((w+(big&&w?1:0))*Math.sqrt(Math.max(0,1-(y/(h+.6))**2))); for(let x=-W;x<=W;x++) b.px(x,y,x<=-W&&w||y===-h?L[0]:x>=W&&w||y===h?L[2]:L[1]); } if(w>2){ b.px(0,-1,L[2]); b.px(-1,0,L[2]); b.px(0,1,L[2]); b.px(1,1,L[2]); } });
