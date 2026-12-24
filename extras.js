@@ -62,8 +62,16 @@ function padMenu(S,b){
   if(box==='#pause'){ const n = b(5)&&!padWas.r1?1:b(4)&&!padWas.l1?-1:0, T = [...$('tabs').children]; if(n){ const i = T.findIndex(q => q.dataset.t===tab); T[(i+n+T.length)%T.length].click(); } else if(b(1)&&!padWas.dash) pause(false); }
   if(box==='#travel'&&b(1)&&!padWas.dash) closeTravel();
 }
+/* το iPhone ξυπνάει το χειριστήριο πιο σίγουρα όταν η σελίδα ακούει τα events και έχει το focus */
+let padRef = null, padErr = '', padEvt = 0, padHits = 0, padWasLive = false, padText = '';
+addEventListener('gamepadconnected',e => { padRef = e.gamepad; padEvt++; }); addEventListener('gamepaddisconnected',() => { padRef = null; });
+addEventListener('touchend',() => { try{ window.focus(); }catch{} },{capture:true,passive:true});
+/* ΠΡΟΣΩΡΙΝΟ: γραμμή ελέγχου στο αρχικό μενού, φεύγει μόλις δουλέψει το χειριστήριο */
+const padLine = document.createElement('div'); padLine.id = 'padline'; padLine.style.cssText = 'position:absolute;right:calc(var(--sr) + 10px);top:calc(var(--st) + 6px);font-size:9px;line-height:1.6;color:#fff3cf;background:#07060fd9;padding:6px 8px;text-align:right;pointer-events:none;white-space:pre'; $('home').append(padLine);
+function padTell(l){ const live = l.some(q => q.buttons.some(o => o.pressed)||q.axes.some(v => Math.abs(v)>.35)); if(live&&!padWasLive) padHits++; padWasLive = live; if(mode!=='menu') return;
+  const s = 'test 1 / '+(navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches?'app':'browser')+'\npad: '+(padErr||(l[0]?(l[0].id||'unnamed').slice(0,24)+' '+(l[0].mapping||'custom'):'none'))+'\nevents '+padEvt+'  presses '+padHits+'  focus '+(document.hasFocus()?'yes':'no'); if(s!==padText) padLine.textContent = padText = s; }
 function padStep(){
-  let l; try{ l = navigator.getGamepads?.(); }catch{ return; } l = l?[...l].filter(q => q&&q.connected!==false):[]; if(!l.length) return;
+  let l; padErr = ''; try{ l = navigator.getGamepads?.(); if(!l) padErr = 'no api'; }catch(e){ padErr = e.name; } l = l?[...l].filter(q => q&&q.connected!==false):[]; if(!l.length&&padRef&&padRef.connected) l = [padRef]; padTell(l); if(!l.length) return;
   const live = q => q.buttons.some(o => o.pressed)||q.axes.slice(0,2).some(v => Math.abs(v)>.35), c = l.find(live)||l.find(q => q.mapping==='standard')||l[0]; if(live(c)) padSeen(true); const b = i => !!c.buttons[i]?.pressed, X = c.axes[0]||0, Y = c.axes[1]||0;
   const S = {left:X<-.35||b(14),right:X>.35||b(15),up:Y<-.55||b(12),down:Y>.55||b(13),jump:b(0),attack:b(2),dash:b(1)||b(7),spark:b(3)||b(5),heal:b(4)||b(6),swap:b(10)||b(11)};
   if(talk){ if((S.jump&&!padWas.jump)||(S.attack&&!padWas.attack)) talkNext(); } else if(mode==='play'&&!paused&&!travel) for(const a in S) if(S[a]!==!!padWas[a]) S[a]?press(a):release(a);

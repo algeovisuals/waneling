@@ -400,7 +400,7 @@ function fingers(e){
   else if(e.type==='touchmove') for(const q of e.changedTouches) move('t'+q.identifier,q);
 }
 for(const n of ['touchstart','touchmove','touchend','touchcancel']) addEventListener(n,fingers,{capture:true,passive:true});
-for(const n of ['touchstart','touchmove']) cv.addEventListener(n,e => e.preventDefault(),{passive:false});
+for(const n of ['touchstart','touchmove']) cv.addEventListener(n,e => { if(mode==='play'||n==='touchmove') e.preventDefault(); },{passive:false});
 for(const n of ['gesturestart','contextmenu','dblclick']) document.addEventListener(n,e => e.preventDefault());
 const KEYS = {ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyZ:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',KeyV:'spark',KeyL:'spark',KeyF:'spark',KeyQ:'heal',KeyH:'heal',KeyE:'swap',KeyR:'swap'};
 addEventListener('keydown',e => { if(['Escape','KeyP','KeyM'].includes(e.code)){ if(travel) closeTravel(); else if(!e.repeat&&!talk) pause(!paused); return; } if(talk){ if(!e.repeat&&(KEYS[e.code]==='jump'||KEYS[e.code]==='attack'||e.code==='Enter'||e.code==='ArrowUp')){ e.preventDefault(); talkNext(); } return; } if(travel||mode!=='play'||paused||!KEYS[e.code]||e.metaKey||e.ctrlKey) return; e.preventDefault(); if(!e.repeat) press(KEYS[e.code]); });
