@@ -1,0 +1,64 @@
+/* ============ ΤΟ ΦΩΣ ΕΚΕΙ ΚΑΤΩ, ΞΑΝΑ: «ας έρθει κάποιος». Έμαθε να φέγγει σαν το φεγγάρι, γιατί σ' εκείνη πήγαιναν όλοι. Ήρθαν. Δεν ξέρει πώς να τους αφήσει να μείνουν: τα φανάρια τους ανάβουν ακόμα μέσα στην κοιλιά του ============ */
+const ABYS = ['#030812','#0a1e32','#12405e','#22708c','#4eacb8','#a4ece0'], ABYD = ['#020610','#071626','#0c2a42','#174c64'], FINR = ['#06202e','#0d4454','#1c8088','#58ccc0','#c8fff0'], FLSH = ['#1a0612','#48102a','#8c2646','#d05a6c','#ffaaa0'], TUTH = ['#5a625c','#a8b2a0','#e8f0dc','#ffffff'];
+/* πτερύγιο: ακτίνες και μεμβράνη */
+function finFan(b,R,add=0,torn=1){ for(let i=0;i<R.length-1;i++){ const [a,c] = R[i], [d,e] = R[i+1], m = [(c[0]+e[0])/2+(a[0]-c[0]+d[0]-e[0])*.09*torn,(c[1]+e[1])/2+(a[1]-c[1]+d[1]-e[1])*.09*torn]; form(b,[a,c,m,e,d],FINR,2,(x,y,v,u,s) => v-.16+add+(((x+y+400)|0)%5===0?-.1:0),0); } for(const [a,c] of R) tube(b,[a,[(a[0]+c[0])/2,(a[1]+c[1])/2],c],u => 1.3-u*.7,ABYS,null,.16+add); }
+/* ψεύτικο φεγγάρι */
+const falseMoon = (r,h,red) => stamp('fmoon'+r+'_'+h+(red?1:0),48,48,24,24,b => { const M = red?LUNH:LUNA; for(let y=-r;y<=r;y++) for(let x=-r;x<=r;x++){ const d = Math.hypot(x,y); if(d>r+.2) continue; const n = vnoise(x*1.3+40,y*1.3+20,3), c = Math.hypot(x+2,y-1)<1.9||Math.hypot(x-2.6,y+2.4)<1.4||Math.hypot(x-1.4,y-3.6)<1.1; tone(b,x,y,h?.86-(d/r)*.3-(c?.3:0)+(n-.5)*.14:.3-(x+y)/r*.12-(c?.16:0),h?M:['#1a1c26','#343a48','#5a6270','#8a929c']); } });
+/* φανάρι από κάποιον που ήρθε */
+const lostLamp = (b,x,y,on) => { b.line(x-1,y-4,x+1,y-4,AURU[1]); b.rect(x-2,y-3,4,1,AURU[2]); b.rect(x-2,y-2,4,4,on?'#ffb040':'#8a5020'); b.rect(x-1,y-1,2,2,on?'#fff4c0':'#ffb040'); b.rect(x-2,y+2,4,1,AURU[1]); };
+LORDRIM.angler = '#c4fff0'; LORDLAMP.angler = [70,112,124]; WAKES.angler = ['#2f8fa0','#d8505a'];
+LORDART.angler = (b,f,t) => {
+  const st = f.st, ease = q => 1-(1-Math.max(0,Math.min(1,q)))**3, hung = st==='tired'||st==='dead', dz = st==='stun', S = Math.sin(t*3), rage = !!f.rage, gone = !!f.gone||st==='lure'&&f.tm>.5; plume.floor = 1e9;
+  let jo = .16+.05*Math.sin(t*1.8), pit = 0, sw = 1, lx = 39+S*2, ly = -57+Math.sin(t*2)*4, L = 7, lit = 1, tailA = Math.sin(t*4)*.22, ex = 0, look = Math.sin(t*.9)*1, bx = 0, sq = 0;
+  if(st==='tel'){ const q = ease(f.tm/.4); jo = .16+q*.5; bx = -6*q+Math.sin(t*60)*(q>.8?.8:0); pit = -.1*q; lx = 26-q*14; ly = -66; tailA = Math.sin(t*18)*.3; ex = 1; }
+  else if(st==='rush'){ jo = 1+Math.sin(t*26)*.06; bx = 3; pit = .05; lx = 8; ly = -64+Math.sin(t*20)*2; tailA = Math.sin(t*26)*.4; ex = 1; }
+  else if(st==='bub'){ const q = f.tm<.4?ease(f.tm/.4):.6+.4*Math.sin((f.tm-.4)/.24*6.28); jo = .25+q*.32; lx = 42; ly = -46+S*2; }
+  else if(st==='lure'){ const q = ease(f.tm/.5); lx = 40+Math.sin(t*2.4)*5; ly = -52+Math.sin(t*3.1)*4; L = 7+Math.round(q*2); jo = .1; look = 1.6; }
+  else if(st==='suck'){ const q = f.tm>.3&&f.tm<1.9?1:.4; jo = .3+q*.75+Math.sin(t*22)*.04; lx = 47+Math.sin(t*9)*2; ly = -38+Math.cos(t*9)*3; ex = 1; pit = .03*Math.sin(t*22); }
+  else if(dz){ jo = .3+.1*Math.sin(t*6); pit = Math.sin(t*4)*.08; lx = 30+Math.cos(t*7)*9; ly = -60+Math.sin(t*7)*5; lit = Math.sin(t*23)>.1?1:0; }
+  else if(hung){ jo = .4+.1*Math.sin(t*4.6); pit = .16; lx = 36; ly = -30+Math.sin(t*2)*1; lit = 0; tailA = .1; }
+  const M = rage?LUNH:LUNA, cp = Math.cos(pit), sp = Math.sin(pit), T_ = (x,y) => [x*cp-(y+20)*sp+bx,x*sp+(y+20)*cp-20], TP = A => A.map(e => T_(...e)), rot = (x,y,a,ox,oy) => { const c = Math.cos(a), s = Math.sin(a); return [ox+(x-ox)*c-(y-oy)*s,oy+(x-ox)*s+(y-oy)*c]; }, U = (x,y) => T_(...rot(x,y,-jo*.17,-8,-20)), J = (x,y) => T_(...rot(x,y,jo*.62,5,-13));
+  if(!gone){
+  /* ουρά */
+  { const R = []; for(let i=0;i<7;i++){ const u = i/6, a = Math.PI+(u-.5)*1.7+tailA, l = 24-Math.abs(u-.5)*-9; R.push([T_(-31,-20+(u-.5)*7),T_(-31+Math.cos(a)*l,-20+Math.sin(a)*l*1.02+Math.sin(t*6-u*3)*1.6)]); } finFan(b,R,-.06); }
+  /* ραχιαίο, κοιλιακό */
+  { const R = []; for(let i=0;i<8;i++){ const u = i/7, x = -25+u*31, y = -33-Math.sin(u*2.4+.4)*13, h = 9+Math.sin(u*2.8+.3)*12; R.push([U(x,y),U(x-5-(1-u)*5+Math.sin(t*3+i)*1.2,y-h)]); } finFan(b,R,-.02); }
+  { const R = []; for(let i=0;i<4;i++) R.push([T_(-13+i*3,-6),T_(-24+i*6+Math.sin(t*4+i)*1.4,10-Math.abs(i-1)*2)]); finFan(b,R,.12,.6); }
+  /* μέσα στο στόμα */
+  form(b,[U(6,-30),U(30,-26),U(35,-23),J(37,-19),J(30,-12),J(12,-8),T_(0,-12)],FLSH,5,(x,y,v,u,s) => { const r = Math.sin(Math.hypot(x-T_(4,-16)[0],y-T_(4,-16)[1])*.9-t*(st==='suck'?16:3)); return v-.3+u*.24+(r>.5?.14:0); }); { const [x,y] = T_(9,-16); b.ell(x,y,5+jo*3,5+jo*5,'#06020a'); if(jo>.5) for(let i=0;i<3;i++) lostLamp(b,x-3+i*4,y-3+((i*5)%7)+Math.sin(t*4+i),1); }
+  tube(b,[T_(8,-9),J(20,-13),J(29,-15+Math.sin(t*7)*1.4)],u => 3.4-u*1.6,FLSH,null,.18);
+  /* κάτω σαγόνι, με δόντια που προεξέχουν */
+  form(b,[J(-3,-15),J(11,-15),J(28,-16.6),J(37,-20),J(39,-15),J(33,-6),J(20,0),J(4,2),T_(-10,0),T_(-12,-9)],ABYS,6,(x,y,v,u,s) => { const n = vnoise(x*1.1+9,y*1.1,4); return v-.02+(n>.7?.12:n<.28?-.12:0)+(s>.55?.12:0); });
+  for(let i=0;i<6;i++){ const x = 13+i*4.7, y = -15-(i>3?(i-3)*1.6:0), l = 6+hash(i,3)*6+(i===4?6:0); const p = J(x,y), q = J(x+(i&1?.8:-.6)+1,y-l), a = Math.atan2(q[1]-p[1],q[0]-p[0]); crystal(b,p[0],p[1]+1,a,Math.hypot(q[0]-p[0],q[1]-p[1])+1,1.25,TUTH,.06); }
+  /* σώμα */
+  form(b,TP([[-33,-20],[-29,-32],[-18,-42]]).concat([U(-3,-47),U(12,-46),U(24,-40),U(33,-31),U(37,-23.4),U(29,-22.6),U(13,-22),U(7,-16)],TP([[2,-9],[-4,-1],[-18,-2],[-28,-9]])),ABYS,9,(x,y,v,u,s) => { const n = vnoise(x*.9+30,y*.9,5), m = vnoise(x*2,y*2,2.4), g_ = ((x*.7+y+300)|0)%6===0&&((x-y+300)|0)%5===0; return v-.04+(n>.66?.1:n<.3?-.13:0)+(m-.5)*.12+(g_?.2:0); });
+  /* πάνω δόντια */
+  for(let i=0;i<7;i++){ const x = 14+i*3.7, y = -22.4-(i>4?(i-4)*.5:0), l = 5+hash(i,7)*6+(i===2||i===6?5:0); const p = U(x,y), q = U(x+(i&1?1.4:-.4),y+l), a = Math.atan2(q[1]-p[1],q[0]-p[0]); crystal(b,p[0],p[1]-1,a,Math.hypot(q[0]-p[0],q[1]-p[1])+1,1.25,TUTH,.02); } b.line(...U(12,-22.6),...U(36,-24),FLSH[3]);
+  /* η κοιλιά φέγγει: όσοι ήρθαν */
+  { const [cx,cy] = T_(-13,-18), rx = 14, ry = 11, pul = .5+.5*Math.sin(t*2.2); for(let y=-ry-1;y<=ry+1;y++) for(let x=-rx-1;x<=rx+1;x++){ const d = Math.hypot(x/rx,y/ry); if(d>1.06) continue; if(d>.92){ tone(b,cx+x,cy+y,.72-(x*.4+y*.7)/16*.4,FINR); continue; } const g_ = Math.max(...[[-7,-2],[4,-5],[6,4]].map(([X,Y]) => 1-Math.hypot(x-X,y-Y)/(6.4+pul*1.6))); tone(b,cx+x,cy+y,hung?.12-y*.01:.16+Math.max(0,g_)*.72+(vnoise(x+t*3,y,4)-.5)*.14,['#04141e','#0a3440','#146068','#e08a30','#ffd884']); }
+    const B = (x,y,i) => [cx+x+Math.sin(t*1.1+i*2)*1,cy+y+Math.cos(t*1.4+i*1.7)*1]; lostLamp(b,...B(-7,-1,0),!hung); lostLamp(b,...B(4,-5,1),!hung&&Math.sin(t*5)>-.8); lostLamp(b,...B(6,4,2),!hung);
+    /* κράνος δύτη: ο αδερφός του Νίκου */ { const [x,y] = B(-1,3,3); b.ell(x,y,3.6,3.6,AURU[1]); b.ell(x-.4,y-.5,2.9,2.9,AURU[2]); b.ell(x+.6,y,1.8,1.8,'#0a2a34'); b.px(x,y-1,'#c8fff0'); b.rect(x-3,y+3,6,1,AURU[1]); b.px(x-2,y-3,AURU[4]); }
+    for(let i=0;i<4;i++){ const a = -1.1+i*.75; if(i===0||i===3) b.line(cx+i*7-10,cy-ry+4,cx+i*7-11,cy+ry-4,'#176a74'); } b.line(cx-10,cy-6,cx-6,cy-9,'#e8fff8'); b.px(cx-11,cy-4,'#e8fff8'); }
+  /* φωτάκια στο πλευρό, ανάβουν στη σειρά */
+  for(let i=0;i<11;i++){ const u = i/10, [x,y] = u<.7?T_(-28+i*5.4,-31-Math.sin(u*3.4)*7):U(-28+i*5.4,-31-Math.sin(u*3.4)*7), k = Math.max(0,Math.sin(t*3.4-i*.7)); b.ell(x,y,1.4,1.4,ABYS[0]); b.rect(x-.5,y-.5,k>.5?2:1,k>.5?2:1,hung?'#22708c':k>.6?'#ffffff':'#a4ece0'); }
+  /* στρείδια, κοράλλι, ένα καμάκι που έμεινε */
+  for(const [x,y,r] of [[-22,-37,2.6],[-17,-41,2],[-26,-31,2],[-6,-45,2.2]]){ const [X,Y] = U(x,y); orb(b,X,Y,r,r*.9,PORC,null,-.1); b.px(X,Y-r*.4,'#0a1e32'); } { const [x,y] = U(-10,-44); for(const [X,Y] of [[-4,-8],[0,-11],[4,-7]]) tube(b,[[x,y],[x+X*.4,y+Y*.6],[x+X,y+Y]],u => 1.5-u*.6,['#6a1a2e','#b8384a','#f07a70','#ffc0a8'],null,.04); }
+  { const p = U(1,-44), q = U(-11,-62); tube(b,[p,q],() => 1,WOOD_,(x,y,v,u) => (u*9|0)%3===0?v+.2:v,.06); b.line(...q,q[0]-2,q[1]+4,STEL[4]); const w = Math.sin(t*2)*2; tube(b,[q,[q[0]-8,q[1]+7+w],[q[0]-15,q[1]+4-w]],() => .8,CANV,(x,y,v,u) => (u*13|0)&1?v-.2:v); }
+  /* πλευρικό πτερύγιο */
+  { const fl = Math.sin(t*(st==='rush'?20:4.4))*.35, R = []; for(let i=0;i<5;i++){ const a = 2.1+i*.3+fl, l = 15-Math.abs(i-2)*1.6; R.push([T_(5+i*.5,-10+i*1),T_(5+Math.cos(a)*l*.85,-10+Math.sin(a)*l*.85)]); } finFan(b,R,.04); }
+  /* μάτι: μεγάλο, κουρασμένο από τη μοναξιά */
+  { const [x,y] = U(18,-34); b.ell(x,y,7,6.6,ABYS[0]); b.ell(x,y,6,5.6,ABYS[2]); if(hung){ orb(b,x,y,5.6,5.2,ABYS,null,.02); b.line(x-4,y+2,x+4,y+2,ABYS[0]); b.line(x-3,y+3,x+3,y+3,'#a4ece0'); } else { const E = rage?LUNH:['#7a4a10','#f0b030','#ffe890','#ffffff']; b.ell(x,y,5,4.8,E[0]); b.ell(x,y,4.4,4.2,E[1]); b.ell(x-.6,y-.8,2.8,2.6,E[2]); b.ell(x+look+.4,y+.2,ex?1.1:2.2,ex?3.4:2.6,'#06040a'); b.rect(x-2,y-3,2,2,'#ffffff'); b.px(x+2,y+2,'#ffffff'); const lid = dz?3:ex?1:2.2; for(let i=0;i<lid;i++) b.line(x-5+i*.4,y-5+i,x+5-i*.4,y-5+i+(ex?i*.8:-.4),ABYS[i<lid-1?3:4]); b.line(x-4,y+5,x+4,y+5,ABYS[4]); } for(let i=0;i<3;i++){ const q = (t*.6+i*.33)%1; b.px(x-3-q*4,y-4-q*18,'#c8fff0'); } }
+  for(const [x,y] of [[33,-29],[31,-30.4]]) b.rect(...U(x,y),2,1,ABYS[0]);
+  } else { /* χάθηκε στο σκοτάδι: μένει το φεγγάρι, και κάτι δόντια που γυαλίζουν */ for(let i=0;i<7;i++){ const [x,y] = U(14+i*3.2,-22); if((i+Math.floor(t*5))%3) b.line(x,y,x+.4,y+4,ABYS[3]); } const k = Math.sin(t*4); if(k>.2){ const [x,y] = U(18,-34); b.rect(x,y,2,1,'#4eacb8'); } for(let i=0;i<11;i++) if((i+Math.floor(t*4))%4===0){ const u = i/10; b.px(...T_(-28+i*5.4,-31-Math.sin(u*3.4)*7),'#4eacb8'); } }
+  /* καλάμι και το φεγγάρι του */
+  { const p = U(9,-46), X = lx+bx, Y = ly, m1 = [p[0]+3,Math.min(p[1]-15,Y-3)], m2 = [(p[0]+X)/2+4,Math.min(p[1]-19,Y-9)]; if(hung) tube(b,[p,[p[0]+8,p[1]-11],[X-4,p[1]-8],[X,Y-7]],u => 1.8-u*.7,ABYS,(x,y,v,u) => (u*15|0)%3===0?v+.2:v,.06); else tube(b,[p,m1,m2,[X,Y-L+1]],u => 1.9-u*.9,ABYS,(x,y,v,u) => (u*15|0)%3===0?v+.2:v,gone?-.1:.08);
+    if(lit) for(let a=0;a<6.283;a+=.13){ const r = L+4+Math.sin(t*5+a*4)*1.4+(st==='lure'?2:0); if(((a*8+t*3)|0)&1) b.px(X+Math.cos(a)*r,Y+Math.sin(a)*r,M[1]); } press_(b,falseMoon(L,lit,rage),X,Y); tube(b,[[X-2,Y-L],[X+2,Y-L]],() => 1.4,ABYS,null,.2); for(const s of [-1,1]) tube(b,[[X+s,Y+L-1],[X+s*3+Math.sin(t*4+s)*1.4,Y+L+4],[X+s*2+Math.sin(t*4+s+1)*2,Y+L+8]],u => 1-u*.4,FINR,null,.1);
+    /* ψαράκια που γυρίζουν γύρω του */ if(!hung) for(let i=0;i<(st==='lure'?6:3);i++){ const a = t*2.2+i*6.283/(st==='lure'?6:3), r = L+8+(i&1)*3, x = X+Math.cos(a)*r, y = Y+Math.sin(a)*r*.6; b.rect(x-1,y,3,1,'#ffffff'); b.px(x+(Math.sin(a)>0?2:-2),y-1,'#a4ece0'); b.px(x+(Math.sin(a)>0?2:-2),y+1,'#a4ece0'); } }
+  /* ρουφάει */
+  if(st==='suck'){ const [mx,my] = T_(36,-17); for(let k=0;k<4;k++){ const q = 1-((t*1.9+k*.25)%1), r = 3+q*30; for(let a=-1.05;a<1.05;a+=.05){ if(((a*20+k*3+t*18)|0)%4===0) continue; const x = mx+Math.cos(a)*r*1.1, y = my+Math.sin(a)*r*.95; if(x>75) continue; b.rect(x,y,2,1,q>.7?FINR[2]:q>.4?FINR[3]:'#ffffff'); } } for(let i=0;i<12;i++){ const q = 1-((t*2.3+i*.083)%1), a = (hash(i,2)-.5)*1.9; b.line(mx+Math.cos(a)*q*38,my+Math.sin(a)*q*32,mx+Math.cos(a)*(q*38+5*q),my+Math.sin(a)*(q*32+5*q),i&1?'#ffffff':FINR[3]); } }
+  if(st==='rush'){ const s = Math.floor(t*15); for(let i=0;i<9;i++){ const y = -46+i*6, x = -44-hash(i,s)*12, l = 7+hash(i,s+1)*14; b.line(x,y,x-l,y,i&1?FINR[3]:'#ffffff'); } for(let i=0;i<8;i++){ const x = -38-hash(i,s+2)*30, y = -40+hash(i,s+3)*42; b.ell(x,y,1.8,1.8,FINR[3]); b.px(x,y,ABYS[1]); } }
+  if(dz) for(let i=0;i<5;i++){ const a = t*5+i*1.257, [x,y] = U(16,-50); b.rect(x+Math.cos(a)*17,y+Math.sin(a)*4,2,2,i&1?'#fff3a6':'#ffffff'); }
+};
+/* --- φυσαλίδα: μέσα της ένα μικρό φως, σαν αυτό που σε έφερε --- */
+SHOT.bub = () => { const k = Math.floor(t*9)%4; return sprite('gbub'+k,24,24,12,12,b => { const wx = 7.4+[0,.6,0,-.6][k], wy = 7.4-[0,.6,0,-.6][k]; for(let y=-9;y<=9;y++) for(let x=-9;x<=9;x++){ const d = Math.hypot(x/wx,y/wy); if(d>1) continue; if(d>.8) b.px(x,y,x+y<-3?'#ffffff':x+y<4?FINR[3]:FINR[2]); else if(d>.66&&(x+y)&1) b.px(x,y,FINR[1]); } b.line(-4,-3,-2,-5,'#ffffff'); b.px(-5,-1,'#ffffff'); lick(b,0,3.4,6+[0,1,0,-1][k],2.2,LUNA.concat(['#ffffff']),k*1.57,0); b.rect(0,1,1,1,'#ffffff'); finish(b,null,'#041420'); }); };
+{ const L0 = lordStep; lordStep = dt => { L0(dt); const b = bosses.find(b => b.kind==='angler'); if(b&&b.st!=='sleep'){ if(b.st==='rush') ghosts.push({c:null,boss:b,x:b.x,y:b.y,f:b.dir,l:.2}); if(Math.random()<dt*(b.gone?3:7)) bits.push({x:b.x+rand(-26,30),y:b.y-rand(6,40),vx:rand(-6,6),vy:-rand(14,40),life:rand(.5,1.2),c:Math.random()<.5?'#c8fff0':'#58ccc0',s:rand(1,3)|0,g:-26,dust:1}); if(b.gone&&!b.lgo) for(let i=0;i<34;i++) bits.push({x:b.x+rand(-34,34),y:b.y-rand(0,44),vx:rand(-26,26),vy:rand(-30,20),life:rand(.3,.8),c:['#0a1e32','#12405e','#22708c','#58ccc0'][i&3],s:rand(1,4)|0,g:0,dust:1}); b.lgo = b.gone; } }; }
