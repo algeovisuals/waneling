@@ -31,7 +31,7 @@ function duelDraw(){ const HOT = hotC();
   /* όποιος πηδάει δείχνει πού θα προσγειωθεί */
   for(const b of bosses){ if(b.floor||flying.has(b.kind)||!['leap','air','jump'].includes(b.st)) continue; const T0 = (-b.vy+Math.sqrt(b.vy*b.vy+2*T.GRAVITY*Math.max(0,b.F-b.y)))/T.GRAVITY, x = Math.max(b.L+b.w/2,Math.min(b.R-b.w/2,b.x+b.vx*T0)); if(b.y<b.F-3) floorBar(x-b.w/2-2,x+b.w/2+2,b.F,1-T0/.85,HOT); }
   /* όσα πέφτουν από ψηλά δείχνουν πού θα σκάσουν */
-  if(fight) for(const s of shots){ if(!s.fall) continue; const F = fight.room[3]*TS, q = Math.max(0,Math.min(1,(s.y-fight.room[2]*TS)/(F-fight.room[2]*TS))), w = Math.round(13-q*7), x = Math.round(s.x); g.fillStyle = '#07080f'; g.fillRect(x-w-1,F-4,w*2+3,5); g.fillStyle = HOT[0]; g.fillRect(x-w,F-3,4,3); g.fillRect(x+w-3,F-3,4,3); g.fillStyle = q>.6&&Math.floor(t*20)%2?HOT[1]:HOT[0]; g.fillRect(x-1,F-3,3,3); }
+  if(fight) for(const s of shots){ if(!s.fall) continue; const F = fight.room[3]*TS, q = Math.max(0,Math.min(1,(s.y-fight.room[2]*TS)/(F-fight.room[2]*TS))), w = Math.round(13-q*7), x = Math.round(s.x); fallMark(x,F,q,HOT); }
 }
 /* κουρασμένος: σκύβει και ανασαίνει βαριά */
 function slump(b){ if(b.st!=='tired'||b.kind==='priest') return 0; return Math.min(1,b.tm*6)*(.13+.04*Math.sin(b.tm*9)); }
