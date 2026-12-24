@@ -359,8 +359,12 @@ let touchUI = matchMedia('(pointer:coarse)').matches, joy = null, joyHome = [0,0
 /* TURN: η οθόνη είναι όρθια, άρα η σκηνή είναι γυρισμένη 90 μοίρες. Τα δάχτυλα και τα ορθογώνια μεταφράζονται εδώ και πουθενά αλλού */
 let TURN = false; const ptX = e => TURN?e.clientY:e.clientX, ptY = e => TURN?innerWidth-e.clientX:e.clientY;
 const rectOf = e => { const r = e.getBoundingClientRect(); return TURN?{left:r.top,right:r.bottom,top:innerWidth-r.right,bottom:innerWidth-r.left,width:r.height,height:r.width}:r; };
+/* Εφαρμογή από την αρχική οθόνη του iPhone: το innerHeight βγαίνει κοντύτερο κατά την πάνω μπάρα και έμενε άδεια λωρίδα κάτω */
+const APP = navigator.standalone===true;
+function fullH(){ const s = Math.max(screen.width,screen.height); return APP&&innerHeight>innerWidth&&s>innerHeight&&s-innerHeight<110?s:innerHeight; }
 function layout(){
-  TURN = touchUI&&innerHeight>innerWidth; document.documentElement.classList.toggle('turn',TURN); W = TURN?innerHeight:innerWidth; H = TURN?innerWidth:innerHeight; $('stage').style.width = TURN?W+'px':''; $('stage').style.height = TURN?H+'px':''; dpr = Math.min(devicePixelRatio||1,3); cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  const IH = fullH(); document.documentElement.style.setProperty('--full',IH===innerHeight?'100%':IH+'px');
+  TURN = touchUI&&innerHeight>innerWidth; document.documentElement.classList.toggle('turn',TURN); W = TURN?IH:innerWidth; H = TURN?innerWidth:innerHeight; $('stage').style.width = TURN?W+'px':''; $('stage').style.height = TURN?H+'px':''; dpr = Math.min(devicePixelRatio||1,3); cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
   const s = getComputedStyle($('safe')); safe = {t:parseFloat(s.paddingTop)||0,r:parseFloat(s.paddingRight)||0,b:parseFloat(s.paddingBottom)||0,l:parseFloat(s.paddingLeft)||0};
   view = H; Z = Math.max(1,Math.round(Math.min(H*dpr/208,W*dpr/300)));
   VW = Math.ceil(cv.width/Z); VH = Math.ceil(view*dpr/Z); low.width = dark.width = VW; low.height = dark.height = VH; ui.width = VW; ui.height = Math.ceil(cv.height/Z);
@@ -539,7 +543,7 @@ function home(){
 }
 function enter(at,intro){ if(mode!=='menu') return; mode = 'go'; SND.play('ok',{vary:0}); $('home').classList.add('off'); SND.music(null,.7);
   setTimeout(() => { if(intro){ startTale(() => go(at)); return; } go(at); },750); }
-function go(at){ mode = 'play'; $('home').hidden = true; $('menu').hidden = false; save.started = true; store(); begin(at); document.activeElement?.blur(); }
+function go(at){ mode = 'play'; $('home').hidden = true; $('menu').hidden = false; save.started = true; store(); begin(at); if(document.activeElement!==padKey) document.activeElement?.blur(); }
 $('cont').onclick = () => { const at = resumeAt; resumeAt = null; enter(at); };
 $('new').onclick = () => { if(hasSave() && !sure){ sure = 1; SND.play('ui'); $('new').textContent = 'This erases what you have. Sure?'; return; } save = fresh(); hoodsCheck(true); seen = new Set(); resumeAt = null; enter(undefined,true); };
 $('quit').onclick = () => { SND.play('ui'); if(rush){ rushEnd(false); return; } store(); fight = false; home(); };

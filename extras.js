@@ -65,11 +65,17 @@ function padMenu(S,b){
 /* το iPhone ξυπνάει το χειριστήριο πιο σίγουρα όταν η σελίδα ακούει τα events και έχει το focus */
 let padRef = null, padErr = '', padEvt = 0, padHits = 0, padWasLive = false, padText = '';
 addEventListener('gamepadconnected',e => { padRef = e.gamepad; padEvt++; }); addEventListener('gamepaddisconnected',() => { padRef = null; });
-addEventListener('touchend',() => { try{ window.focus(); }catch{} },{capture:true,passive:true});
+/* Στην εφαρμογή της αρχικής οθόνης το iOS στέλνει το χειριστήριο μόνο στη σελίδα που «κρατάει το πληκτρολόγιο». Ένα αόρατο πεδίο
+   χωρίς πληκτρολόγιο (inputmode none) παίρνει το focus με το πρώτο άγγιγμα και την ξυπνάει */
+let padWake = 0; const padKey = document.createElement('input'); padKey.setAttribute('inputmode','none'); padKey.setAttribute('aria-hidden','true'); padKey.tabIndex = -1; padKey.autocomplete = 'off'; padKey.setAttribute('autocorrect','off'); padKey.spellcheck = false;
+padKey.style.cssText = 'position:absolute;left:50%;top:50%;width:1px;height:1px;padding:0;border:0;outline:0;opacity:0;font-size:16px;caret-color:transparent;pointer-events:none;-webkit-user-select:text;user-select:text'; $('stage').append(padKey);
+padKey.addEventListener('input',() => { padKey.value = ''; });
+function wakePad(){ try{ window.focus(); }catch{} if(APP&&!padOn&&!padRef&&document.activeElement!==padKey&&(mode==='menu'||mode==='go'||paused)){ padKey.focus({preventScroll:true}); if(document.activeElement===padKey) padWake++; } }
+for(const n of ['touchend','click']) addEventListener(n,wakePad,{passive:true}); if(navigator.standalone===true) addEventListener('mousedown',e => e.preventDefault(),{capture:true});
 /* ΠΡΟΣΩΡΙΝΟ: γραμμή ελέγχου στο αρχικό μενού, φεύγει μόλις δουλέψει το χειριστήριο */
 const padLine = document.createElement('div'); padLine.id = 'padline'; padLine.style.cssText = 'position:absolute;right:calc(var(--sr) + 10px);top:calc(var(--st) + 6px);font-size:9px;line-height:1.6;color:#fff3cf;background:#07060fd9;padding:6px 8px;text-align:right;pointer-events:none;white-space:pre'; $('home').append(padLine);
 function padTell(l){ const live = l.some(q => q.buttons.some(o => o.pressed)||q.axes.some(v => Math.abs(v)>.35)); if(live&&!padWasLive) padHits++; padWasLive = live; if(mode!=='menu') return;
-  const s = 'test 1 / '+(navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches?'app':'browser')+'\npad: '+(padErr||(l[0]?(l[0].id||'unnamed').slice(0,24)+' '+(l[0].mapping||'custom'):'none'))+'\nevents '+padEvt+'  presses '+padHits+'  focus '+(document.hasFocus()?'yes':'no'); if(s!==padText) padLine.textContent = padText = s; }
+  const s = 'test 2 / '+(navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches?'app':'browser')+'\npad: '+(padErr||(l[0]?(l[0].id||'unnamed').slice(0,24)+' '+(l[0].mapping||'custom'):'none'))+'\nevents '+padEvt+'  presses '+padHits+'  wake '+padWake+(document.activeElement===padKey?' on':'')+'  '+innerHeight+'/'+screen.height; if(s!==padText) padLine.textContent = padText = s; }
 function padStep(){
   let l; padErr = ''; try{ l = navigator.getGamepads?.(); if(!l) padErr = 'no api'; }catch(e){ padErr = e.name; } l = l?[...l].filter(q => q&&q.connected!==false):[]; if(!l.length&&padRef&&padRef.connected) l = [padRef]; padTell(l); if(!l.length) return;
   const live = q => q.buttons.some(o => o.pressed)||q.axes.slice(0,2).some(v => Math.abs(v)>.35), c = l.find(live)||l.find(q => q.mapping==='standard')||l[0]; if(live(c)) padSeen(true); const b = i => !!c.buttons[i]?.pressed, X = c.axes[0]||0, Y = c.axes[1]||0;
