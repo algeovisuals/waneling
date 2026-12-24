@@ -35,3 +35,14 @@ function duelDraw(){ const HOT = hotC();
 }
 /* κουρασμένος: σκύβει και ανασαίνει βαριά */
 function slump(b){ if(b.st!=='tired'||b.kind==='priest') return 0; return Math.min(1,b.tm*6)*(.13+.04*Math.sin(b.tm*9)); }
+/* ============ ΤΙΝΑΓΜΑ: κανείς φύλακας δεν κάθεται να τον πατάς ============
+   Κάθε χτύπημα από πάνω τον ενοχλεί λίγο ακόμα (hat). Λίγα στη σειρά περνάνε. Αν επιμένεις, αγκάθια φωτός γεμίζουν πάνω από το κεφάλι του
+   και σκάνε. Όσο είναι λαχανιασμένος δεν τον νοιάζει: εκεί το κερδίζεις. */
+const BUCK = {need:2.4,cool:.36,tel:.46,out:.2};
+const buckBox = f => ({w:f.w/2+24,t:f.y-f.h-76,b:f.y-f.h*.45});
+function headHit(f){ if(!(f.k==='boss'||f.mini)||f.st==='tired'||f.buck>0||f.hp<=0) return; f.hat = (f.hat||0)+1; if(f.hat<BUCK.need) return; f.hat = 0; f.buck = .001; f.bucked = 0; sfx('charge',{rate:1.5,vol:.8}); }
+function buckStep(dt){ for(const f of [...bosses,...foes]){ if(!f.hat&&!f.buck) continue; f.hat = Math.max(0,(f.hat||0)-BUCK.cool*dt); if(!f.buck) continue; if(f.dead||['dead','sleep'].includes(f.st)||f.ghost||f.gone||f.ghosty){ f.buck = 0; continue; }
+  f.buck += dt; const tel = BUCK.tel*(night()>1?.85:1); if(f.buck<tel) continue; const B = buckBox(f); if(!f.bucked){ f.bucked = 1; sfx('slam',{rate:1.7,vol:.7}); quake(4); const C = hotC(); for(let i=0;i<16;i++) bits.push({x:f.x+rand(-B.w,B.w),y:f.y-f.h,vx:rand(-60,60),vy:-rand(140,330),life:.35,c:C[i&1],s:2,g:300}); }
+  if(p.inv<=0&&!dead&&Math.abs(p.x-f.x)<B.w&&p.y>B.t&&p.y<B.b) hurt(Math.sign(p.x-f.x)||p.face); if(f.buck>tel+BUCK.out) f.buck = 0; } }
+function buckDraw(){ for(const f of [...bosses,...foes]){ if(!f.buck) continue; const C = hotC(), tel = BUCK.tel*(night()>1?.85:1), q = Math.min(1,f.buck/tel), pop = f.buck>=tel, B = buckBox(f), N = 7, top = f.y-f.h+4;
+  for(let i=0;i<N;i++){ const a = (i-(N-1)/2)/((N-1)/2), x = f.x+a*(B.w-5), y = top+a*a*9, L = pop?62-Math.abs(a)*18:6+q*18-Math.abs(a)*4, lean = a*.34; for(const o of [1,0]) for(let k=0;k<L;k+=1){ const w = Math.max(0,Math.round((1-k/L)*(pop?3.4:2.6)))+o; g.fillStyle = o?'#07080f':(pop||k/L<q*.9||q>.75&&Math.floor(t*24)%2)?C[k<L*.4?0:1]:C[0]; g.fillRect(Math.round(x+k*lean)-w,Math.round(y-k)-o,w*2+1,1+o); } } } }

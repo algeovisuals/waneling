@@ -74,7 +74,7 @@ function wound(f,d,dx,push=110){
 function strike(f){
   if(p.dir[0] && blocks(f,p.dir[0]) && armId()==='clap'){ if(f.k==='shield'){ f.st = 'open'; f.tm = 0; } sfx('crash',{vol:.6}); bitsAt(f.x+f.dir*8,f.y-14,12,['#ecc888','#fff3cf','#ffe08a'],140,60,3); }
   else if(p.dir[0] && blocks(f,p.dir[0])){ p.hit.add(f); sfx('clank',{vary:.1}); stop = .04; quake(2); fx('parry',f.x+f.dir*8,f.y-14+30); p.vx = -p.dir[0]*150; p.knock = .1; if(f.st==='idle') f.tm += .4; return; }
-  charge(f); p.hit.add(f); const A_ = arm(); f.hp -= (damage()+paid()+firstBlow(f)+(has('k11')?.5:0)+(has('k12')?.5:0))*(p.heavy?2.6*A_.heavy:A_.mul)*(has('k4')&&p.hp===1?2:1)+stitchUp(f)*damage(); f.flash = .09; const big = f.hp<=0, mx = p.dir[0]?f.x-p.dir[0]*f.w*.3:f.x, my = p.dir[0]?Math.max(f.y-f.h+4,Math.min(f.y-4,p.y-14)):p.dir[1]>0?f.y-f.h:f.y;
+  charge(f); p.hit.add(f); if(p.dir[1]>0) headHit(f); else if(f.hat) f.hat = Math.max(0,f.hat-.8); const A_ = arm(); f.hp -= (damage()+paid()+firstBlow(f)+(has('k11')?.5:0)+(has('k12')?.5:0))*(p.heavy?2.6*A_.heavy:A_.mul)*(has('k4')&&p.hp===1?2:1)+stitchUp(f)*damage(); f.flash = .09; const big = f.hp<=0, mx = p.dir[0]?f.x-p.dir[0]*f.w*.3:f.x, my = p.dir[0]?Math.max(f.y-f.h+4,Math.min(f.y-4,p.y-14)):p.dir[1]>0?f.y-f.h:f.y;
   sfx(f.k==='boss'?'clang':big?'kill':'hit',{vary:.1}); if(f.k==='boss') sfx('hit',{vol:.6});
   stop = A_.stop[big?1:0]; quake(armId()==='clap'?6:big?5:armId()==='pin'?1.4:2.5);
   fx(big?'crit':'spark',mx,my+FX[big?'crit':'spark'].cy,p.dir[0]?p.dir[0]<0:p.face<0);
@@ -124,7 +124,7 @@ function step(dt){
     if(dead>2.15 && !f.out){ f.out = 1; sfx('out'); } if(dead>2.5 && !f.txt){ f.txt = 1; $('dead').textContent = 'You went out'; $('dead').classList.add('on'); }
     if(dead>4.7 || dead>1.2 && (pressed.jump||pressed.attack)) respawn(); effects(dt); clearKeys(); return; }
   hero(dt); for(const f of foes) if(!f.dead && Math.abs(f.x-cam.x)<360 && Math.abs(f.y-cam.y)<300) foe(f,f.elite?dt*1.22:dt);
-  foes = foes.filter(f => !f.dead); for(const b of [...bosses]) bossRun(b,dt); hazStep(dt); sparkStep(dt); trialStep(dt); save.time += dt; if(rush){ rush.t += dt; rushStep(); }
+  foes = foes.filter(f => !f.dead); for(const b of [...bosses]) bossRun(b,dt); buckStep(dt); hazStep(dt); sparkStep(dt); trialStep(dt); save.time += dt; if(rush){ rush.t += dt; rushStep(); }
   world(dt); effects(dt); clearKeys();
 }
 const clearKeys = () => { for(const o of [pressed,released]) for(const k in o) o[k] = false; };
@@ -480,6 +480,7 @@ function draw(){ Pix.now++;
   momentDraw(cx,cy,vis); duelDraw(); nearDraw(); armFx(); hazDraw();
   for(const b of bosses) if(vis(b.x,b.y,120)){ const o=BORG[b.kind]||[76,100], z=b.st==='dead'?rand(-2,2):0; if(b.st==='sleep'&&(b.kind==='priest'||b.kind==='eater'||b.kind==='owl')) b.tm+=0; if(b.ghost) g.globalAlpha=.14; else if(b.kind==='priest'&&(b.st==='out'||b.st==='in')) g.globalAlpha=.55; { const q=slump(b), S=drawBoss(b), fl=b.kind==='gear'||b.kind==='tailor'?false:b.dir<0; if(darkDraw(b,S,o[0],o[1],fl)); else if(q&&b.kind!=='gear'){ const X=Math.round(b.x), Y=Math.round(b.y); g.save(); g.translate(X,Y); g.scale((fl?-1:1)*(1+q*.4),1-q); g.drawImage(S,-o[0],-o[1]); g.restore(); } else blit(S,b.x+z,b.y,o[0],o[1],fl); } g.globalAlpha=1; if(!b.ghost) lamp(b.x,b.y-b.h*.6,b.kind==='eater'?130:b.rage?100:64,b.kind==='eater'?[200,190,255]:b.kind==='wolf'?COLD:b.kind==='runner'?[190,255,130]:b.kind==='shade'?[255,70,110]:[255,120,50]); }
   for(const s of shots){ if(s.k==='glob'){ blit(globArt(),s.x,s.y,7,7); lamp(s.x,s.y,30,WARM); if(Math.random()<.5) bits.push({x:s.x,y:s.y,vx:0,vy:8,life:.25,c:'#ff8a3c',s:2,g:0,dust:1}); } else if(SHOT[s.k]){ const c=SHOT[s.k](), h=c.width>>1, v=c.height>>1; if(s.k==='shard'){ g.save(); g.translate(Math.round(s.x),Math.round(s.y)); g.rotate(Math.round(Math.atan2(s.vy,s.vx)*4/Math.PI)*Math.PI/4); g.drawImage(c,-h,-v); g.restore(); } else blit(c,s.x,s.y,h,v,s.vx<0); lamp(s.x,s.y,30,s.k==='orb'||s.k==='cres'?WARM:COLD); } else { blit(waveArt(Math.floor(t*16)%2),s.x,s.y,18,28,s.vx<0); lamp(s.x,s.y-8,40,WARM); } }
+  buckDraw();
   /* ήρωας */
   if(!dead&&!(p.trap>0)){
     const pose=heroPose(), c=heroSprite(pose);
