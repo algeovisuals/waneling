@@ -309,16 +309,15 @@ function world(dt){ purseStep(dt); armStep(dt); miniStep(dt); momentTick(dt); ru
     if(solid(v)||(s.k==='wave'&&!solid(at(s.x/TS|0,(s.y+2)/TS|0)))){ s.life = 0; if(s.k==='glob'){ sfx('splat',{x:s.x,y:s.y}); bitsAt(s.x-s.vx*dt,s.y-s.vy*dt,10,['#ff8a3c','#ffc84a','#d8322f'],90,40,2); } } }
   shots = shots.filter(s => s.life>0);
   /* παγκάκια, μοχλοί, αντικείμενα */
-  let n = null;
-  BENCHES.forEach(([x,y],i) => { if(p.floor && Math.abs(p.x-x*TS)<15 && p.y===y*TS) n = 'b'+i; });
+  /* αυτό που είναι πιο κοντά κερδίζει, με άνετο περιθώριο */
+  let n = null, nd = 99; const reach = (id,x,y,r,dy=1) => { const d = Math.abs(p.x-x*TS); if(p.floor && d<r && d<nd && Math.abs(p.y-y*TS)<dy){ n = id; nd = d; } };
+  BENCHES.forEach(([x,y],i) => reach('b'+i,x,y,30));
+  NPCS.forEach(o => { if(!(o.id==='drop'&&save.child)) reach('n'+o.id,o.x,o.y,38,20); }); MOTHS.forEach((o,i) => reach('m'+i,o.x,o.y,30)); STONES.forEach((o,i) => reach('s'+i,o.x,o.y,22));
   /* κάθεσαι μόνο αν κρατήσεις «πάνω» για λίγο, χωρίς να κινείσαι */
   if(!held.up) p.upUsed = 0;
   p.still = n && n[0]==='b' && held.up && !held.left && !held.right && !p.upUsed && !p.sit && p.swing<=0 ? (p.still||0)+dt : 0;
   if(p.still>.15){ const i=+n.slice(1); p.sit = 1; p.upUsed = 1; p.x = BENCHES[i][0]*TS; p.vx = 0; save.bench = i; p.hp = maxHp(); p.guard = has('k10')?1:0; p.thread = 0; if(has('k7')) p.fire = Math.max(p.fire,3); store(); spawnFoes(); bitsAt(p.x,p.y-16,18,['#ffc84a','#fff0a8'],80,50,2); sfx('bench'); }
-  NPCS.forEach(o => { if(p.floor && !(o.id==='drop'&&save.child) && Math.abs(p.x-o.x*TS)<20 && Math.abs(p.y-o.y*TS)<20) n = 'n'+o.id; });
-  MOTHS.forEach((o,i) => { if(p.floor && Math.abs(p.x-o.x*TS)<14 && p.y===o.y*TS) n = 'm'+i; });
-  STONES.forEach((o,i) => { if(p.floor && Math.abs(p.x-o.x*TS)<12 && p.y===o.y*TS) n = 's'+i; });
-  if(n && n[0]!=='b' && !fight && held.up && !held.left && !held.right && !p.upUsed && p.swing<=0){ p.still2 = (p.still2||0)+dt; if(p.still2>.12){ p.still2 = 0; p.upUsed = 1; const o = NPCS.find(o => 'n'+o.id===n); if(o){ p.face = Math.sign(o.x*TS-p.x)||1; openTalk(o.id); } else if(n[0]==='m') useMoth(MOTHS[+n.slice(1)]); else { const S = STONES[+n.slice(1)]; if(S.hat) save.hat = true; { const F = foundOf(); F[n] = F['r'+n] = 1; } openTalk('stone',S.s); } } } else p.still2 = 0;
+  if(n && n[0]!=='b' && !fight && held.up && !held.left && !held.right && !held.attack && !p.upUsed && p.swing<=0){ p.still2 = (p.still2||0)+dt; if(p.still2>.12){ p.still2 = 0; p.upUsed = 1; const o = NPCS.find(o => 'n'+o.id===n); if(o){ p.face = Math.sign(o.x*TS-p.x)||1; openTalk(o.id); } else if(n[0]==='m') useMoth(MOTHS[+n.slice(1)]); else { const S = STONES[+n.slice(1)]; if(S.hat) save.hat = true; { const F = foundOf(); F[n] = F['r'+n] = 1; } openTalk('stone',S.s); } } } else p.still2 = 0;
   if(p.atk>0){
     const b = swingBox();
     for(const l of LAMPS) if(!save[l.id] && !p.clank && meet(b,[l.x*TS-6,l.y*TS-40,14,40])){ if(p.fire>=fireMax()){ save[l.id] = true; p.fire = 0; store(); stop = .1; quake(4); sfx('lantern'); fx('parry',l.x*TS,l.y*TS-34+30); bitsAt(l.x*TS,l.y*TS-34,24,['#ffc84a','#fff0a8','#ff8a3c'],110,50,3); } else { p.clank = 1; sfx('clank',{rate:.8}); } }
@@ -573,7 +572,7 @@ function weather(cx,cy,front,area,wk){
 }
 function hud(){
   u.clearRect(0,0,ui.width,ui.height); const k=dpr/Z, X=v=>Math.round(v*k);
-  hudTop(X); if(fight&&!scene) bossBar(X); if(touchUI&&!padOn) drawPad(k,X);
+  hudTop(X); if(fight&&!scene) bossBar(X); askDraw(); if(touchUI&&!padOn) drawPad(k,X);
   G.drawImage(ui,0,0,ui.width*Z,ui.height*Z);
 }
 
