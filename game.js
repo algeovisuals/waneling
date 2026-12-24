@@ -543,7 +543,7 @@ function home(){
 }
 function enter(at,intro){ if(mode!=='menu') return; mode = 'go'; SND.play('ok',{vary:0}); $('home').classList.add('off'); SND.music(null,.7);
   setTimeout(() => { if(intro){ startTale(() => go(at)); return; } go(at); },750); }
-function go(at){ mode = 'play'; $('home').hidden = true; $('menu').hidden = false; save.started = true; store(); begin(at); if(document.activeElement!==padKey) document.activeElement?.blur(); }
+function go(at){ mode = 'play'; $('home').hidden = true; $('menu').hidden = false; save.started = true; store(); begin(at); document.activeElement?.blur(); }
 $('cont').onclick = () => { const at = resumeAt; resumeAt = null; enter(at); };
 $('new').onclick = () => { if(hasSave() && !sure){ sure = 1; SND.play('ui'); $('new').textContent = 'This erases what you have. Sure?'; return; } save = fresh(); hoodsCheck(true); seen = new Set(); resumeAt = null; enter(undefined,true); };
 $('quit').onclick = () => { SND.play('ui'); if(rush){ rushEnd(false); return; } store(); fight = false; home(); };
