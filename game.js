@@ -229,7 +229,7 @@ function hero(dt){
   if(p.pogo<=0 && onSpikes(p.x-4,p.y-17,8,17)){ p.ground = 0; if(p.inv<=0) hurt(0,true); }
   else if(p.inv<=0){
     const me = [p.x-4,p.y-18,8,17];
-    const f = foes.find(f => !f.dead && !f.safe && !f.calm && meet(me,[f.x-f.w/2+2,f.y-f.h+2,f.w-4,f.h-3])) || bosses.find(b => b.st!=='sleep' && b.st!=='dead' && b.st!=='tired' && !b.ghost && !b.gone && (meet(me,[b.x-b.w/2+5,b.y-b.h+5,b.w-10,b.h-6])||b.kind==='guard'&&meet(me,hammer(b)))) || SAWS_.find(w => Math.hypot(w.x-p.x,w.y-p.y+10)<17);
+    const f = foes.find(f => !f.dead && !f.safe && !f.calm && meet(me,[f.x-f.w/2+2,f.y-f.h+2,f.w-4,f.h-3])) || bosses.find(b => b.st!=='sleep' && b.st!=='dead' && b.st!=='tired' && !b.ghost && !b.gone && (meet(me,[b.x-b.w/2+5,b.y-b.h+5,b.w-10,b.h-6])||b.kind==='guard'&&meet(me,hammer(b)))) || p.pogo<=0&&SAWS_.find(w => Math.hypot(w.x-p.x,w.y-p.y+10)<sawR(w));
     if(f) hurt(Math.sign(p.x-f.x)||1); else { const s = shots.find(s => meet(me,s.k==='wave'?[s.x-8,s.y-18,16,18]:[s.x-4,s.y-4,8,8])); if(s){ if(s.k!=='wave') s.life = 0; hurt(Math.sign(s.vx)||1); } }
   }
   if(p.floor && p.on===1 && p.inv<=0 && !onSpikes(p.x-4,p.y-17,8,17)){ p.ground += dt; if(p.ground>.15 && solid(at((p.x-9)/TS|0,p.y/TS|0)) && solid(at((p.x+9)/TS|0,p.y/TS|0))) p.safe = safeSpot(p.x,p.y); } else p.ground = 0;
@@ -309,6 +309,8 @@ function bossStep(b,dt){
   moveBody(b,dt);
 }
 
+/* πόσο κοντά στο κέντρο του ήρωα φτάνει η λεπίδα πριν τον χτυπήσει. Τα δαχτυλίδια της Άλλης Πλευράς μένουν πιο επιεική */
+const sawR = w => areaAt(w.x/TS|0,w.y/TS|0)===10?17:22;
 const SAWS_ = SAWS.map(s => ({x:s[0]*TS,y:s[1]*TS})); let bellSeq = [];
 function crackHit(tx,ty){ const c = CRACKS.find(c => tx>=c.x&&tx<c.x+c.w&&ty>=c.y&&ty<c.y+c.h); if(!c) return; c.n = (c.n||0)+(armId()==='clap'?3:1); sfx(c.n<3?'crack':'wall'); quake(c.n<3?2:7); bitsAt((c.x+.5)*TS,(ty+.5)*TS,c.n<3?8:40,ROCK[areaAt(tx,ty)].r,150,50,4); if(c.n>=3){ save[c.id] = true; store(); breakWall(c); } }
 function breakWall(c){ fill(c.x,c.y,c.w,c.h,0); for(let j=-2;j<=c.h+1;j++) for(let i=-2;i<=c.w+1;i++) chunks.delete(((c.x+i)/CH|0)+((c.y+j)/CH|0)*100); }
