@@ -233,8 +233,7 @@ function chunk(cx,cy){
   for(let ty=0;ty<CH;ty++) for(let tx=0;tx<CH;tx++){
     const wx=cx*CH+tx, wy=cy*CH+ty, v=get(wx,wy), FI=fidx(wx,wy); let A=pickA(FI,hash(wx*3+1,wy+57)); if(v===2&&zW[FI]){ let s0=wx; while(get(s0-1,wy)===2) s0--; A=pickA(fidx(s0,wy),hash(s0*3+1,wy+57)); } const M=rockMix(A,FI), x=tx*TS, y=ty*TS, h=hash(wx,wy*3+1);
     if(v===2&&slabSkip(wx,wy)) continue; if(v===2){ platform(b,x,y,A,M,get(wx-1,wy)!==2,get(wx+1,wy)!==2,wx); continue; }
-    if(v===3&&AREAART[A]){ AREAART[A].spike(b,x,y,wx,wy); continue; }
-    if(v===3){ for(let i=0;i<3;i++){ const sx=x+1+i*5, H=9+Math.floor(hash(wx*3+i,wy)*5); b.poly([[sx,y+16],[sx+2.5,y+15-H],[sx+5,y+16]],['#d9cfae','#f0d9a0','#dff6ff','#b9b6a4','#e6dcff','#cfe0c8','#ff9ab8','#b9b6a4','#ff8a9a','#fff0a8','#ffffff'][A]); b.line(sx+3,y+18-H,sx+4,y+15,['#8a7a5c','#a5764a','#7fb4d8','#6b655c','#8d80c4','#5f8a80','#7a2a4c','#6b655c','#a83a5a','#a87226','#8d95b6'][A]); b.px(sx+2,y+15-H,'#ffffff'); } continue; }
+    if(v===3) continue;
     if(v!==0) continue;
     if(get(wx,wy+1)===1){                                   // πάτωμα
       if(AREAART[A]) AREAART[A].floor(b,x,y,h,wx,wy,M);
@@ -264,7 +263,7 @@ function chunk(cx,cy){
       if((A===3||A===4)&&h>.72) for(let k=0;k<L*1.6;k+=4){ b.rect(x+7,y+k,2,3,A===3?'#75706a':'#6b5fa8'); b.px(x+6,y+k+1,'#2a2430'); b.px(x+9,y+k+1,'#2a2430'); }
     }
   }
-  slabsIn(b,cx,cy);
+  spikesIn(b,cx,cy); slabsIn(b,cx,cy);
   c=b.done(); b.d=b.img=null; chunks.set(k,c); return c;
 }
 function platform(b,x,y,A,M,l,r,wx){
