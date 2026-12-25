@@ -27,7 +27,7 @@ const newFoe = (k,x,y,o={}) => tough({k,x,y,hx:x,hy:y,w:SIZE[k][0],h:SIZE[k][1],
 const tough = f => { if(night()>1&&f.hp>1) f.hp = Math.ceil(f.hp*1.7); return f; };
 function spawnFoes(){ settle();
   foes = FOES.map(([k,x,y],i) => newFoe(k,x*TS+8,y*TS,{dir:i%2?1:-1,seed:i*1.7,area:areaAt(x,y-1)}));
-  shots = []; haz = []; sparks = [];
+  shots = []; haz = []; sparks = []; if(!rush) refugeSpawn();
   spawnHunt(); spawnMinis();
   bosses = BOSSES.filter(d => !save[d.id]).flatMap(d => d.at.map(([x,y],i) => { const [w,h] = BSIZE[d.kind], R = d.room; return {k:'boss',def:d,kind:d.kind,i,x:x*TS,y:y*TS,w,h,vx:0,vy:0,dir:i?1:-1,hp:bossLife(d),max:bossLife(d),flash:0,knock:0,st:'sleep',tm:0,floor:true,L:R[0]*TS,R:(R[1]+1)*TS,T:R[2]*TS,F:R[3]*TS}; }));
 }
@@ -101,7 +101,7 @@ function thorny(e,d,F){ for(let i=0;i<3;i++){ const x = e+d*i; if(at(x,F-1)===3|
 function safeSpot(X,Y){ const F = Math.round(Y/TS), ok = x => at(x,F)===1&&[1,2].every(k => { const v = at(x,F-k); return v!==3&&!solid(v); }), c = X/TS|0; if(!ok(c)) return [X,Y]; let l = c, q = c; while(c-l<8&&ok(l-1)) l--; while(q-c<8&&ok(q+1)) q++;
   const a = l*TS+(!ok(l-1)&&thorny(l-1,-1,F)?SPARE:9), b = (q+1)*TS-(!ok(q+1)&&thorny(q+1,1,F)?SPARE:9); return [a>b?Math.max(l*TS+8,Math.min((q+1)*TS-8,(a+b)/2)):Math.max(a,Math.min(b,X)),Y]; }
 function hurt(dir,trap){
-  if(dead) return;
+  if(dead||p.sit) return;
   if(p.guard||save.soup&&!rush){ if(p.guard) p.guard = 0; else save.soup = 0; p.inv = T.INVULN; sfx('clang'); quake(4); fx('parry',p.x,p.y+16); bitsAt(p.x,p.y-12,14,['#d8322f','#ff8a6a'],130,50,3); return; }
   if(has('k26')&&!trap&&t-(p.whis??-99)>16){ p.whis = t; p.inv = .8; sfx('page',{rate:1.5}); sfx('talk1',{gap:0,rate:1.4}); bitsAt(p.x,p.y-20,10,['#f4ecd8','#ffd060'],60,40,2); return; }
   if(has('k27')&&!trap) p.slow = 2.2;
@@ -131,7 +131,7 @@ function step(dt){
     if(dead>2.15 && !f.out){ f.out = 1; sfx('out'); } if(dead>2.5 && !f.txt){ f.txt = 1; $('dead').textContent = 'You went out'; $('dead').classList.add('on'); }
     if(dead>4.7 || dead>1.2 && (pressed.jump||pressed.attack)) respawn(); effects(dt); clearKeys(); return; }
   if(p.slow>0) p.slow -= dt; const wt = p.slow>0?dt*.42:dt;
-  hero(dt); for(const f of foes) if(!f.dead && Math.abs(f.x-cam.x)<360 && Math.abs(f.y-cam.y)<300) foe(f,f.elite?wt*1.22:wt);
+  hero(dt); for(const f of foes) if(!f.dead && Math.abs(f.x-cam.x)<360 && Math.abs(f.y-cam.y)<300) foe(f,f.elite?wt*1.22:wt); refugeStep(dt);
   foes = foes.filter(f => !f.dead); for(const b of [...bosses]) bossRun(b,wt); lordStep(dt); buckStep(dt); hazStep(wt); sparkStep(dt); trialStep(dt); save.time += dt; if(rush){ rush.t += dt; rushStep(); }
   world(dt); effects(dt); clearKeys();
 }
@@ -240,7 +240,7 @@ function turnBack(f){ f.turn = .4; const d = -f.dir, tx = Math.floor((f.x+d*(f.w
 /* πού κοιτάει: όταν ο ήρωας είναι ακριβώς από πάνω ή από κάτω, κρατάει την κατεύθυνσή του αντί να στριφογυρίζει */
 function facing(f){ const d = p.x-f.x; return Math.abs(d)<(f.k==='boss'?12:9) ? f.dir : Math.sign(d); }
 function heading(f){ return Math.abs(f.vx)<14 ? f.dir : Math.sign(f.vx); }
-function sees(f,r,ry=r){ return !dead && Math.abs(p.x-f.x)<r && Math.abs(p.y-f.y)<ry; }
+function sees(f,r,ry=r){ return !dead && !p.sit && Math.abs(p.x-f.x)<r && Math.abs(p.y-f.y)<ry; }
 function foe(f,dt){
   f.flash = Math.max(f.flash-dt,0); f.turn -= dt; f.tm += dt; const go = (s) => { f.st = s; f.tm = 0; };
   if(FOE2[f.k]) return FOE2[f.k](f,dt,go);
