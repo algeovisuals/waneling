@@ -69,7 +69,7 @@ function miniAI(f,dt){
 }
 for(const d of MINIS) FOE2[d.k] = miniAI;
 function spawnMinis(){
-  if(rush) return; for(const d of MINIS) if(!save[d.id]){ foes = foes.filter(f => f.mini||f.hunt||f.x<(d.L-2)*TS||f.x>(d.R+3)*TS||f.y>d.y*TS+4||f.y<(d.y-9)*TS); const x = (d.L+d.R)/2*TS, hp = d.hp*(night()>1?1.5:1); foes.push(newFoe(d.k,x,d.y*TS,{mini:1,def:d,area:d.area,hp,max:hp,L:d.L*TS+d.w/2,R:(d.R+1)*TS-d.w/2,F:d.y*TS,hx:x,dir:-1,awake:false})); }
+  if(rush) return; for(const d of MINIS) if(!save[d.id]){ foes = foes.filter(f => f.mini||f.hunt||f.x<(d.L-2)*TS||f.x>(d.R+3)*TS||f.y>d.y*TS+4||f.y<(d.y-9)*TS); const x = (d.L+d.R)/2*TS, m = newFoe(d.k,x,d.y*TS,{mini:1,def:d,area:d.area,hp:d.hp,L:d.L*TS+d.w/2,R:(d.R+1)*TS-d.w/2,F:d.y*TS,hx:x,dir:-1,awake:false}); m.max = m.hp; foes.push(m); }
   /* όσα ευχήθηκαν δύο φορές: εμφανίζονται αφού πέσουν οι πρώτοι φύλακες */
   const n = felled(); if(n<2) return; foes.forEach((f,i) => { if(f.mini||f.hunt||!TWICE.has(f.k)||refNear(f.hx/TS|0,f.hy/TS|0,REFE)||hash(f.hx/16|0,f.hy/16|0)>(.13+Math.min(.12,n*.014)+(night()>1?.12:0))) return; f.elite = 1; f.hp = Math.round(f.hp*1.7); f.et = rand(1,3); });
 }

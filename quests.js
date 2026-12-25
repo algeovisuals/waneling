@@ -137,7 +137,7 @@ $('stay').onclick = closeTravel;
 
 /* ============ ΠΟΣΟΣΤΟ ΚΑΙ ΣΑΚΟΣ ============ */
 const GOALS = () => ['dash','wings','claws','ice','wax','back','lens','seed','r_martha','r_zach','r_snail','r_monk','r_kleio','belldone','eater','spark','spark2','r_ippo','r_violin','r_niko','r_nef','captain','angler','keeper','tailor','playact','vesper','r_cue','dive','trial1','trial2','trial3','art','clap','pin','sliver',...MINIS.map(d=>d.id),'m_run','m_cell','m_span',...HUNT.map(h=>h.id),'z1','z2','z3',...WAX,...Object.keys(CHARMS),...STRINGS,...HEARTS,...PAGES,...ORES,...SEALS,...LAMPS.map(l=>l.id),...MOTHS.map(m=>m.id)];
-const percent = () => { const g = GOALS(); return Math.floor((count(g)+(save.sword||0)+(save.cand||0))/(g.length+7)*100); };
+const percent = () => { const g = [...GOALS(),...VEILS.map(v => v.id)]; return Math.floor((count(g)+(save.sword||0)+(save.cand||0))/(g.length+7)*100); };
 const ICON = {
   dash:b=>{ b.poly([[-6,-4],[1,0],[-6,4]],'#6f9f45'); b.poly([[0,-4],[7,0],[0,4]],'#b4d765'); }, wings:b=>{ for(const s of [-1,1]) for(let i=0;i<3;i++) b.line(s,i*2,s*(7-i*2),-5+i*3,'#a9e6dc',2); }, claws:b=>{ for(let i=0;i<3;i++) b.line(-5+i*5,-6,-7+i*5,6,i%2?'#ffffff':'#8fe0cf',2); },
   r_martha:b=>{ b.line(0,6,1,-1,'#ecc888',2); b.poly([[-3,0],[0,-8],[4,0],[1,2]],'#ff8a3c'); b.rect(0,-3,1,3,'#fff0a8'); }, r_zach:b=>{ b.rect(-6,-5,12,10,'#ecc888'); b.line(-4,2,0,-2,'#8f1b2b'); b.line(0,-2,4,1,'#8f1b2b'); }, r_snail:b=>{ b.ell(0,0,7,6,'#8a7a9e'); b.ell(0,0,4,3.5,'#574a68'); b.ell(0,0,1.6,1.6,'#c9b8d8'); }, r_monk:b=>{ for(let i=0;i<3;i++){ b.line(-6+i,-4+i*4,4+i,-4+i*4,'#c3e8ff',1); b.px(5+i,-5+i*4,'#ffffff'); } }, r_kleio:b=>flame(b,0,1,true),

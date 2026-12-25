@@ -4,7 +4,8 @@ const GLAS = ['#0a1030','#16285c','#27509a','#4a8ccc','#8ccdf0','#d2f4ff','#ffff
 function crystal(b,x,y,a,L,W,R=GLAS,add=0){ const dx = Math.cos(a), dy = Math.sin(a), n = Math.ceil(L*1.5), up = dx>0?1:-1; for(let i=0;i<=n;i++){ const u = i/n, w = W*(u<.3?.62+u*1.27:(1-u)/.7)+.2; for(let s=-w;s<=w;s+=.55){ const k = s/w*up, X = x+dx*u*L-dy*s, Y = y+dy*u*L+dx*s; if(Y>plume.floor) continue; tone(b,X,Y,(k<-.55?.96:k<.05?.72:k<.6?.4:.26)+add+u*.1-(u<.2?.14:0),R); } } return [x+dx*L,y+dy*L]; }
 const glassTex = (sx,k=.24) => (x,y,v,u,s) => { const c = Math.abs(((x+sx)*.8+y*1.1+vnoise(x+sx,y,6)*9)%13+13)%13; return v-.04+(c<1.1?k:c<2.1?-k*.5:0)+(vnoise(x+sx,y,3)-.5)*.1; };
 /* κεφάλι. r στροφή, o πόσο ανοίγει το σαγόνι */
-const wolfHead = (r,o) => stamp('whead'+r+'_'+o,84,84,40,44,b => { const c = Math.cos(r), s = Math.sin(r), q = (x,y) => [x*c-y*s,x*s+y*c], P = L => L.map(e => q(...e)), ln = (x,y,X,Y,k,w) => b.line(...q(x,y),...q(X,Y),k,w), cr = (x,y,a,L,W,R,d) => crystal(b,...q(x,y),a+r,L,W,R,d);
+/* η γωνία και το στόμα σε σκαλοπάτια, αλλιώς κάθε καρέ κρατούσε καινούρια εικόνα */
+const wolfHead = (r0,o0) => wolfHead_(Math.round(r0*20)/20,Math.round(o0*8)/8), wolfHead_ = (r,o) => stamp('whead'+r+'_'+o,84,84,40,44,b => { const c = Math.cos(r), s = Math.sin(r), q = (x,y) => [x*c-y*s,x*s+y*c], P = L => L.map(e => q(...e)), ln = (x,y,X,Y,k,w) => b.line(...q(x,y),...q(X,Y),k,w), cr = (x,y,a,L,W,R,d) => crystal(b,...q(x,y),a+r,L,W,R,d);
   plume.floor = 1e9;
   /* πίσω αυτί, χαίτη στο μάγουλο */
   cr(0,-6,-1.75,13,2.8,GLAD,.02); for(const [x,y,a,l,w] of [[-7,-4,-2.7,13,3],[-8,0,3.0,15,3.2],[-7,4,2.6,14,3],[-4,7,2.2,11,2.6]]) cr(x,y,a,l,w,GLAS,-.16);
