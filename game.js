@@ -95,16 +95,14 @@ function emberSpot(){
   const tx = p.x/TS|0; for(let y=(p.y-2)/TS|0,i=0;i<9;i++,y++){ const v = at(tx,y); if(v===3) break; if(v===1||v===2) return {x:Math.round(p.x),y:y*TS}; }
   return {x:Math.round(p.safe[0]),y:Math.round(p.safe[1])};
 }
-/* πού γυρίζεις μετά από αγκάθια: στο ίδιο πάτωμα, αλλά μακριά από την άκρη που βγάζει σε αγκάθια. Αν το πάτωμα είναι στενό, στη μέση του */
+/* το τελευταίο ασφαλές σημείο (εκεί μένει η φλόγα σου αν πεθάνεις σε αγκάθια): στο ίδιο πάτωμα, αλλά μακριά από την άκρη που βγάζει σε αγκάθια. Αν το πάτωμα είναι στενό, στη μέση του */
 const SPARE = 44;
 function thorny(e,d,F){ for(let i=0;i<3;i++){ const x = e+d*i; if(at(x,F-1)===3||at(x,F-2)===3) return true; if(solid(at(x,F-1))) return false; for(let y=F;y<F+26;y++){ const v = at(x,y); if(v===3) return true; if(v) break; } } return false; }
 function safeSpot(X,Y){ const F = Math.round(Y/TS), ok = x => at(x,F)===1&&[1,2].every(k => { const v = at(x,F-k); return v!==3&&!solid(v); }), c = X/TS|0; if(!ok(c)) return [X,Y]; let l = c, q = c; while(c-l<8&&ok(l-1)) l--; while(q-c<8&&ok(q+1)) q++;
   const a = l*TS+(!ok(l-1)&&thorny(l-1,-1,F)?SPARE:9), b = (q+1)*TS-(!ok(q+1)&&thorny(q+1,1,F)?SPARE:9); return [a>b?Math.max(l*TS+8,Math.min((q+1)*TS-8,(a+b)/2)):Math.max(a,Math.min(b,X)),Y]; }
-/* μια ανάσα πριν ξανακινηθείς, για να μην ξαναπέσεις με το ίδιο πάτημα */
-function toSafe(){ [p.x,p.y] = p.safe; p.vx = p.vy = 0; p.floor = true; p.trap = 0; p.back = .28; p.dash = p.dive = p.knock = 0; p.buffer = 0; }
 function hurt(dir,trap){
   if(dead) return;
-  if(p.guard||save.soup&&!rush){ if(p.guard) p.guard = 0; else save.soup = 0; p.inv = T.INVULN; sfx('clang'); quake(4); fx('parry',p.x,p.y+16); bitsAt(p.x,p.y-12,14,['#d8322f','#ff8a6a'],130,50,3); if(trap) toSafe(); return; }
+  if(p.guard||save.soup&&!rush){ if(p.guard) p.guard = 0; else save.soup = 0; p.inv = T.INVULN; sfx('clang'); quake(4); fx('parry',p.x,p.y+16); bitsAt(p.x,p.y-12,14,['#d8322f','#ff8a6a'],130,50,3); return; }
   if(has('k26')&&!trap&&t-(p.whis??-99)>16){ p.whis = t; p.inv = .8; sfx('page',{rate:1.5}); sfx('talk1',{gap:0,rate:1.4}); bitsAt(p.x,p.y-20,10,['#f4ecd8','#ffd060'],60,40,2); return; }
   if(has('k27')&&!trap) p.slow = 2.2;
   if(has('k3')){ sfx('nova'); for(let i=0;i<18;i++) bits.push({x:p.x,y:p.y-12,vx:Math.cos(i*.349)*190,vy:Math.sin(i*.349)*190,life:.28,c:'#c5d86a',s:3,g:0,dust:1}); for(const f of [...foes,...bosses]) if(Math.hypot(f.x-p.x,f.y-f.h/2-p.y+12)<62+f.w/2) wound(f,2,Math.sign(f.x-p.x)||1); }
@@ -116,7 +114,7 @@ function hurt(dir,trap){
     dead = .001; p.vx = 0; stop = .35; save.deaths++; if(!rush) save.ember = coinLoss(bellSpot(emberSpot())); store(); SND.music(null,.25); letGo();
     p.fall = {x:p.x,y:p.y,vy:-60,cx:p.x,cy:p.y-20}; bitsAt(p.x,p.y-14,34,['#d8322f','#8f1b2b','#ffc84a','#ffffff'],170,70,3); quake(8); return;
   }
-  if(trap){ p.trap = .18; p.vx = p.vy = 0; } else { p.vx = dir*175; p.vy = -180; p.knock = .2; }
+  if(trap){ p.vy = Math.min(p.vy,-150); p.floor = false; p.coyote = Math.max(p.coyote,.12); } else { p.vx = dir*175; p.vy = -180; p.knock = .2; }
 }
 function respawn(){
   if(rush){ dead = 0; $('dead').classList.remove('on'); rushEnd(false); return; }
@@ -161,8 +159,6 @@ function sparkStep(dt){
 function hero(dt){
   const w0 = p.wet; p.wet = wet(p.x,p.y-10); if(p.wet!==w0 && w0!==undefined){ sfx('splash',{vol:Math.min(1,.4+Math.abs(p.vy)/400)}); bitsAt(p.x,WATER*TS,18,['#b0f0d8','#3a9a9e','#ffffff'],110,110,2); }
   p.sparkCd = Math.max(0,(p.sparkCd||0)-dt); p.cast = Math.max(0,(p.cast||0)-dt); if(save.spark && pressed.spark && !p.sit && !(p.trap>0)) castSpark();
-  if(p.trap>0){ p.dive = 0; p.trap -= dt; if(p.trap<=0){ toSafe(); dust(p.x,p.y,8); } return; }
-  if(p.back>0){ p.back -= dt; return; }
   for(const k of ['coyote','buffer','dash','dashCd','atk','atkCd','inv','knock','land','dropT','flap','hurtT','lost','lit','pogo']) p[k] = Math.max(p[k]-dt,0);
   if(p.swing>0){ p.swing += dt; if(p.swing>(p.heavy?.27:arm().len)) p.swing = 0; }
   /* κουμπί heal: όσο το κρατάς, το χειριστήριο δεν μετράει */
@@ -230,13 +226,13 @@ function hero(dt){
     if(p.dir[1]<=0 && !p.clank && p.dir[0]){ const X=p.x+p.face*34, tx=X/TS|0, ty=(p.y-14)/TS|0; if(solid(at(tx,ty)) && !hitAny && p.hit.size===0){ p.clank = 1; if(at(tx,ty)===5) crackHit(tx,ty); const wx=(p.face>0?tx:tx+1)*TS; if(Math.abs(wx-p.x)<36){ bitsAt(wx,p.y-14,7,['#ffffff','#ffc84a',ROCK[areaAt(tx,ty)].r[3]],120,20,2); quake(1); sfx('clank',{vary:.1}); } } }
   } else p.clank = 0;
   /* ζημιά */
-  if(p.pogo<=0 && onSpikes(p.x-4,p.y-17,8,17)){ if(p.inv<=0) hurt(0,true); else toSafe(); }
+  if(p.pogo<=0 && onSpikes(p.x-4,p.y-17,8,17)){ p.ground = 0; if(p.inv<=0) hurt(0,true); }
   else if(p.inv<=0){
     const me = [p.x-4,p.y-18,8,17];
     const f = foes.find(f => !f.dead && !f.safe && !f.calm && meet(me,[f.x-f.w/2+2,f.y-f.h+2,f.w-4,f.h-3])) || bosses.find(b => b.st!=='sleep' && b.st!=='dead' && b.st!=='tired' && !b.ghost && !b.gone && (meet(me,[b.x-b.w/2+5,b.y-b.h+5,b.w-10,b.h-6])||b.kind==='guard'&&meet(me,hammer(b)))) || SAWS_.find(w => Math.hypot(w.x-p.x,w.y-p.y+10)<17);
     if(f) hurt(Math.sign(p.x-f.x)||1); else { const s = shots.find(s => meet(me,s.k==='wave'?[s.x-8,s.y-18,16,18]:[s.x-4,s.y-4,8,8])); if(s){ if(s.k!=='wave') s.life = 0; hurt(Math.sign(s.vx)||1); } }
   }
-  if(p.floor && p.on===1 && p.inv<=0){ p.ground += dt; if(p.ground>.15 && solid(at((p.x-9)/TS|0,p.y/TS|0)) && solid(at((p.x+9)/TS|0,p.y/TS|0))) p.safe = safeSpot(p.x,p.y); } else p.ground = 0;
+  if(p.floor && p.on===1 && p.inv<=0 && !onSpikes(p.x-4,p.y-17,8,17)){ p.ground += dt; if(p.ground>.15 && solid(at((p.x-9)/TS|0,p.y/TS|0)) && solid(at((p.x+9)/TS|0,p.y/TS|0))) p.safe = safeSpot(p.x,p.y); } else p.ground = 0;
 }
 
 /* γυρνάει μόνο αν έχει πού να πάει· αλλιώς στέκεται ήσυχο */
