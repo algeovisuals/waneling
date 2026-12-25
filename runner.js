@@ -2,7 +2,7 @@
    Μία από τις εκατόν δώδεκα. Ευχήθηκε να είναι πιο γρήγορη από το σκοτάδι, και ήταν. Δεν της είπε κανείς πώς σταματάει. */
 put_(62,81,26,11); put_(88,88,2,4); put_(90,88,8,2); put_(90,92,9,1,2); put_(66,87,4,1,2); put_(80,87,4,1,2); zone_(58,78,40,15,2);
 GATES.linnet = {x:88,y:88,h:4};
-BOSSES.unshift({id:'linnet',kind:'runner',name:'Linnet, Still Running',at:[[72,92]],hp:16,room:[62,87,82,92],gates:['linnet'],music:'boss2'});
+BOSSES.unshift({id:'linnet',kind:'runner',name:'Linnet, Still Running',at:[[72,92]],hp:32,room:[62,87,82,92],gates:['linnet'],music:'boss2'});
 Object.assign(ITEMS.find(k => k.id==='dash'),{x:74,y:91,need:'linnet'});
 /* τα δύο όπλα τα φυλάνε αυτοί που τα έφεραν ως εκεί */
 Object.assign(ITEMS.find(k => k.id==='clap'),{x:250,y:127,need:'q3'}); Object.assign(ITEMS.find(k => k.id==='pin'),{x:92,y:103,need:'q2'});
