@@ -519,7 +519,7 @@ function draw(){ Pix.now++;
   const f=dead?0:fade; if(f>0){ const R=Math.max(0,(1-f))*Math.hypot(VW,VH)*.6, X=p.x-cx, Y=p.y-12-cy; g.fillStyle='#0a0c14'; for(let y=0;y<VH;y+=4){ const d=R*R-(y+2-Y)**2, w=d>0?Math.floor(Math.sqrt(d)/4)*4:0; if(w){ g.fillRect(0,y,X-w,4); g.fillRect(X+w,y,VW,4); } else g.fillRect(0,y,VW,4); } }
   G.imageSmoothingEnabled=false; G.drawImage(low,0,0,VW*Z,VH*Z); hud(); sceneBars();
   /* ετοίμασε από πριν τα γειτονικά κομμάτια του χάρτη, ένα κάθε φορά */
-  if(++prep%5===0){ const N=CH*TS; find: for(let y=Math.floor((cy-90)/N);y<=Math.floor((cy+VH+90)/N);y++) for(let x=Math.floor((cx-150)/N);x<=Math.floor((cx+VW+150)/N);x++) if(x>=0&&y>=0&&x*CH<MW&&y*CH<MH&&!chunks.has(x+y*100)){ chunk(x,y); break find; } }
+  if(++prep%5===0){ const N=CH*TS; find: for(let y=Math.floor((cy-90)/N);y<=Math.floor((cy+VH+90)/N);y++) for(let x=Math.floor((cx-150)/N);x<=Math.floor((cx+VW+150)/N);x++) if(x>=0&&y>=0&&x*CH<MW&&y*CH<MH&&!chunks.has(x+y*100)){ if(!slabWarm(x,y)) chunk(x,y); break find; } }
 }
 /* Θάνατος: ο κόσμος χάνει το χρώμα του, το πανί πέφτει, το σπαθί μένει όρθιο και η φλόγα σβήνει */
 function deathScene(cx,cy){
