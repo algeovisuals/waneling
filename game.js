@@ -208,7 +208,7 @@ function hero(dt){
   if(p.dive){ p.dive += dt; p.vx = 0; p.inv = Math.max(p.inv,.12); p.vy = p.dive<.13?-46:590; if((p.gt=(p.gt||0)-dt)<=0){ p.gt = .024; ghosts.push({c:null,x:p.x,y:p.y,f:p.face,l:.18}); } if(p.wet||p.knock>0) p.dive = 0; }
   const fall = p.vy; p.drop = p.dropT>0;
   if(moveBody(p,dt)){ p.land = fall>300?.16:.09; if(fall>130) sfx('land',{vol:Math.min(1.3,fall/320)}); dust(p.x,p.y,fall>300?12:5); if(fall>400) quake(2); }
-  { const f0 = p.floor; extrasStep(dt); if(p.floor&&!f0&&p.on===9) p.land = .06; hiveStep(dt,fall); }
+  { const f0 = p.floor; extrasStep(dt); if(p.floor&&!f0&&p.on===9&&!p.carried) p.land = .06; hiveStep(dt,fall); }
   /* κάπα: ελατήριο */
   const wantX = -p.vx*p.face*.045-(p.dash>0?4:0), wantY = Math.max(-11,Math.min(3,-p.vy*.03));
   p.cvx += ((wantX-p.cx)*260-p.cvx*17)*dt; p.cx += p.cvx*dt; p.cvy += ((wantY-p.cy)*260-p.cvy*17)*dt; p.cy += p.cvy*dt;

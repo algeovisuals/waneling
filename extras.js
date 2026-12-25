@@ -12,13 +12,13 @@ function extrasStep(dt){
   for(const [k,o] of planks){ const was = o.t; o.t += dt; if(was<.42&&o.t>=.42){ map[k] = 0; sfx('wall',{x:o.tx*TS,y:o.ty*TS,vol:.45,rate:1.6,gap:.08}); bitsAt(o.tx*TS+8,o.ty*TS+3,9,['#c99a5e','#6a4c3c','#44302c'],70,10,3); } if(o.t>2.6 && !meet(box(p),[o.tx*TS,o.ty*TS-2,16,10])){ map[k] = 6; planks.delete(k); } }
   /* ανελκυστήρες */
   for(const l of LIFTS){ const y0 = l.y; if(l.wait>0) l.wait -= dt; else { l.y += l.d*l.v*dt; if(l.d<0&&l.y<=l.b||l.d>0&&l.y>=l.a){ l.y = l.d<0?l.b:l.a; l.d *= -1; l.wait = 1.3; } } l.dy = l.y-y0;
-    if(p.x+p.w/2>l.x && p.x-p.w/2<l.x+l.w && p.vy>=0 && p.dropT<=0 && p.y>=l.y-5+Math.min(0,l.dy) && (p.py??p.y)<=y0+3){ p.y = l.y; p.vy = 0; if(!p.floor) dust(p.x,p.y,3); p.floor = true; p.on = 9; } }
+    if(p.x+p.w/2>l.x && p.x-p.w/2<l.x+l.w && p.vy>=0 && p.dropT<=0 && p.y>=l.y-5+Math.min(0,l.dy) && (p.py??p.y)<=y0+3){ p.y = l.y; p.vy = 0; /* σκόνη μόνο όταν πατάς πάνω του, όχι όσο σε κουβαλάει */ if(!p.floor&&!l.ride) dust(p.x,p.y,3); p.carried = l.ride?1:0; l.ride = 1; p.floor = true; p.on = 9; } else l.ride = 0; }
   p.py = p.y;
 }
 function extrasDraw(cx,cy){
   for(const [x,y,w,h] of WIND){ if((x+w)*TS<cx||x*TS>cx+VW||(y+h)*TS<cy||y*TS>cy+VH) continue; for(let i=0;i<w*7;i++){ const H=h*TS, X=x*TS+hash(i,x)*w*TS+Math.sin(t*2+i)*2, Y=y*TS+H-((t*(130+hash(i,y)*120)+hash(i,3)*H)%H), L=6+hash(i,9)*14|0; g.globalAlpha=.3+.4*hash(i,4); g.fillStyle='#ffffff'; g.fillRect(Math.round(X),Math.round(Y),1+(i%4===0),L+4); if(i%9===0){ g.globalAlpha=.9; g.fillStyle='#c99a5e'; g.fillRect(Math.round(X)+(Math.floor(t*9+i)%3),Math.round(Y),3,2); } } g.globalAlpha=1; }
-  for(let ty=cy/TS|0;ty<=(cy+VH)/TS;ty++) for(let tx=cx/TS|0;tx<=(cx+VW)/TS;tx++) if(at(tx,ty)===6){ const o=planks.get(tx+ty*MW), j=o?Math.round(Math.sin(t*70)):0; g.drawImage(sprite('plank',18,12,1,1,b=>{ b.rect(0,0,16,5,'#8a5a3a'); b.rect(0,0,16,1,'#e8b878'); b.rect(0,4,16,1,'#44302c'); b.rect(7,0,1,5,'#2a1c20'); b.rect(3,2,1,1,'#2a1c20'); b.rect(12,2,1,1,'#2a1c20'); b.line(2,5,1,8,'#a4886a'); b.line(13,5,14,8,'#a4886a'); }),tx*TS-1+j,ty*TS-1); }
-  for(const l of LIFTS){ if(l.x+l.w<cx||l.x>cx+VW||l.a<cy-20||l.b>cy+VH+20) continue; const y=Math.round(l.y); g.fillStyle='#2a2430'; for(let k=Math.max(l.b-40,cy);k<Math.min(y,cy+VH);k+=6){ g.fillRect(l.x+3,k|0,1,4); g.fillRect(l.x+l.w-4,k|0,1,4); } g.drawImage(sprite('lift'+l.w,l.w+4,18,2,4,b=>{ b.rect(0,0,l.w,7,'#5a5f62'); b.rect(0,0,l.w,2,'#dcd8bd'); b.rect(0,5,l.w,2,'#2a2424'); for(let i=3;i<l.w;i+=9) b.rect(i,3,2,1,'#dcd8bd'); b.rect(1,-3,4,3,'#8b8f86'); b.rect(l.w-5,-3,4,3,'#8b8f86'); b.rect(l.w/2-3,7,6,3,'#b8642f'); }),l.x-2,y-4); }
+  planksDraw(cx,cy);
+  for(const l of LIFTS){ if(l.x+l.w<cx||l.x>cx+VW||l.a<cy-20||l.b>cy+VH+20) continue; liftDraw(l,cx,cy); }
 }
 /* --- Κυνήγι: πέντε σπάνια θηρία, εμφανίζονται αφού πάρεις τη ζώνη της Ιππολύτης --- */
 SHELL.push(['#fffbe0','#ffc84a','#b8762a']);
