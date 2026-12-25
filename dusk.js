@@ -67,7 +67,7 @@ DIALOG.bertil = n => { if(save.vesper){ if(!save.s_bert){ save.s_bert = true; re
 CHARMS.k27 = ['Borrowed Minute','For when it hurts. She never got to use the last one.']; ICON.k27 = b => { b.ell(0,1,7,7,'#c89040'); b.ell(0,1,5.6,5.6,'#fff6e0'); b.line(0,1,0,-3,'#3a1c24'); b.line(0,1,-3,2,'#3a1c24'); b.rect(-2,-9,5,3,'#c89040'); b.px(4,1,'#e0406a'); b.poly([[0,1],[0,-5],[4,-3]],'#ffb060'); };
 
 /* --- η Vesper: ό,τι κάνει, το απόγευμα το ξανακάνει --- */
-BOSSES.push({id:'vesper',kind:'vesper',name:'Vesper',at:[[428,268]],hp:44,room:[404,440,250,268],gates:['vesper','vesperR'],music:'vesper'});
+BOSSES.push({id:'vesper',kind:'vesper',name:'Vesper',at:[[428,268]],hp:88,room:[404,440,250,268],gates:['vesper','vesperR'],music:'vesper'});
 BSIZE.vesper = [18,48]; BPAL.vesper = ['#fff2c4','#ff8a5a','#7a2f6a']; PACE.vesper = 1.3; WIND_.vesper = [3,1.75]; REACH.vesper = {tel:[.52,b => b.dir>0?[4,80]:[-80,-4]]}; CHARGE.vesper = ['ready',.5];
 EPI.vesper = 'One more hour. Then one more.'; FELL.vesper = 'It got dark, the ordinary way. There are stars in the lake.'; LORDS.vesper = '“Let this evening not end.” Bertil would not see the morning, so she asked for there not to be one. The moon laughed, because it was such a small thing to want. Vesper has been holding the sun up ever since. She hasn’t sat down.';
 let echoes = [];

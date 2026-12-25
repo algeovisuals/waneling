@@ -229,18 +229,18 @@ const FOES = [
 
 /* ============ BOSS ============ kind: ποια συμπεριφορά. room: η αρένα (x0,x1,y0,y1). gates: κλείνουν στη μάχη */
 const BOSSES = [
-  {id:'boss',kind:'guard',name:'The Rust Warden',at:[[318,106]],hp:23,room:[303,327,90,106],gates:['bossL'],music:'boss'},
+  {id:'boss',kind:'guard',name:'The Rust Warden',at:[[318,106]],hp:46,room:[303,327,90,106],gates:['bossL'],music:'boss'},
   {id:'queen',kind:'queen',name:'Mother of Roots',at:[[24,100]],hp:38,room:[12,43,84,100],gates:['queen'],music:'boss'},
   {id:'priest',kind:'priest',name:'The Chandler',at:[[206,87]],hp:52,room:[194,214,77,87],gates:['priest'],music:'boss2'},
   {id:'wolf',kind:'wolf',name:'The Glass Hunter',at:[[26,134]],hp:44,room:[15,48,118,134],gates:['wolf'],music:'boss2'},
-  {id:'gears',kind:'gear',name:'The Twin Gears',at:[[314,134],[326,134]],hp:17,room:[302,337,116,134],gates:['gears'],music:'boss'},
-  {id:'owl',kind:'owl',name:'The Archivist',at:[[54,153]],hp:36,room:[39,76,146,164],gates:['owl'],music:'boss2'},
-  {id:'shade',kind:'shade',name:'Your Shadow',at:[[418,186]],hp:44,room:[391,433,168,186],gates:['shade'],music:'boss2'},
-  {id:'eater',kind:'eater',name:'The Mooneater',at:[[428,20]],hp:52,room:[407,449,9,34],gates:['final'],music:'final'},
-  {id:'captain',kind:'captain',name:'Captain of the Nephele',at:[[574,72]],hp:31,room:[542,586,50,72],gates:['captain'],music:'boss2'},
-  {id:'angler',kind:'angler',name:'The Light Below',at:[[238,206]],hp:31,room:[200,252,190,216],gates:['angler'],music:'boss'},
-  {id:'keeper',kind:'keeper',name:'The Beekeeper',at:[[482,142]],hp:31,room:[476,501,126,142],gates:['keeper'],music:'boss2'},
-  {id:'tailor',kind:'tailor',name:'The Hand That Sews',at:[[402,212],[418,212]],hp:44,room:[391,427,199,219],gates:['tailor'],music:'final'}
+  {id:'gears',kind:'gear',name:'The Twin Gears',at:[[314,134],[326,134]],hp:34,room:[302,337,116,134],gates:['gears'],music:'boss'},
+  {id:'owl',kind:'owl',name:'The Archivist',at:[[54,153]],hp:72,room:[39,76,146,164],gates:['owl'],music:'boss2'},
+  {id:'shade',kind:'shade',name:'Your Shadow',at:[[418,186]],hp:88,room:[391,433,168,186],gates:['shade'],music:'boss2'},
+  {id:'eater',kind:'eater',name:'The Mooneater',at:[[428,20]],hp:104,room:[407,449,9,34],gates:['final'],music:'final'},
+  {id:'captain',kind:'captain',name:'Captain of the Nephele',at:[[574,72]],hp:62,room:[542,586,50,72],gates:['captain'],music:'boss2'},
+  {id:'angler',kind:'angler',name:'The Light Below',at:[[238,206]],hp:62,room:[200,252,190,216],gates:['angler'],music:'boss'},
+  {id:'keeper',kind:'keeper',name:'The Beekeeper',at:[[482,142]],hp:62,room:[476,501,126,142],gates:['keeper'],music:'boss2'},
+  {id:'tailor',kind:'tailor',name:'The Hand That Sews',at:[[402,212],[418,212]],hp:88,room:[391,427,199,219],gates:['tailor'],music:'final'}
 ];
 const SEALS = ['queen','priest','boss','wolf','gears','owl','shade'];
 

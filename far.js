@@ -44,7 +44,7 @@ Object.assign(FOE2,{
 });
 
 /* --- ο Μνηστήρας: η μόνη ευχή που αρνήθηκε ποτέ κατάμουτρα... σχεδόν --- */
-BOSSES.push({id:'suitor',kind:'suitor',name:'The Suitor',at:[[585,218]],hp:40,room:[568,593,204,218],gates:['suitor'],music:'suitor'});
+BOSSES.push({id:'suitor',kind:'suitor',name:'The Suitor',at:[[585,218]],hp:80,room:[568,593,204,218],gates:['suitor'],music:'suitor'});
 BSIZE.suitor = [16,50]; BPAL.suitor = ['#ffffff','#b4bbd6','#e8b858']; PACE.suitor = 1.3; WIND_.suitor = [3,1.7]; REACH.suitor = {tel:[.54,b => b.dir>0?[4,72]:[-72,-4]]}; CHARGE.suitor = ['ready',.5];
 EPI.suitor = 'He has been practising what to say.'; FELL.suitor = 'The chairs are still set out. Nobody has the heart to stack them.'; LORDS.suitor = '“Let her say yes.” It’s the one thing she could never grant, so she put him where she wouldn’t have to see his face. He took it to mean “not yet”.';
 BRAMP.push(['#ffffff','#c4cbe4','#6f7798'],['#ffe9a0','#e8b858','#8a5a24'],['#5a6088','#3a4062','#22263e']);

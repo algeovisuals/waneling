@@ -4,7 +4,7 @@
 put_(302,73,28,12); put_(330,81,4,4); zone_(298,70,36,16,1);
 for(const [x,y,w] of [[305,80,4],[323,80,4]]) put_(x,y,w,1,2);
 GATES.wren = {x:330,y:81,h:4};
-BOSSES.splice(BOSSES.findIndex(b => b.id==='priest')+1,0,{id:'wren',kind:'thrower',name:'Wren, Who Never Missed',at:[[312,85]],hp:36,room:[302,329,73,85],gates:['wren'],music:'boss2'});
+BOSSES.splice(BOSSES.findIndex(b => b.id==='priest')+1,0,{id:'wren',kind:'thrower',name:'Wren, Who Never Missed',at:[[312,85]],hp:72,room:[302,329,73,85],gates:['wren'],music:'boss2'});
 ITEMS.push({id:'sliver',x:315,y:84,need:'wren'});
 BSIZE.thrower = [12,24]; BORG.thrower = [38,56]; BPAL.thrower = ['#e6f6ff','#6fb0dc','#2c5f8c']; PACE.thrower = 1.25; WIND_.thrower = [3,1.6]; CHARGE.thrower = ['aim',.52]; REACH.thrower = {tel:[.42,b => b.dir>0?[4,50]:[-50,-4]]};
 EPI.wren = 'He never missed. That was the whole of it.';
