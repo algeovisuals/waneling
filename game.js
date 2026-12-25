@@ -24,7 +24,7 @@ function mended(){ p.fire -= healCost(); p.hp++; p.lit = .5; save.healed = true;
 const TRACK = ['roots','temple','ice','works','moon','archive','abyss','sky','sea','hive','far','stage','dusk'];
 const HP = {crawler:3,moth:2,hopper:3,spitter:3,ram:6,...HP2}, SIZE = {crawler:[20,14],moth:[14,14],hopper:[16,14],spitter:[14,24],ram:[30,20],...SIZE2};
 const newFoe = (k,x,y,o={}) => tough({k,x,y,hx:x,hy:y,w:SIZE[k][0],h:SIZE[k][1],vx:0,vy:0,dir:1,hp:HP[k]+(o.area===6?2:(o.area===5||x>342*TS)&&HP[k]>1?1:0),flash:0,knock:0,turn:0,st:'idle',tm:rand(0,1),seed:Math.random()*9,area:0,...o});
-const tough = f => { if(night()>1&&f.hp>1) f.hp = Math.ceil(f.hp*1.7); return f; };
+const tough = f => { if(night()>1&&f.hp>1) f.hp = Math.round(f.hp*1.5); return f; };
 function spawnFoes(){ settle();
   foes = FOES.map(([k,x,y],i) => newFoe(k,x*TS+8,y*TS,{dir:i%2?1:-1,seed:i*1.7,area:areaAt(x,y-1)}));
   shots = []; haz = []; sparks = []; if(!rush) refugeSpawn();
