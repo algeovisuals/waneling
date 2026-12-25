@@ -6,7 +6,7 @@ const JARS = [[143,158],[293,68],[534,142],[241,38],[80,104],[238,104],[486,162]
 const COINS = {crawler:1,moth:1,hopper:2,spitter:2,ram:3,shield:3,wisp:2,drop:1,crow:2,page:2,lurk:2,gull:2,sailor:3,turret:3,fish:2,jelly:2,crab:3,bee:1,grub:2};
 const felled = () => BOSSES.filter(b => save[b.id]&&b.id!=='linnet'&&b.id!=='wren').length;
 function spill(x,y,n,up=150){ if(rush||n<=0) return; while(n>0){ const v = n>=15&&Math.random()<.7?5:1; n -= v; coins.push({x:x+rand(-5,5),y:y+rand(-4,2),vx:rand(-75,75),vy:-rand(up*.55,up*1.25),v,age:0,seed:Math.random()*9}); } }
-const coinDrop = f => { if(f.mine||trial) return; spill(f.x,f.y-f.h/2,f.hunt?25:(COINS[f.k]||1)*(f.elite?4:1)*(save.xcomp?1.5:1)|0); };
+const coinDrop = f => { if(f.mine||trial) return; spill(f.x,f.y-f.h/2,f.hunt?25:(COINS[f.k]||1)*(f.elite?4:1)*(save.xcomp?1.5:1)+(save.xcomp?Math.random():0)|0); };
 const bossDrop = b => { spill(b.x,b.y-b.h/2,24+felled()*5,230); sfx('spill',{gap:0}); };
 /* στον θάνατο τα μισά μένουν δίπλα στη φλόγα σου */
 function coinLoss(e){ const n = has('k18')?0:Math.floor((save.coin||0)/2); save.coin = (save.coin||0)-n; e.c = n; return e; }
@@ -91,7 +91,7 @@ function shelf(){
   G.replaceChildren(...L.map(o => { const s = sold(o), b = cell(cvs(goodIcon(o),24,24,o.id==='ember'?2:0,o.id==='ember'?6:0),o.name+(s?', sold':', '+o.price+' coins'),false,() => { SND.play('ui'); choose(o); }); const e = document.createElement('em'); e.textContent = s?(Y?(save[o.id]===1?'soon':'built'):'sold'):o.price; if(!s&&(save.coin||0)<o.price) e.className = 'no'; b.append(e); if(s) b.classList.add('gone'); b.dataset.g = o.id; return b; }));
   for(let i=L.length;i<STOCK().length;i++){ const e = document.createElement('span'); e.className = 'cell void'; G.append(e); }
   const o = L.find(o => o===shop.pick)||L.find(o => !sold(o))||L[0]; if(o){ G.querySelector(`[data-g=${o.id}]`).classList.add('pick'); choose(o); } }
-function choose(o,read){ shop.pick = o; const d = $('sdesc'), h = document.createElement('b'), s = sold(o); d.scrollTop = 0; h.textContent = read?'The wish':o.name; d.replaceChildren(h,read||o.text); $('sbuy').disabled = s; { const Y = shop.kind==='yard'; $('sbuy').textContent = s?(Y?(save[o.id]===1?'Being built':'Built'):'Sold'):(Y?'Build   ':'Buy   ')+o.price; } $('sbuy').classList.toggle('low',!s&&(save.coin||0)<o.price); }
+function choose(o,read){ shop.pick = o; const d = $('sdesc'), h = document.createElement('b'), s = sold(o); d.scrollTop = 0; h.textContent = read?'The wish':o.name; d.replaceChildren(h); plainIn(d,read?'':factOf(o.id),read||o.text); $('sbuy').disabled = s; { const Y = shop.kind==='yard'; $('sbuy').textContent = s?(Y?(save[o.id]===1?'Being built':'Built'):'Sold'):(Y?'Build   ':'Buy   ')+o.price; } $('sbuy').classList.toggle('low',!s&&(save.coin||0)<o.price); }
 function buy(){
   const o = shop&&shop.pick; if(!o) return; if(sold(o)||!inStock(o)){ SND.play('clank',{vol:.5}); quip('own'); return; }
   if((save.coin||0)<o.price){ SND.play('clank',{vol:.6}); quip('poor'); const e = $('scoins'); e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); return; }

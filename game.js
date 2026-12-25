@@ -71,10 +71,12 @@ function wound(f,d,dx,push=110){
   f.hp -= d; f.flash = .09; const S = f.k==='boss'?BPAL[f.kind]:SHELL[f.area]; bitsAt(f.x,f.y-f.h/2,8,[S[0],S[1],'#ffc84a'],120,50,3); fx('spark',f.x,f.y-f.h/2+20,dx<0); quake(2.5);
   if(!f.mini&&!['boss','spitter','lurk','drop','turret'].includes(f.k)){ f.vx = dx*push; f.knock = .13; } if(f.hp<=0) f.k==='boss'?bossDead(f):kill(f); else sfx('hit',{vary:.1}); return true;
 }
+/* πόσο δυνατή είναι μία χτυπιά με όλα τα φυλαχτά. Ίδια για κάθε όπλο, και για ό,τι πετάς */
+const blow = f => (damage()+paid()+firstBlow(f)+(has('k11')?.5:0)+(has('k12')?.5:0))*(has('k4')&&p.hp===1?2:1)*fifth();
 function strike(f){
   if(p.dir[0] && blocks(f,p.dir[0]) && armId()==='clap'){ if(f.k==='shield'){ f.st = 'open'; f.tm = 0; } sfx('crash',{vol:.6}); bitsAt(f.x+f.dir*8,f.y-14,12,['#ecc888','#fff3cf','#ffe08a'],140,60,3); }
   else if(p.dir[0] && blocks(f,p.dir[0])){ p.hit.add(f); sfx('clank',{vary:.1}); stop = .04; quake(2); fx('parry',f.x+f.dir*8,f.y-14+30); p.vx = -p.dir[0]*150; p.knock = .1; if(f.st==='idle') f.tm += .4; return; }
-  charge(f); p.hit.add(f); if(p.dir[1]>0) headHit(f); else if(f.hat) f.hat = Math.max(0,f.hat-.8); const A_ = arm(); f.hp -= (damage()+paid()+firstBlow(f)+(has('k11')?.5:0)+(has('k12')?.5:0))*(p.heavy?heavyMul(A_):A_.mul)*(has('k4')&&p.hp===1?2:1)*fifth()+stitchUp(f)*damage(); f.flash = .09; const big = f.hp<=0, mx = p.dir[0]?f.x-p.dir[0]*f.w*.3:f.x, my = p.dir[0]?Math.max(f.y-f.h+4,Math.min(f.y-4,p.y-14)):p.dir[1]>0?f.y-f.h:f.y;
+  charge(f); p.hit.add(f); if(p.dir[1]>0) headHit(f); else if(f.hat) f.hat = Math.max(0,f.hat-.8); const A_ = arm(); f.hp -= blow(f)*(p.heavy?heavyMul(A_):A_.mul)+stitchUp(f)*damage(); f.flash = .09; const big = f.hp<=0, mx = p.dir[0]?f.x-p.dir[0]*f.w*.3:f.x, my = p.dir[0]?Math.max(f.y-f.h+4,Math.min(f.y-4,p.y-14)):p.dir[1]>0?f.y-f.h:f.y;
   sfx(f.k==='boss'?'clang':big?'kill':'hit',{vary:.1}); if(f.k==='boss') sfx('hit',{vol:.6});
   stop = A_.stop[big?1:0]; quake(armId()==='clap'?6:big?5:armId()==='pin'?1.4:2.5);
   if(!p.flurry||p.flurry.n%4===0||big) fx(p.heavy?'hard':big?'crit':'spark',mx,my+FX[p.heavy?'hard':big?'crit':'spark'].cy,p.dir[0]?p.dir[0]<0:p.face<0);

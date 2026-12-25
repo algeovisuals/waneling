@@ -44,7 +44,7 @@ Object.assign(ICON,{
 let autoTap = false, tab = 'bag', picked = null;
 const cvs = (src,w=24,h=24,sx=0,sy=0) => { const c = mk(w,h); c.getContext('2d').drawImage(src,-sx,-sy); return c; };
 function cell(src,name,on,fn,n){ const b = document.createElement('button'); b.className = 'cell'+(on?' on':''); b.setAttribute('aria-label',name); if(src) b.append(src); if(n){ const i = document.createElement('i'); i.textContent = n; b.append(i); } b.onclick = () => { for(const o of $('grid').querySelectorAll('.pick')) o.classList.remove('pick'); b.classList.add('pick'); fn(b); }; return b; }
-const tell = (a,b) => {  $('desc').scrollTop = 0; $('desc').replaceChildren(); const h = document.createElement('b'); h.textContent = a; $('desc').append(h,b||''); };
+const tell = (a,b,fact) => {  $('desc').scrollTop = 0; $('desc').replaceChildren(); const h = document.createElement('b'); h.textContent = a; $('desc').append(h); plainIn($('desc'),fact,b); };
 function showTab(k){
   if(k==='map'){ openMap(); return; }
   tab = k; for(const b of $('tabs').children) b.classList.toggle('hot',b.dataset.t===k); $('book').hidden = false; $('row').hidden = k!=='bag'; statLine();
@@ -53,11 +53,11 @@ function showTab(k){
     for(const i of ['dash','wings','claws','spark','spark2','art','dive','step','r_martha','r_zach','r_snail','r_monk','r_kleio','r_ippo','r_violin','r_niko','r_nef','xpin','xcomp','xoil']) if(save[i]) L.push([i,0]); if(save.sword||save.clap||save.pin||save.sliver) L.push(['sword',save.sword||0]); for(const i of ['clap','pin','sliver']) if(save[i]) L.push([i,0]); if(save.cand) L.push(['cand',save.cand]);
     { const q = partNow(); if(q.have) L.unshift(['flick',0,q]); } if(save.seed&&!save.r_monk) L.push(['seed',0]); if(save.lens&&!save.r_kleio) L.push(['lens',0]); if(save.hat) L.push(['hat',0]); if(save.l_mum&&!save.r_letter) L.push(['lmum',0]); { const n = count(STUBS); if(n&&!save.r_cue) L.push(['t',n]); }
     const pg = count(PAGES), or = count(ORES)-(save.sword===2?6:save.sword===1?2:0), w = waxLeft(), v = count(STRINGS); if(pg&&!save.r_zach) L.push(['g',pg]); if(or>0) L.push(['o',or]); if(w) L.push(['w',w]); if(v&&!save.r_violin) L.push(['v',v]);
-    G.replaceChildren(...L.map(([i,n,q]) => cell(q?cvs(partArt(q.have,q.need),40,40):cvs(icon(i)),BAG[i][0],swapOn()&&(i==='sword'?'blade':i)===armId(),e => { SND.play('ui'); tell(...BAG[i]); const w = i==='sword'?'blade':i; if(swapOn()&&ARMS[w]&&!autoTap&&w!==armId()){ setArm(w,true); SND.play('equip'); store(); for(const o of G.querySelectorAll('.on')) o.classList.remove('on'); e.classList.add('on'); }},n))); for(let i=L.length;i<18;i++){ const e = document.createElement('span'); e.className = 'cell void'; G.append(e); } if(L.length){ autoTap = true; G.firstChild.click(); autoTap = false; } else $('desc').textContent = '';
+    G.replaceChildren(...L.map(([i,n,q]) => cell(q?cvs(partArt(q.have,q.need),40,40):cvs(icon(i)),BAG[i][0],swapOn()&&(i==='sword'?'blade':i)===armId(),e => { SND.play('ui'); tell(...BAG[i],factOf(i)); const w = i==='sword'?'blade':i; if(swapOn()&&ARMS[w]&&!autoTap&&w!==armId()){ setArm(w,true); SND.play('equip'); store(); for(const o of G.querySelectorAll('.on')) o.classList.remove('on'); e.classList.add('on'); }},n))); for(let i=L.length;i<18;i++){ const e = document.createElement('span'); e.className = 'cell void'; G.append(e); } if(L.length){ autoTap = true; G.firstChild.click(); autoTap = false; } else $('desc').textContent = '';
   }
   if(k==='charm'){
     const top = document.createElement('div'); top.className = 'slots'; for(let i=0;i<Math.max(4,slots());i++){ const e = document.createElement('span'); e.className = 'cell '+(i<slots()?'slot':'shut'); const c = save.eq[i]; if(c&&i<slots()) e.append(cvs(icon(c))); top.append(e); }
-    G.replaceChildren(top,...Object.keys(CHARMS).map(c => save[c] ? cell(cvs(icon(c)),CHARMS[c][0],has(c),() => { tell(...CHARMS[c]); if(picked===c||has(c)||save.eq.length<slots()) wear(c); else { SND.play('clank',{vol:.6}); top.classList.remove('no'); void top.offsetWidth; top.classList.add('no'); } picked = c; }) : Object.assign(document.createElement('span'),{className:'cell void'})));
+    G.replaceChildren(top,...Object.keys(CHARMS).map(c => save[c] ? cell(cvs(icon(c)),CHARMS[c][0],has(c),() => { tell(...CHARMS[c],factOf(c)); if(picked===c||has(c)||save.eq.length<slots()) wear(c); else { SND.play('clank',{vol:.6}); top.classList.remove('no'); void top.offsetWidth; top.classList.add('no'); } picked = c; }) : Object.assign(document.createElement('span'),{className:'cell void'})));
   }
   if(k==='hood') hoodTab(G); else hoodDot();
   if(k==='beast'){
@@ -67,7 +67,7 @@ function showTab(k){
       ...MINIS.map(d => { const n = save[d.id], c = nearFace(d); if(!n){ const z = c.getContext('2d'); z.globalCompositeOperation = 'source-in'; z.fillStyle = '#22131c'; z.fillRect(0,0,c.width,c.height); } const x = cell(c,n?d.name:'Unknown',false,() => { SND.play('ui'); n ? tell(d.name,d.wish) : tell('?'); }); x.classList.add('lord'); return x; }));
   }
 }
-function wear(c){ const i = save.eq.indexOf(c); if(i>=0) save.eq.splice(i,1); else save.eq.push(c); p.hp = Math.min(p.hp,maxHp()); store(); SND.play(i>=0?'tab':'equip'); const y = $('grid').scrollTop; showTab('charm'); $('grid').scrollTop = y; tell(...CHARMS[c]); }
+function wear(c){ const i = save.eq.indexOf(c); if(i>=0) save.eq.splice(i,1); else save.eq.push(c); p.hp = Math.min(p.hp,maxHp()); store(); SND.play(i>=0?'tab':'equip'); const y = $('grid').scrollTop; showTab('charm'); $('grid').scrollTop = y; tell(...CHARMS[c],factOf(c)); }
 for(const b of $('tabs').children) b.onclick = () => { SND.play('tab'); showTab(b.dataset.t); };
 
 /* ============ ΝΕΟΙ ΧΑΡΑΚΤΗΡΕΣ ============ */
