@@ -411,7 +411,7 @@ for(const n of ['touchstart','touchmove','touchend','touchcancel']) addEventList
 for(const n of ['touchstart','touchmove']) cv.addEventListener(n,e => { if(mode==='play'||n==='touchmove') e.preventDefault(); },{passive:false});
 for(const n of ['gesturestart','contextmenu','dblclick']) document.addEventListener(n,e => { if(e.target.id!=='xtext') e.preventDefault(); });
 const KEYS = {ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyZ:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',KeyV:'spark',KeyL:'spark',KeyF:'spark',KeyQ:'heal',KeyH:'heal',KeyE:'swap',KeyR:'swap'};
-addEventListener('keydown',e => { if(['Escape','KeyP','KeyM'].includes(e.code)){ if(travel) closeTravel(); else if(!e.repeat&&!talk) pause(!paused); return; } if(talk){ if(!e.repeat&&(KEYS[e.code]==='jump'||KEYS[e.code]==='attack'||e.code==='Enter'||e.code==='ArrowUp')){ e.preventDefault(); talkNext(); } return; } if(travel||mode!=='play'||paused||!KEYS[e.code]||e.metaKey||e.ctrlKey) return; e.preventDefault(); if(!e.repeat) press(KEYS[e.code]); });
+addEventListener('keydown',e => { if(outKey(e.code)){ if(travel) closeTravel(); else if(!e.repeat&&!talk) pause(!paused); return; } if(talk){ if(!e.repeat&&(KEYS[e.code]==='jump'||KEYS[e.code]==='attack'||e.code==='Enter'||e.code==='ArrowUp')){ e.preventDefault(); talkNext(); } return; } if(travel||mode!=='play'||paused||!KEYS[e.code]||e.metaKey||e.ctrlKey) return; e.preventDefault(); if(!e.repeat) press(KEYS[e.code]); });
 addEventListener('keyup',e => { if(KEYS[e.code]) release(KEYS[e.code]); });
 function pause(on){
   if(shop) return; if(A0){ if(!on) closeMap(); return; }
@@ -442,7 +442,7 @@ function heroPose(){
   armPose(s,run); s.scarf=p.scarf.map(o=>[(o.x-p.x)*p.face,o.y-p.y+s.crouch]); s.flash=p.hurtT>.2; s.fire=p.fire>=fireMax()||p.mend>.16; s.t=Math.floor(t*12); return s;
 }
 let lights=[], prep=0;
-const lamp=(x,y,r,rgb)=>lights.push([x,y,r,rgb]);
+const lamp=(x,y,r,rgb)=>lights.push([x,y,lampR(r),rgb]);
 const WARM=[255,190,90], COLD=[150,220,255], PALE=[210,200,255];
 const AMB=[.5,.42,.4,.55,.3,.5,.72,.16,.4,.4,.3,.5,.1], TINT=['5,14,18','18,6,12','5,10,30','14,8,8','10,8,34','4,16,20','8,2,12','60,30,50','2,10,26','24,12,2','8,10,26','14,4,10','60,20,50'];
 

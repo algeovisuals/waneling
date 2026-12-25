@@ -1,4 +1,6 @@
 /* ============ PIXEL ART: όλα ζωγραφίζονται pixel-pixel από κώδικα ============ */
+/* το έτοιμο Math.hypot είναι πολύ αργό, και το ζωγράφισμα το ζητάει χιλιάδες φορές το δευτερόλεπτο */
+Math.hypot = (a,b=0) => Math.sqrt(a*a+b*b);
 const mk = (w,h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const hexc = new Map();
 const K = h => { let v = hexc.get(h); if(v===undefined){ const n = parseInt(h.slice(1),16); v = (0xff000000|((n&255)<<16)|(n&0xff00)|(n>>16))>>>0; hexc.set(h,v); } return v; };
@@ -349,8 +351,10 @@ const gateArt = h => sprite('gate'+h,20,h*16+4,2,2,b => { for(let i=0;i<3;i++){ 
 const globArt = () => sprite('glob',14,14,7,7,b => { b.ell(0,0,4,4,'#ff8a3c'); b.ell(-1,-1,2,2,'#fff0a8'); });
 function waveArt(f){ return sprite('wave'+f,36,32,18,28,b => { for(let i=0;i<4;i++){ const h=[8,18,24,14][i]+((f+i)%2)*4, x=-12+i*7; b.poly([[x-5,0],[x+2,-h],[x+5,0]],i>1?'#ffc84a':'#ff8a3c'); b.poly([[x-2,0],[x+2,-h*.6],[x+3,0]],'#fff0a8'); } }); }
 
-/* φως με κουκκίδες (dither) */
-function lightStamp(r,rgb){ const k='L'+r+rgb; let c=cache.get(k); if(c) return c; c=mk(r*2,r*2); const g=c.getContext('2d'), im=g.createImageData(r*2,r*2);
-  for(let y=0;y<r*2;y++) for(let x=0;x<r*2;x++){ const v=Math.max(0,1-Math.hypot(x-r+.5,y-r+.5)/r)*5, i=Math.floor(v), q=(i+(v-i>bay(x,y)?1:0))/5, o=(y*r*2+x)*4; im.data[o]=rgb[0]; im.data[o+1]=rgb[1]; im.data[o+2]=rgb[2]; im.data[o+3]=Math.min(1,q*1.25)*255; }
-  g.putImageData(im,0,0); cache.set(k,c); return c; }
+/* φως με κουκκίδες (dither). Οι ακτίνες πάνε με σκαλοπάτια: ένα φως που μεγαλώνει σιγά σιγά δεν φτιάχνει καινούργια ζωγραφιά σε κάθε καρέ */
+const lampR = r => r<20?Math.max(2,Math.round(r)):r<40?Math.round(r/2)*2:Math.round(r/4)*4, stampK = new WeakMap();
+function lightStamp(r,rgb){ let m = stampK.get(rgb); if(!m) stampK.set(rgb,m = new Map()); let c = m.get(r); if(c) return c; const k = 'L'+r+rgb; c = cache.get(k); if(c){ m.set(r,c); return c; }
+  const n = r*2, g = (c = mk(n,n)).getContext('2d'), im = g.createImageData(n,n), d = new Uint32Array(im.data.buffer), C = (rgb[2]<<16|rgb[1]<<8|rgb[0])>>>0, A = [0,1,2,3,4,5,6].map(i => ((Math.round(Math.min(1,i/5*1.25)*255)<<24)|C)>>>0);
+  for(let y=0;y<n;y++){ const Y = (y-r+.5)**2; for(let x=0;x<n;x++){ const X = x-r+.5, q = X*X+Y; if(q>=r*r) continue; const v = (1-Math.sqrt(q)/r)*5, i = v|0; d[y*n+x] = A[i+(v-i>BAYER[(x&3)+(y&3)*4]?1:0)]; } }
+  g.putImageData(im,0,0); cache.set(k,c); m.set(r,c); return c; }
 

@@ -49,18 +49,21 @@ const padWas = {}; let padOn = false, padDir = '', padNext = 0;
 function padSeen(on){ if(padOn===on) return; padOn = on; document.documentElement.classList.toggle('pad',on); }
 for(const n of ['touchstart','mousedown']) addEventListener(n,() => padSeen(false),{capture:true,passive:true});
 /* μενού με χειριστήριο: ο σταυρός πάει στο κοντινότερο κουμπί προς τα εκεί που δείχνεις */
-function padMenu(S,b){
-  const box = !$('xfer').hidden?'#xfer':shop?'#shop':travel?'#travel':mode==='menu'?'#home':mode==='end'?'#credits':paused&&mode==='play'&&!A0?'#pause':null;
-  if(mode==='intro'&&S.jump&&!padWas.jump&&tale&&tale.t>.7) return taleNext();
-  const dir = box?['up','down','left','right'].find(k => S[k])||'':''; if(!dir) padDir = ''; if(!box) return;
-  const all = [...document.querySelectorAll(box+' button')].filter(q => !q.disabled&&q.getClientRects().length), at = all.includes(document.activeElement)?document.activeElement:null, now = performance.now();
-  if(dir&&(dir!==padDir||now>padNext)){ padNext = now+(dir===padDir?130:360); padDir = dir; let to_ = at?null:all.find(q => q.classList.contains('hot'))||all[0], bd = 1e9;
+const focusAll = box => [...document.querySelectorAll(box+' button')].filter(q => !q.disabled&&q.getClientRects().length);
+function focusGo(box,dir){ const all = focusAll(box), at = all.includes(document.activeElement)?document.activeElement:null; let to_ = at?null:all.find(q => q.classList.contains('hot'))||all[0], bd = 1e9;
     if(at){ const A = rectOf(at), x = (A.left+A.right)/2, y = (A.top+A.bottom)/2; for(const q of all) if(q!==at){ const R = rectOf(q), dx = (R.left+R.right)/2-x, dy = (R.top+R.bottom)/2-y, side = dir==='left'||dir==='right', f = {left:-dx,right:dx,up:-dy,down:dy}[dir];
       const gap = side?Math.max(0,R.top-A.bottom,A.top-R.bottom):Math.max(0,R.left-A.right,A.left-R.right), d = f+gap*4+Math.abs(side?dy:dx)*.6; if(f>4&&d<bd){ bd = d; to_ = q; } } }
     if(to_){ to_.focus({preventScroll:true}); to_.scrollIntoView({block:'nearest',inline:'nearest'}); SND.play('ui'); } }
-  if(S.jump&&!padWas.jump){ if(at) at.click(); else (all.find(q => q.classList.contains('hot'))||all[0])?.focus({preventScroll:true}); }
-  if(box==='#pause'){ const n = b(5)&&!padWas.r1?1:b(4)&&!padWas.l1?-1:0, T = [...$('tabs').children]; if(n){ const i = T.findIndex(q => q.dataset.t===tab); T[(i+n+T.length)%T.length].click(); } else if(b(1)&&!padWas.dash) pause(false); }
-  if(box==='#xfer'&&b(1)&&!padWas.dash) xshow(false); if(box==='#travel'&&b(1)&&!padWas.dash) closeTravel();
+function padMenu(S,b){
+  const box = keysOn()?'#keys':!$('xfer').hidden?'#xfer':shop?'#shop':travel?'#travel':mode==='menu'?'#home':mode==='end'?'#credits':paused&&mode==='play'&&!A0?'#pause':null;
+  if(mode==='intro'&&S.A&&!padWas.A&&tale&&tale.t>.7) return taleNext();
+  const dir = box?['up','down','left','right'].find(k => S[k])||'':''; if(!dir) padDir = ''; if(!box) return;
+  const now = performance.now(), all = focusAll(box), at = all.includes(document.activeElement)?document.activeElement:null;
+  if(dir&&(dir!==padDir||now>padNext)){ padNext = now+(dir===padDir?130:360); padDir = dir; focusGo(box,dir); }
+  if(S.A&&!padWas.A){ if(at) at.click(); else (all.find(q => q.classList.contains('hot'))||all[0])?.focus({preventScroll:true}); }
+  if(box==='#pause'){ const n = b(5)&&!padWas.r1?1:b(4)&&!padWas.l1?-1:0, T = [...$('tabs').children]; if(n){ const i = T.findIndex(q => q.dataset.t===tab); T[(i+n+T.length)%T.length].click(); } else if(b(1)&&!padWas.B) pause(false); }
+  if(box==='#keys'){ const n = b(5)&&!padWas.r1?1:b(4)&&!padWas.l1?-1:0, T = [...$('ktabs').children]; if(n) T[(T.findIndex(q => q.dataset.d===kdev)+n+T.length)%T.length].click(); else if(b(1)&&!padWas.B) keysShow(false); }
+  if(box==='#xfer'&&b(1)&&!padWas.B) xshow(false); if(box==='#travel'&&b(1)&&!padWas.B) closeTravel();
 }
 /* το iPhone ξυπνάει το χειριστήριο πιο σίγουρα όταν η σελίδα ακούει τα events και έχει το focus */
 let padRef = null;
@@ -68,9 +71,12 @@ addEventListener('gamepadconnected',e => { padRef = e.gamepad; }); addEventListe
 function padStep(){
   let l; try{ l = navigator.getGamepads?.(); }catch{ return; } l = l?[...l].filter(q => q&&q.connected!==false):[]; if(!l.length&&padRef&&padRef.connected) l = [padRef]; if(!l.length) return;
   const live = q => q.buttons.some(o => o.pressed)||q.axes.slice(0,2).some(v => Math.abs(v)>.35), c = l.find(live)||l.find(q => q.mapping==='standard')||l[0]; if(live(c)) padSeen(true); const b = i => !!c.buttons[i]?.pressed, X = c.axes[0]||0, Y = c.axes[1]||0;
-  const S = {left:X<-.35||b(14),right:X>.35||b(15),up:Y<-.55||b(12),down:Y>.55||b(13),jump:b(0),attack:b(2),dash:b(1)||b(7),spark:b(3)||b(5),heal:b(4)||b(6),swap:b(10)||b(11)};
-  if(talk){ if((S.jump&&!padWas.jump)||(S.attack&&!padWas.attack)) talkNext(); } else if(mode==='play'&&!paused&&!travel) for(const a in S) if(S[a]!==!!padWas[a]) S[a]?press(a):release(a);
-  if(b(8)&&!padWas.map&&mode==='play') A0?closeMap():openMap(); if(A0){ if(b(1)&&!padWas.dash) closeMap(); if(Math.hypot(X,Y)>.2){ to = inert = null; vw.x += X*7*mD/vw.s; vw.y += Y*7*mD/vw.s; clampView(); } if(b(5)||b(7)) zoomAt(1.03); if(b(4)||b(6)) zoomAt(1/1.03); }
-  padMenu(S,b); if(shop){ if(b(1)&&!padWas.dash) closeShop(); Object.assign(padWas,S,{start:b(9),map:b(8),l1:b(4),r1:b(5)}); return; }
-  if(b(9)&&!padWas.start&&mode==='play') pause(!paused); Object.assign(padWas,S,{start:b(9),map:b(8),l1:b(4),r1:b(5)});
+  padNow = c; padKind = padSort(c.id||''); 
+  /* στα μενού: πάντα σταυρός ή μοχλός, A για ναι, B για πίσω. Στο παιχνίδι: ό,τι έχει δέσει ο παίκτης */
+  const Q = {left:X<-.35,right:X>.35,up:Y<-.55,down:Y>.55}, M = {left:Q.left||b(14),right:Q.right||b(15),up:Q.up||b(12),down:Q.down||b(13),A:b(0)}, S = {}; for(const [a] of ACTS) S[a] = !!Q[a]||BIND.pad[a].some(id => id&&padRaw(c,id));
+  const was = a => S[a]&&!padWas[a], keep = () => Object.assign(padWas,S,{A:b(0),B:b(1),l1:b(4),r1:b(5)}); if(padAsk()){ keep(); return; }
+  if(talk){ if(was('jump')||was('attack')||b(0)&&!padWas.A) talkNext(); } else if(mode==='play'&&!paused&&!travel) for(const a in S) if(a!=='map'&&a!=='pause'&&S[a]!==!!padWas[a]) S[a]?press(a):release(a);
+  const A1 = A0; if(was('map')&&mode==='play') A0?closeMap():openMap(); if(A0){ if(A1&&(b(1)&&!padWas.B||was('pause'))) closeMap(); if(Math.hypot(X,Y)>.2){ to = inert = null; vw.x += X*7*mD/vw.s; vw.y += Y*7*mD/vw.s; clampView(); } if(b(5)||b(7)) zoomAt(1.03); if(b(4)||b(6)) zoomAt(1/1.03); }
+  padMenu(M,b); if(shop){ if(b(1)&&!padWas.B||was('pause')) closeShop(); keep(); return; }
+  if(was('pause')&&mode==='play'&&!A1) pause(!paused); keep();
 }

@@ -77,11 +77,11 @@ button:focus-visible{outline:3px solid #ffc84a;outline-offset:2px}.pad button:fo
 .vol i{display:flex;gap:3px}.vol i b{width:8px;height:16px;background:#101f21}.vol i b.on{background:#ffc84a}
 #home{position:absolute;inset:0;display:grid;align-items:end;justify-items:center;padding:0 calc(var(--sr) + 18px) calc(var(--sb) + 14px) calc(var(--sl) + 18px);opacity:0}
 #home.off{pointer-events:none}#home h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#home nav{display:grid;gap:2px;grid-template-columns:repeat(6,56px);column-gap:8px;justify-content:center;width:min(380px,100%)}#home nav .w{grid-column:1/-1;justify-self:center;width:min(380px,calc(100cqw - 36px))}
+#home nav{display:grid;gap:2px;grid-template-columns:repeat(7,50px);column-gap:8px;justify-content:center;width:min(380px,100%)}#home nav .w{grid-column:1/-1;justify-self:center;width:min(380px,calc(100cqw - 36px))}
 #home .b{background:none;border:0;box-shadow:none;min-height:50px;padding:6px 4px;color:#e8d0c8;font-size:13px;line-height:1.5;text-shadow:2px 2px 0 #07060f,-1px 0 0 #07060f,0 -1px 0 #07060f}#home .b.hot{min-height:78px;font-size:19px;color:#fff6d8;text-shadow:2px 2px 0 #6a1222}#home .b.hot span{display:block}#home .b small{display:block;font-size:11px;color:#ffe8c8;line-height:1.3;white-space:pre}#home .b small:empty{display:none}#home .b:active{transform:none;filter:brightness(1.4)}#home .b:focus-visible{outline:0}
 #home .vol,#home .slot,#home .xfer{width:56px;height:58px;min-height:0;padding:0;margin-top:8px;font-size:0}#home .vol i{display:none}
 #home{justify-items:start;padding-left:calc(var(--sl) + 5cqw)}#home nav{width:min(340px,44cqw)}#home nav .w{width:min(340px,44cqw)}
-@container stage (max-height:480px){#home .b{min-height:38px;font-size:13px;padding:2px 0}#home .b.hot{min-height:62px;font-size:17px;padding-bottom:6px}#home .b small{font-size:10px}#home .vol,#home .slot,#home .xfer{width:auto;height:50px;margin-top:2px;font-size:0;padding:0;min-height:0}#home nav{grid-template-columns:repeat(6,min(52px,7.2cqw));column-gap:7px}}
+@container stage (max-height:480px){#home .b{min-height:38px;font-size:13px;padding:2px 0}#home .b.hot{min-height:62px;font-size:17px;padding-bottom:6px}#home .b small{font-size:10px}#home .vol,#home .slot,#home .xfer{width:auto;height:50px;margin-top:2px;font-size:0;padding:0;min-height:0}#home nav{grid-template-columns:repeat(7,min(47px,6.4cqw));column-gap:6px}}
 #plate{position:absolute;left:0;right:0;top:calc(var(--st) + 15cqh);padding:0 16px;text-align:center;pointer-events:none;opacity:0;text-shadow:3px 3px 0 #05060b,-2px 0 0 #05060b,2px 0 0 #05060b,0 -2px 0 #05060b,0 2px 0 #05060b}#plate.on{opacity:1}#plate b{display:block;font-weight:400;font-size:clamp(20px,5.6cqw,38px);line-height:1.25;color:#fff3c0}#plate b::after{content:"";display:block;height:3px;margin:12px auto 10px;width:min(420px,80%);background:linear-gradient(90deg,#0000,#e8b858 18%,#d8322f 50%,#e8b858 82%,#0000)}#plate span{font-size:clamp(11px,2.6cqw,15px);line-height:1.7;color:#d9c9d0}#plate.on b{animation:plA .5s steps(8) both}#plate.on b::after{animation:plB .6s .1s steps(12) both}#plate.on span{animation:plC .5s .45s steps(6) both}@keyframes plA{from{opacity:0;transform:translateY(14px)}}@keyframes plB{from{transform:scaleX(0)}}@keyframes plC{from{opacity:0}}
 @container stage (max-height:480px){#plate{top:calc(var(--st) + 16cqh)}}
 #shop{position:absolute;inset:0;display:grid;place-items:center;background:#07080ff2;padding:calc(var(--st) + 10px) calc(var(--sr) + 18px) calc(var(--sb) + 12px) calc(var(--sl) + 18px);overflow:auto;touch-action:pan-y}
@@ -94,11 +94,17 @@ button:focus-visible{outline:3px solid #ffc84a;outline-offset:2px}.pad button:fo
 #pause>div{gap:7px}#book{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#told{max-width:52em}#desc{font-size:11px;line-height:1.5;padding:11px;min-height:0;max-height:52cqh;overflow:auto;touch-action:pan-y}#grid{max-height:52cqh}#row{display:none}#tabs .b{min-height:40px}#mhead{top:calc(var(--st) + 18px)}#mkey{max-height:calc(100cqh - 160px);width:min(560px,calc(100% - 108px - var(--sl) - var(--sr)));display:grid;grid-template-columns:1fr 1fr;column-gap:10px}#mkey>b{grid-column:1/-1}#mcard{max-height:calc(100cqh - 160px)}.b{min-height:44px;padding:4px 8px}}
 @container stage (max-height:480px){#talk>div{min-height:96px;padding:12px}#face{width:62px;height:62px}#credits{gap:9px;justify-content:flex-start}}
 #xfer{position:absolute;inset:0;display:grid;place-items:center;background:#07060ff2;padding:calc(var(--st) + 10px) calc(var(--sr) + 18px) calc(var(--sb) + 10px) calc(var(--sl) + 18px);overflow:auto;touch-action:pan-y}#xfer>div{display:grid;gap:9px;grid-template-columns:1fr 1fr 1fr;width:min(560px,100%)}#xslot,#xmsg,#xtext,#xload{grid-column:1/-1}#xslot{font-weight:400;font-size:18px;color:#ffc84a;text-align:center}#xmsg{margin:0;min-height:3.4em;font-size:12px;line-height:1.7;text-align:center;white-space:pre-line}#xtext{font:16px/1.4 ui-monospace,monospace;background:#140c14;color:#d9dccb;border:0;border-radius:0;box-shadow:0 0 0 2px #6a431e;padding:9px;resize:none;-webkit-user-select:text;user-select:text;word-break:break-all}#xfer .b:disabled{opacity:.4}#xfer .b{font-size:12px}
+#keys{position:absolute;inset:0;display:grid;place-items:center;background:#07060ff2;padding:calc(var(--st) + 8px) calc(var(--sr) + 18px) calc(var(--sb) + 8px) calc(var(--sl) + 18px);overflow:auto;touch-action:pan-y}
+#keys>div{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));width:min(760px,100%)}#ktabs{display:contents}#keys .b{min-height:42px;padding:4px 6px;font-size:12px}
+#kgrid{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,auto);grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px;background:#140c14;box-shadow:0 0 0 2px #07080f,0 0 0 4px #b07a30,0 0 0 6px #07080f;padding:7px 12px;margin:5px 6px}
+.kr{display:flex;align-items:center;gap:6px;min-width:0}.kr span{flex:1;font-size:12px;color:#ffe8c8}.kc{width:76px;height:38px;padding:0 2px;border:0;background:#2c2030;box-shadow:inset 0 2px 0 #4c3a50,inset 0 -3px 0 #1a1220,0 0 0 2px #07080f;color:#fff6d8;font:inherit;font-size:11px;display:grid;place-items:center;cursor:pointer}
+.kc canvas{width:39px;height:33px;image-rendering:pixelated}.mouse .kc,.pad_ .kc{width:86px}.kc.none{background:#1a121c;box-shadow:inset 0 0 0 2px #2c2030,0 0 0 2px #07080f}.kc:disabled{color:#8a7c94;background:none;box-shadow:none;cursor:default}.kc.ask{background:#d8322f;box-shadow:inset 0 2px 0 #ff6a4d,inset 0 -3px 0 #8f1b2b,0 0 0 2px #ffc84a;animation:kask .8s steps(2) infinite}.kc.ask.no{animation:no .3s}@keyframes kask{50%{filter:brightness(1.35)}}@media (hover:hover){.kc:not(:disabled):hover{filter:brightness(1.3)}}
+#kmsg{margin:0;font-size:11px;line-height:1.25;color:#ffc84a;display:grid;align-items:center}
 /* --- μεγάλη οθόνη (υπολογιστής) --- */
-.big #home nav{width:auto;grid-template-columns:repeat(6,calc(52px*var(--k)));column-gap:calc(7px*var(--k));gap:calc(2px*var(--k)) calc(7px*var(--k))}.big #home nav .w{width:calc(340px*var(--k));max-width:46cqw}
+.big #home nav{width:auto;grid-template-columns:repeat(7,calc(46px*var(--k)));column-gap:calc(7px*var(--k));gap:calc(2px*var(--k)) calc(7px*var(--k))}.big #home nav .w{width:calc(340px*var(--k));max-width:46cqw}
 .big #home .b{min-height:calc(38px*var(--k));font-size:calc(13px*var(--k));padding:calc(2px*var(--k)) 0}.big #home .b.hot{min-height:calc(62px*var(--k));font-size:calc(17px*var(--k));padding-bottom:calc(6px*var(--k))}.big #home .b small{font-size:calc(10px*var(--k))}
 .big #home .vol,.big #home .slot,.big #home .xfer{width:auto;height:calc(50px*var(--k));min-height:0;margin-top:calc(2px*var(--k));padding:0;font-size:0}
-.big #pause>div,.big #talk>div,.big #xfer>div,.big #shop>div,.big #travel>div,.big #mhead,.big #mkey,.big #mcard,.big #mlegend,.big #mtools,.big #mclose{zoom:var(--q)}
+.big #pause>div,.big #talk>div,.big #xfer>div,.big #keys>div,.big #shop>div,.big #travel>div,.big #mhead,.big #mkey,.big #mcard,.big #mlegend,.big #mtools,.big #mclose{zoom:var(--q)}
 .big #shop>div{width:min(780px,100%);gap:10px 16px;grid-template-columns:minmax(0,1.05fr) minmax(0,.6fr) minmax(0,.6fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"scene goods goods" "scene desc desc" "quip desc desc" "quip buy close"}.big #squip{align-self:center;grid-row:3/5;min-height:0}.big #scoins{right:auto;left:8px}
 .big #grid.beast{max-height:270px}.big #home .b small{font-size:calc(9.5px*var(--k))}
 .big #menu,.big #chart{width:calc(52px*var(--q));height:calc(52px*var(--q));background-size:calc(44px*var(--q)) calc(44px*var(--q))}.big #chart{top:calc(var(--st) + 6px + 54px*var(--q))}
@@ -145,61 +151,64 @@ button:focus-visible{outline:3px solid #ffc84a;outline-offset:2px}.pad button:fo
   <button class="b slot" data-s="0"></button><button class="b slot" data-s="1"></button><button class="b slot" data-s="2"></button>
   <button class="b vol" data-v="music">Music<i></i></button>
   <button class="b vol" data-v="sfx">Sound<i></i></button>
+  <button class="b xfer" id="kbtn" aria-label="Controls"></button>
   <button class="b xfer" id="xbtn" aria-label="Export or import progress"></button>
 </nav></div>
 <div id="xfer" hidden><div><b id="xslot"></b><p id="xmsg" role="status"></p><textarea id="xtext" rows="3" hidden spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Progress code"></textarea><button id="xload" class="b hot" hidden></button><button id="xout" class="b">Export progress</button><button id="xin" class="b">Import progress</button><button id="xclose" class="b">Close</button></div></div>
+<div id="keys" hidden><div><div id="ktabs"><button class="b" data-d="key">Keyboard</button><button class="b" data-d="mouse">Mouse</button><button class="b" data-d="pad">Controller</button></div><div id="kgrid"></div><p id="kmsg" role="status"></p><button id="kreset" class="b">Reset</button><button id="kdone" class="b hot">Done</button></div></div>
 </div>
-<script src="world.js?v=202612250340"></script>
-<script src="art.js?v=202612250340"></script>
-<script src="audio.js?v=202612250340"></script>
+<script src="world.js?v=202612251923"></script>
+<script src="art.js?v=202612251923"></script>
+<script src="audio.js?v=202612251923"></script>
 <script>const $ = id => document.getElementById(id);</script>
-<script src="forge.js?v=202612250340"></script>
-<script src="foes.js?v=202612250340"></script>
-<script src="foes2.js?v=202612250340"></script>
-<script src="quests.js?v=202612250340"></script>
-<script src="inventory.js?v=202612250340"></script>
-<script src="extras.js?v=202612250340"></script>
-<script src="town.js?v=202612250340"></script>
-<script src="hive.js?v=202612250340"></script>
-<script src="tailor.js?v=202612250340"></script>
-<script src="duel.js?v=202612250340"></script>
-<script src="hud.js?v=202612250340"></script>
-<script src="atlas.js?v=202612250340"></script>
-<script src="purse.js?v=202612250340"></script>
-<script src="arms.js?v=202612250340"></script>
-<script src="nearly.js?v=202612250340"></script>
-<script src="nearart.js?v=202612250340"></script>
-<script src="moments.js?v=202612250340"></script>
-<script src="village.js?v=202612250340"></script>
-<script src="runner.js?v=202612250340"></script>
-<script src="sliver.js?v=202612250340"></script>
-<script src="charge.js?v=202612250340"></script>
-<script src="far.js?v=202612250340"></script>
-<script src="stage.js?v=202612250340"></script>
-<script src="dusk.js?v=202612250340"></script>
-<script src="wardrobe.js?v=202612250340"></script>
-<script src="skins.js?v=202612250340"></script>
-<script src="lords.js?v=202612250340"></script>
-<script src="lords2.js?v=202612250340"></script>
-<script src="lords3.js?v=202612250340"></script>
-<script src="lords4.js?v=202612250340"></script>
-<script src="lords5.js?v=202612250340"></script>
-<script src="lords6.js?v=202612250340"></script>
-<script src="lords7.js?v=202612250340"></script>
-<script src="lords8.js?v=202612250340"></script>
-<script src="lords9.js?v=202612250340"></script>
-<script src="lords10.js?v=202612250340"></script>
-<script src="lords11.js?v=202612250340"></script>
-<script src="lords12.js?v=202612250340"></script>
-<script src="lords13.js?v=202612250340"></script>
-<script src="lords14.js?v=202612250340"></script>
-<script src="lords15.js?v=202612250340"></script>
-<script src="lords16.js?v=202612250340"></script>
-<script src="lords17.js?v=202612250340"></script>
-<script src="omens.js?v=202612250340"></script>
-<script src="blend.js?v=202612250340"></script>
-<script src="menu.js?v=202612250340"></script>
-<script src="xfer.js?v=202612250340"></script>
-<script src="game.js?v=202612250340"></script>
+<script src="forge.js?v=202612251923"></script>
+<script src="foes.js?v=202612251923"></script>
+<script src="foes2.js?v=202612251923"></script>
+<script src="quests.js?v=202612251923"></script>
+<script src="inventory.js?v=202612251923"></script>
+<script src="extras.js?v=202612251923"></script>
+<script src="town.js?v=202612251923"></script>
+<script src="hive.js?v=202612251923"></script>
+<script src="tailor.js?v=202612251923"></script>
+<script src="duel.js?v=202612251923"></script>
+<script src="hud.js?v=202612251923"></script>
+<script src="atlas.js?v=202612251923"></script>
+<script src="purse.js?v=202612251923"></script>
+<script src="arms.js?v=202612251923"></script>
+<script src="nearly.js?v=202612251923"></script>
+<script src="nearart.js?v=202612251923"></script>
+<script src="moments.js?v=202612251923"></script>
+<script src="village.js?v=202612251923"></script>
+<script src="runner.js?v=202612251923"></script>
+<script src="sliver.js?v=202612251923"></script>
+<script src="charge.js?v=202612251923"></script>
+<script src="far.js?v=202612251923"></script>
+<script src="stage.js?v=202612251923"></script>
+<script src="dusk.js?v=202612251923"></script>
+<script src="wardrobe.js?v=202612251923"></script>
+<script src="skins.js?v=202612251923"></script>
+<script src="lords.js?v=202612251923"></script>
+<script src="lords2.js?v=202612251923"></script>
+<script src="lords3.js?v=202612251923"></script>
+<script src="lords4.js?v=202612251923"></script>
+<script src="lords5.js?v=202612251923"></script>
+<script src="lords6.js?v=202612251923"></script>
+<script src="lords7.js?v=202612251923"></script>
+<script src="lords8.js?v=202612251923"></script>
+<script src="lords9.js?v=202612251923"></script>
+<script src="lords10.js?v=202612251923"></script>
+<script src="lords11.js?v=202612251923"></script>
+<script src="lords12.js?v=202612251923"></script>
+<script src="lords13.js?v=202612251923"></script>
+<script src="lords14.js?v=202612251923"></script>
+<script src="lords15.js?v=202612251923"></script>
+<script src="lords16.js?v=202612251923"></script>
+<script src="lords17.js?v=202612251923"></script>
+<script src="omens.js?v=202612251923"></script>
+<script src="blend.js?v=202612251923"></script>
+<script src="menu.js?v=202612251923"></script>
+<script src="xfer.js?v=202612251923"></script>
+<script src="game.js?v=202612251923"></script>
+<script src="controls.js?v=202612251923"></script>
 </body>
 </html>
