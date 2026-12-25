@@ -231,7 +231,7 @@ const FOES = [
 const BOSSES = [
   {id:'boss',kind:'guard',name:'The Rust Warden',at:[[318,106]],hp:23,room:[303,327,90,106],gates:['bossL'],music:'boss'},
   {id:'queen',kind:'queen',name:'Mother of Roots',at:[[24,100]],hp:38,room:[12,43,84,100],gates:['queen'],music:'boss'},
-  {id:'priest',kind:'priest',name:'The Chandler',at:[[206,87]],hp:26,room:[194,214,77,87],gates:['priest'],music:'boss2'},
+  {id:'priest',kind:'priest',name:'The Chandler',at:[[206,87]],hp:52,room:[194,214,77,87],gates:['priest'],music:'boss2'},
   {id:'wolf',kind:'wolf',name:'The Glass Hunter',at:[[26,134]],hp:22,room:[15,48,118,134],gates:['wolf'],music:'boss2'},
   {id:'gears',kind:'gear',name:'The Twin Gears',at:[[314,134],[326,134]],hp:17,room:[302,337,116,134],gates:['gears'],music:'boss'},
   {id:'owl',kind:'owl',name:'The Archivist',at:[[54,153]],hp:36,room:[39,76,146,164],gates:['owl'],music:'boss2'},
