@@ -45,7 +45,7 @@ const MARK = {
 const markArt = (type,on) => sprite('mark'+type+on+(type==='you'?hoodNow().id:''),26,26,12,13,b => MARK[type](b,on));
 /* πρόσωπα: κομμένα από την ίδια τη φιγούρα, μέσα σε χρυσό δαχτυλίδι */
 const HEADS = {martha:[33,26],zach:[36,20],snail:[54,27],drop:[38,43],lazar:[33,17],monk:[31,28],kleio:[30,21],flame:[32,24],candle:[30,36],ippo:[34,21],violin:[33,17],niko:[34,21],nef:[32,31],kirix:[32,17],skinos:[34,13],fani:[32,31],melpo:[24,31]}, faces = {};
-function headArt(id){ if(faces[id]) return faces[id]; const c = mk(26,26), z = c.getContext('2d'), [x,y] = HEADS[id]||[33,20], im = npcSprite(id,1.2).getContext('2d').getImageData(x,y,17,17), b = new Pix(26,26,12,13), ring = (d,l) => d>8.4?'#090b12':l>.5?'#fff3c0':l>-.2?'#e8b858':'#8a5a24';
+function headArt(id){ if(faces[id]) return faces[id]; const c = mk(26,26), z = c.getContext('2d'), [x,y] = HEADS[id]||[33,20], im = npcSprite(id,1.2).getContext('2d').getImageData(x,y+NPCOY-60,17,17), b = new Pix(26,26,12,13), ring = (d,l) => d>8.4?'#090b12':l>.5?'#fff3c0':l>-.2?'#e8b858':'#8a5a24';
   for(let j=-10;j<=10;j++) for(let i=-10;i<=10;i++){ const d = Math.hypot(i,j); if(d>9.4) continue; if(d>7.4){ b.px(i,j,ring(d,(-i*.62-j*.78)/d)); continue; } const q = ((j+8)*17+i+8)*4, a = im.data[q+3]; b.px(i,j,a?'#'+[0,1,2].map(k => im.data[q+k].toString(16).padStart(2,'0')).join(''):j>2?'#33405e':'#222c46'); }
   z.drawImage(b.done(),0,0); return faces[id] = c; }
 function marksNow(){

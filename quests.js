@@ -1,5 +1,5 @@
 /* ============ ΧΑΡΑΚΤΗΡΕΣ, ΔΙΑΛΟΓΟΙ, ΑΠΟΣΤΟΛΕΣ ============ */
-const npcPix = new Pix(80,72,40,60);
+const NPCOY = 78, npcPix = new Pix(80,90,40,NPCOY);
 const NR = [['#ffe08a','#c99a3a','#8a6428'],['#a4886a','#6a5240','#40302a'],['#c9b8d8','#8a7a9e','#574a68'],['#e8a0a8','#b8606c','#743a48'],['#8fb0a0','#4f7468','#2c443e'],['#fff3cf','#ecc888','#b98a55'],['#d9dccb','#8b8f86','#4b4f55'],['#9aa8e0','#4f5aa8','#2c3268'],['#e8d0b0','#c49a78','#8a6448'],['#ff8a6a','#d8322f','#8f1b2b']];
 const NPCART = {
   martha(b,t){ const s=Math.round(Math.sin(t*1.6)); b.poly([[-8,-20+s],[7,-20+s],[12,0],[-12,0]],'#c99a3a'); b.poly([[-3,-18+s],[4,-18+s],[5,0],[-4,0]],'#8a6428'); b.ell(1,-26+s,7,7,'#c49a78'); b.poly([[-9,-25+s],[-6,-34+s],[3,-36+s],[9,-30+s],[7,-28+s],[-3,-28+s],[-5,-20+s]],'#c99a3a'); b.rect(2,-27+s,2,2,'#2a1a14'); b.rect(6,-27+s,2,2,'#2a1a14'); b.line(2,-22+s,6,-22+s,'#8a6448'); b.rect(-5,-23+s,3,5,'#d9dccb'); b.line(14,0,14,-42,'#6a5240',2); b.line(14,-42,20,-40,'#6a5240'); b.rect(18,-39,5,7,'#4b4f55'); b.rect(19,-38,3,5,'#ffc84a'); b.line(6,-14+s,13,-17+s,'#c49a78',2); },
@@ -17,7 +17,7 @@ const count = a => a.filter(k => save[k]).length;
 const PAGES = ['g1','g2','g3','g4','g5'], ORES = ['o1','o2','o3','o4','o5','o6'], HEARTS = ['h1','h2','h3','h4','h5','h6','h7','h8','h9','h10'];
 const fireMax = () => 8;
 const damage = () => (1+(save.sword||0)*.5)*(has('k24')&&t-(p.hurtAt??-99)<4?1.5:1)*dashEdge();
-const gift = (key,name) => () => { save[key] = true; store(); sfx('quest'); title(name); p.hp = maxHp(); fx('parry',p.x,p.y+10); };
+const gift = (key,name) => () => { save[key] = true; store(); p.hp = maxHp(); giveTo(key,name); };
 
 /* Κάθε χαρακτήρας απαντά ανάλογα με το τι έχει συμβεί. n: πόσες φορές έχετε μιλήσει */
 const DIALOG = {
@@ -26,7 +26,7 @@ const DIALOG = {
     if(save.eater) return ['You know what I did last night? Nothing. I sat outside and I looked up.','Sixty years I lit lanterns so that nobody would see how empty the sky was.'];
     if(save.r_martha&&save.hat&&n%2) return ['...You found it. I can tell by the way you’re not talking.','Folded? He always folded it. Even in a hurry. It’s fine where it is.'];
     if(save.r_martha) return ['All six are burning. Can you hear them? Lanterns hum when they’re happy.','My husband used to say a wick remembers the first hand that lit it.'];
-    if(L===6) return {lines:['I saw them. One by one, from far away. I thought my eyes were being kind to me.','The last one was his. He lit it, and then there was no one to light the way back. Now there is.','Take his wick. It catches at the smallest thing, just like he did.'],end:gift('r_martha','Martha’s Wick')};
+    if(L===6) return {warm:warmAt(LAMPS),lines:['I saw them. One by one, from far away. I thought my eyes were being kind to me.','The last one was his. He lit it, and then there was no one to light the way back. Now there is.','Take his wick. It catches at the smallest thing, just like he did.'],end:() => { save.r_martha = true; store(); p.hp = maxHp(); lampsTour(() => giveTo('r_martha','Martha’s Wick')); }};
     if(!n) return ['Don’t be scared of me. I’m the least frightening thing down here.','Martha. I lit the lanterns, back when there were people to walk under them.','On the last night everybody wished for something. I didn’t. I had lamps to see to.','Six went dark. My husband went down to light them, and he hasn’t come up.','A match won’t take on those. They want an angry fire. One that was earned, not asked for.'];
     if(L) return [`${['','One','Two','Three','Four','Five'][L]}. I feel it in my knees when one comes on.`,'He used to say a flame isn’t lost when the wind hits it. Only smaller. He’d kneel down and keep it company until it came back.'];
     return ['An angry fire, I said. Not like mine. Mine got tired.','If you see his hat anywhere, don’t bring it to me. Leave it where he chose.'];
@@ -115,7 +115,7 @@ function openTalk(id,lines){
 const showLine = () => { talk.n = 0; $('line').textContent = ''; $('more').classList.remove('on'); };
 function talkStep(dt){
   t += dt; const s = talk.lines[talk.i]; if(talk.n<s.length){ const was = Math.floor(talk.n); talk.n = Math.min(s.length,talk.n+dt*(s[was]==='.'||s[was]===','?9:38)); const n = Math.floor(talk.n); if(n!==was){ $('line').textContent = s.slice(0,n); if(++talk.c%2===0&&/[^\s.,;]/.test(s[n-1])){ const w = WHO[talk.id]; SND.play('talk'+w[1],{rate:w[2],vary:.16}); } } if(talk.n>=s.length) $('more').classList.add('on'); }
-  if(talk.id!=='stone'){ const f = $('face').getContext('2d'); f.imageSmoothingEnabled = false; f.clearRect(0,0,52,52); f.drawImage(npcSprite(talk.id,t+(talk.n<s.length?t:0)),talk.id==='snail'?24:14,talk.id==='drop'?26:10,52,52,0,0,52,52); }
+  if(talk.id!=='stone'){ const f = $('face').getContext('2d'); f.imageSmoothingEnabled = false; f.clearRect(0,0,52,52); f.drawImage(npcSprite(talk.id,t+(talk.n<s.length?t:0)),talk.id==='snail'?24:14,(talk.id==='drop'?26:10)+NPCOY-60,52,52,0,0,52,52); }
 }
 function talkNext(){
   if(!talk||performance.now()-(talk.at||0)<140) return; talk.at = performance.now(); const s = talk.lines[talk.i];

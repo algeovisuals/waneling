@@ -97,7 +97,8 @@ function buy(){
   if((save.coin||0)<o.price){ SND.play('clank',{vol:.6}); quip('poor'); const e = $('scoins'); e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); return; }
   save.coin -= o.price; if(shop.kind==='yard'){ $('scoins').classList.remove('no'); SND.play('buy',{vary:0}); quip('buy'); shop.t = .6; payWork(o); if(shop) shelf(); return; } $('scoins').classList.remove('no'); shop.t = .6; SND.play('buy',{vary:0}); quip('buy'); let read = null;
   if(o.id==='wish'){ read = WISHES[save.wish||0]; save.wish = (save.wish||0)+1; } else if(o.id==='ember'){ save.ember = null; p.hp = Math.min(maxHp(),p.hp+1); } else { const m0 = maxHp(); save[o.id] = true; if(o.id[0]==='h') partUp(m0); if(o.id[0]==='k'&&save.eq.length<slots()) save.eq.push(o.id); }
-  store(); shelf(); if(read){ choose(o,read); if(!inStock(o)){ $('sbuy').disabled = true; $('sbuy').textContent = 'Sold'; } } }
+  store(); if(!read&&o.id!=='ember'){ closeShop(); giveScene({who:'obol',name:o.name,fact:factOf(o.id),then:reShop,draw:(X,Y) => { const c = goodIcon(o); blit(c,X,Y,c.width>>1,c.height>>1); }}); return; }
+  shelf(); if(read){ choose(o,read); if(!inStock(o)){ $('sbuy').disabled = true; $('sbuy').textContent = 'Sold'; } } }
 $('sbuy').onclick = buy; $('sclose').onclick = closeShop;
 /* η σκηνή: ο Όμπολ στον πάτο του πηγαδιού */
 function shopFrame(now=0){
@@ -106,7 +107,7 @@ function shopFrame(now=0){
     for(const x of [14,w-20]){ b.rect(x,h-36,2,25,'#4b4f55'); b.rect(x-3,h-40,8,5,'#8b8f86'); } for(let i=0;i<34;i++){ const x = hash(i,2)*w, W = 1+hash(i,4)*2; b.rect(x,h-13+hash(i,5)*6,W+1,2,i%3?'#ffc84a':'#fff3c0'); } }),0,0);
   z.globalCompositeOperation = 'lighter'; z.globalAlpha = .5+.05*Math.sin(t*5); const st = lightStamp(60,WARM); z.drawImage(st,w/2-60,h-104); z.globalAlpha = .4; for(const x of [15,w-19]) z.drawImage(lightStamp(26,WARM),x-26,h-64); z.globalAlpha = 1; z.globalCompositeOperation = 'source-over';
   for(const x of [15,w-19]) z.drawImage(emberArt(Math.floor(t*9+x)%4),x-14,h-60);
-  const hop = shop.t>0?Math.round(Math.abs(Math.sin(shop.t*15))*4):0; z.drawImage(npcSprite(Y?'hodge':'obol',t),w/2-40|0,h-68-hop); if(!Y) for(let i=0;i<5;i++){ const a = (t*.22+i*.21)%1; z.globalAlpha = .5*(1-a); z.fillStyle = '#9ad0e8'; z.fillRect(hash(i,9)*w|0,a*(h-12)|0,1,3); } z.globalAlpha = 1;
+  const hop = shop.t>0?Math.round(Math.abs(Math.sin(shop.t*15))*4):0; z.drawImage(npcSprite(Y?'hodge':'obol',t),w/2-40|0,h-8-NPCOY-hop); if(!Y) for(let i=0;i<5;i++){ const a = (t*.22+i*.21)%1; z.globalAlpha = .5*(1-a); z.fillStyle = '#9ad0e8'; z.fillRect(hash(i,9)*w|0,a*(h-12)|0,1,3); } z.globalAlpha = 1;
   if(shop.t>0) for(let i=0;i<9;i++){ const a = .6-shop.t; z.drawImage(coinArt(Math.floor(t*14+i)%4,false),w/2+(hash(i,3)-.5)*70-6|0,h-20-Math.sin(Math.min(1,a*1.7)*3.14)*(24+hash(i,6)*22)-7|0); } }
 addEventListener('keydown',e => { if(!shop) return; if(outKey(e.code)){ e.stopImmediatePropagation(); if(!e.repeat) closeShop(); return; } const d = {ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.code]; if(d){ e.preventDefault(); const l = [...$('shop').querySelectorAll('button:not(:disabled)')], i = l.indexOf(document.activeElement); l[(i+d+l.length)%l.length].focus(); } e.stopImmediatePropagation(); },true);
 { const z = $('scoin').getContext('2d'); z.drawImage(coinArt(0,false),0,0); }

@@ -23,7 +23,7 @@ STONES.push({x:267,y:204,s:['Don’t run, it was told.','So it learned what runn
 
 /* --- σκηνές: η κάμερα φεύγει, μπαίνουν οι δύο λωρίδες, και μετά ο έλεγχος γυρίζει σε σένα --- */
 let scene = null, barK = 0;
-function play_(o){ letGo(); scene = {t:0,i:0,...o}; p.vx = 0; }
+function play_(o){ letGo(); $('area').classList.remove('on'); scene = {t:0,i:0,...o}; p.vx = 0; }
 function sceneStep(dt){ const S = scene; S.t += dt; t += dt; effects(dt); for(const f of fxs) f.t += dt; fxs = fxs.filter(f => f.t*FX[f.n].fps<FX[f.n].n); shake = Math.max(shake-dt*22,0); fade = Math.max(fade-dt*1.6,0);
   while(S.on&&S.i<S.on.length&&S.t>=S.on[S.i][0]) S.on[S.i++][1](); if(S.each) S.each(dt); const k = 1-Math.exp(-6*dt), c = typeof S.cam==='function'?S.cam():S.cam; cam.x += (c[0]-cam.x)*k; cam.y += (c[1]-cam.y)*k;
   if(S.t>S.T||S.t>.45&&(pressed.jump||pressed.attack||pressed.dash)){ while(S.on&&S.i<S.on.length) S.on[S.i++][1](true); scene = null; $('plate').classList.remove('on'); S.end?.(); } clearKeys(); }
