@@ -459,6 +459,7 @@ const WARM=[255,190,90], COLD=[150,220,255], PALE=[210,200,255];
 const AMB=[.5,.42,.4,.55,.3,.5,.72,.16,.4,.4,.3,.5,.1], TINT=['5,14,18','18,6,12','5,10,30','14,8,8','10,8,34','4,16,20','8,2,12','60,30,50','2,10,26','24,12,2','8,10,26','14,4,10','60,20,50'];
 
 function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.imageSmoothingEnabled = false; G.drawImage(low,0,0,VW*Z,VH*Z); sceneBars(); return; }
+  if(scene&&scene.forge){ smithDraw(); G.imageSmoothingEnabled = false; G.drawImage(low,0,0,VW*Z,VH*Z); sceneBars(); return; }
   lights=[]; if(area<0) area = lastArea = areaAt(p.x/TS|0,(p.y-8)/TS|0);
   const q=calm.matches?0:shake, cx=Math.round(Math.max(VW/2,Math.min(MW*TS-VW/2,cam.x))-VW/2+rand(-q,q)), cy=Math.round(Math.max(VH/2,Math.min(MH*TS-VH/2,cam.y))-VH/2+rand(-q,q));
   const bg=(g,A,i)=>{ const L=backdrops(A), [k,ky]=[[.03,.02],[.14,.08],[.32,.18]][i]; const o=Math.floor(cx*k)%BGW, mid=[64,62,100,100,30,150,170,44,196,118,206,126,250][A]*TS, y=Math.round((VH-BGH)/2-Math.max(-60,Math.min(60,(cy+VH/2-mid)*ky))*(i?1:.4)); for(let x=-((o+BGW)%BGW);x<VW;x+=BGW) { const Y=Math.min(0,Math.max(VH-BGH,y)); g.drawImage(L[i],x,Y); if(A===4&&i===0&&!save.eater) g.drawImage(sprite('eclipse',92,92,46,46,b=>{ for(let j=-42;j<=42;j++) for(let k=-42;k<=42;k++){ const d=Math.hypot(k,j); if(d<42) b.px(k,j,d>40&&(k<-6||bay(k+64,j+64)>.6)?'#d8c9f0':d>38&&k<-14&&bay(k+64,j+64)>.4?'#7d6fb5':hash(k>>3,j>>3)>.82?'#1f1a4a':'#141034'); } }),x+330-46,Y+110-46); } if(A===3&&i) cogsDraw(g,i,((o+BGW)%BGW),Math.min(0,Math.max(VH-BGH,y))); };

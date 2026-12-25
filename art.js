@@ -57,7 +57,7 @@ function heroSprite(s){
   const [ax,ay]=s.hand, a=s.ang, ca=Math.cos(a), sa=Math.sin(a);
   if(!s.noBlade&&!(s.arm&&s.arm!=='blade'&&armDraw(b,s,ax,ay,ca,sa))){
     b.line(ax-ca*3,ay-sa*3,ax+ca*2,ay+sa*2,'#38222e',2);
-    b.line(ax+ca*3,ay+sa*3,ax+ca*15,ay+sa*15,s.fire?'#ff8a3c':'#d5e6ea',s.fire?3:2); b.line(ax+ca*4+sa,ay+sa*4-ca,ax+ca*18,ay+sa*18,s.fire?'#fff0a8':'#ffffff',1);
+    b.line(ax+ca*3,ay+sa*3,ax+ca*15,ay+sa*15,s.fire?'#ff8a3c':edgeNow()[0],s.fire?3:2); b.line(ax+ca*4+sa,ay+sa*4-ca,ax+ca*18,ay+sa*18,s.fire?'#fff0a8':edgeNow()[1],1);
     if(s.fire) for(let i=0;i<4;i++){ const d=6+i*4, h=2+hash(i,s.t)*4; b.line(ax+ca*d,ay+sa*d-1,ax+ca*d-1,ay+sa*d-1-h,i&1?'#d8322f':'#ffc84a',1); }
     b.line(ax+ca*3-sa*3,ay+sa*3+ca*3,ax+ca*3+sa*3,ay+sa*3-ca*3,'#ffc84a',1);
   }

@@ -36,10 +36,10 @@ function stitchUp(f){ if(armId()!=='pin') return 0; if(p.stitch?.f!==f) p.stitch
 function armDraw(b,s,ax,ay,ca,sa){
   if(s.arm==='clap'){ const L = 17, hot = s.fire, C = hot?['#ffe08a','#ff8a3c','#c4501e']:['#ffe9a0','#c9922e','#7a4c16'], hx = ax+ca*(L+3), hy = ay+sa*(L+3);
     b.line(ax-ca*6,ay-sa*6,ax+ca*L,ay+sa*L,'#4a2c20',3); b.line(ax-ca*5-sa*.6,ay-sa*5+ca*.6,ax+ca*(L-3),ay+sa*(L-3),'#8a5a3a',1); b.line(ax-ca*2,ay-sa*2,ax+ca*3,ay+sa*3,'#d8322f',3); b.ell(ax-ca*7,ay-sa*7,1.6,1.6,C[1]);
-    b.ell(hx,hy,7,7,C[2]); b.ell(hx-.6,hy-.8,6,6,C[1]); b.ell(hx-1.8,hy-2.2,3,2.6,C[0]); b.ell(hx+ca*8,hy+sa*8,3,3,C[2]); b.ell(hx+ca*8-.6,hy+sa*8-.6,2,2,C[1]); b.line(hx-sa*6,hy+ca*6,hx+sa*6,hy-ca*6,C[2],1); b.px(hx-2,hy-3,'#ffffff'); b.px(hx-1,hy-3,'#ffffff');
+    b.ell(hx,hy,7,7,C[2]); b.ell(hx-.6,hy-.8,6,6,C[1]); b.ell(hx-1.8,hy-2.2,3,2.6,C[0]); b.ell(hx+ca*8,hy+sa*8,3,3,C[2]); b.ell(hx+ca*8-.6,hy+sa*8-.6,2,2,C[1]); b.line(hx-sa*6,hy+ca*6,hx+sa*6,hy-ca*6,save.sword&&!hot?edgeNow()[0]:C[2],save.sword?2:1); b.px(hx-2,hy-3,'#ffffff'); b.px(hx-1,hy-3,'#ffffff');
     if(hot) for(let i=0;i<5;i++){ const h = 2+hash(i,s.t)*5; b.line(hx-5+i*2.4,hy-5,hx-5+i*2.4,hy-5-h,i&1?'#ff8a3c':'#ffd060',1); } return true; }
   if(s.arm==='pin'){ const hot = s.fire, L = 27; for(let i=0;i<13;i++){ const q = i/12, w = Math.sin(q*7-(s.t||0)*.55)*2.4*q; b.px(ax-ca*(4+i*1.1)-sa*w,ay-sa*(4+i*1.1)+ca*w+q*q*5,i%4===3?'#ff8a6a':'#d8322f'); }
-    b.line(ax-ca*5,ay-sa*5,ax+ca*L,ay+sa*L,hot?'#ff8a3c':'#8fa4b0',2); b.line(ax-ca*4,ay-sa*4,ax+ca*(L+2),ay+sa*(L+2),hot?'#fff0a8':'#ffffff',1); b.ell(ax-ca*5,ay-sa*5,2.4,2.4,hot?'#ffc84a':'#d5e6ea'); b.px(ax-ca*5,ay-sa*5,'#140c14'); b.line(ax+ca*2-sa*2,ay+sa*2+ca*2,ax+ca*2+sa*2,ay+sa*2-ca*2,'#d8322f',2); return true; }
+    b.line(ax-ca*5,ay-sa*5,ax+ca*L,ay+sa*L,hot?'#ff8a3c':save.sword?edgeNow()[0]:'#8fa4b0',2); b.line(ax-ca*4,ay-sa*4,ax+ca*(L+2),ay+sa*(L+2),hot?'#fff0a8':'#ffffff',1); b.ell(ax-ca*5,ay-sa*5,2.4,2.4,hot?'#ffc84a':'#d5e6ea'); b.px(ax-ca*5,ay-sa*5,'#140c14'); b.line(ax+ca*2-sa*2,ay+sa*2+ca*2,ax+ca*2+sa*2,ay+sa*2-ca*2,'#d8322f',2); return true; }
   return false;
 }
 const ease3 = x => 1-(1-Math.min(1,Math.max(0,x)))**3;
