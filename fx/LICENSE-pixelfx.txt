@@ -1,4 +1,4 @@
-boom.png, slam.png and hard.png were rendered with pixelfx (https://github.com/patch-gg/pixelfx) and adapted for Waneling.
+boom.png, slam.png, hard.png, dark.png and grasp.png were rendered with pixelfx (https://github.com/patch-gg/pixelfx) and adapted for Waneling.
 
 MIT License
 
