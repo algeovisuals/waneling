@@ -6,8 +6,8 @@ BOSSES.unshift({id:'linnet',kind:'runner',name:'Linnet, Still Running',at:[[72,9
 Object.assign(ITEMS.find(k => k.id==='dash'),{x:74,y:91,need:'linnet'});
 /* τα δύο όπλα τα φυλάνε αυτοί που τα έφεραν ως εκεί */
 Object.assign(ITEMS.find(k => k.id==='clap'),{x:250,y:127,need:'q3'}); Object.assign(ITEMS.find(k => k.id==='pin'),{x:92,y:103,need:'q2'});
-/* πόσο πιο γρήγορα κυλάει ο χρόνος για τη Λίνετ όταν παλεύει. Όταν λαχανιάζει ξεκουράζεται όσο και πριν */
-const QUICK = 1.5;
+/* πόσο πιο γρήγορα κυλάει ο χρόνος για έναν φύλακα όταν παλεύει. Όταν λαχανιάζει ξεκουράζεται όσο και πριν */
+const QUICK = {runner:1.5,wolf:1.3};
 BSIZE.runner = [12,24]; BORG.runner = [38,56]; BPAL.runner = ['#e8ffb0','#9fcf5a','#4f8a3a']; PACE.runner = 1.3; WIND_.runner = [3,1.7]; CHARGE.runner = ['ready',.5]; REACH.runner = {tel:[.4,b => b.dir>0?[4,52]:[-52,-4]]};
 EPI.linnet = 'She was faster than the dark. She still is.';
 FELL.linnet = 'There is a groove worn into the floor, wall to wall. It has started to fill with snow.';
@@ -26,7 +26,7 @@ BOSSAI.runner = (b,dt,go,k) => {
   else go('walk');
 };
 /* πριν σε δει τρέχει πέρα δώθε. Τη βλέπεις από την πόρτα */
-function runnerStep(dt){ const b = bosses.find(b => b.kind==='runner'); if(!b||b.st!=='sleep'||scene) return; if(Math.abs(p.x-b.x)>520) return; b.dir ||= 1; b.x += b.dir*210*QUICK*dt; b.vx = b.dir*210; b.y = b.F; b.floor = true; if(b.x>b.R-20){ b.dir = -1; } if(b.x<b.L+20) b.dir = 1; b.gt = (b.gt||0)-dt; if(b.gt<=0){ b.gt = .06; ghosts.push({c:null,boss:b,x:b.x,y:b.y,f:b.dir,l:.16}); } if(Math.random()<dt*9) sfx('step'+(Math.random()<.5?1:2),{x:b.x,y:b.y,vol:.5,rate:1.3}); }
+function runnerStep(dt){ const b = bosses.find(b => b.kind==='runner'); if(!b||b.st!=='sleep'||scene) return; if(Math.abs(p.x-b.x)>520) return; b.dir ||= 1; b.x += b.dir*210*QUICK.runner*dt; b.vx = b.dir*210; b.y = b.F; b.floor = true; if(b.x>b.R-20){ b.dir = -1; } if(b.x<b.L+20) b.dir = 1; b.gt = (b.gt||0)-dt; if(b.gt<=0){ b.gt = .06; ghosts.push({c:null,boss:b,x:b.x,y:b.y,f:b.dir,l:.16}); } if(Math.random()<dt*9) sfx('step'+(Math.random()<.5?1:2),{x:b.x,y:b.y,vol:.5,rate:1.3}); }
 /* μια γραμμή στο πάτωμα, φθαρμένη από τα βήματά της */
 function runnerDraw(vis){ if(!vis(75*TS,92*TS,300)) return; g.fillStyle = '#1b3a58'; for(let x=64*TS;x<86*TS;x+=3) if(hash(x,5)>.25) g.fillRect(x,92*TS+1+(hash(x,6)*2|0),3,1); for(let i=0;i<11;i++) for(const s of [0,1]){ const x = s?87*TS+13:62*TS, h = 3+hash(i,s)*9|0; g.fillStyle = '#0c2036'; g.fillRect(x,(83.5+i*.75)*TS|0,3,h); } lamp(75*TS,86*TS,90,COLD); }
 { const F0 = DIALOG.fani; DIALOG.fani = n => { if(save.linnet&&!save.s_lin&&n){ save.s_lin = true; return ['You’re wearing it like she did. The green.','There were two Linnets. They used to race to the well and back, and one of them always let the other one win.','I never found out which one went first.']; } return F0(n); }; }

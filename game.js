@@ -285,7 +285,7 @@ function bossRun(b,dt){
     if(b.tm>1.9){ sfx('gate'); fx('slam',b.x,b.y); bitsAt(b.x,b.y-b.h/2,50,BPAL[b.kind],240,120,5); quake(12); bosses = bosses.filter(o => o!==b); if(b.def.id==='eater'&&!rush) setTimeout(() => mode==='play'&&ending(),2600); } return;
   }
   if(winded(b,dt)){ if(flying.has(b.kind)){ b.x += b.vx*dt; b.y += b.vy*dt; b.x = Math.max(b.L+b.w/2,Math.min(b.R-b.w/2,b.x)); b.y = Math.max(b.T+b.h,Math.min(b.F,b.y)); } else { b.vy = Math.min(b.vy+T.GRAVITY*dt,T.MAX_FALL); moveBody(b,dt); } return; }
-  if(b.kind==='runner') dt *= QUICK;
+  dt *= QUICK[b.kind]||1;
   if(b.kind==='guard'){ bossStep(b,dt); return; }
   b.flash = Math.max(b.flash-dt,0); b.tm += dt; const go = s => { b.st = s; b.tm = 0; };
   if(!b.rage && !['gear','eater','tailor'].includes(b.kind) && b.hp<=b.max/2){ b.rage = true; sfx('roar',{rate:1.4}); quake(6); bitsAt(b.x,b.y-b.h/2,24,['#ff4a2a','#ffc84a'],180,60,3); }
