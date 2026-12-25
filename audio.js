@@ -3,7 +3,7 @@ const SFX = {"coin": [103.0176, 0.3], "buy": [103.3676, 0.75], "jar": [104.1675,
 /* διάρκεια λούπας σε δευτερόλεπτα· κάθε αρχείο έχει λίγο ακόμα στο τέλος, για να μην ακούγεται ένωση */
 const LOOPS = {menu:58.181812,roots:50.526313,temple:49.090906,ice:48,works:36.923063,moon:54.857156,boss:50.526313,archive:54,abyss:53.333344,boss2:34.285719,final:55.652188,sky:45,sea:51.428562,hive:39.622656,far:51.428562,suitor:49.090906,stage:49.655187,act:45.714281,dusk:46.956531,vesper:55.652187};
 const SND = (() => {
-  let ctx, mus, sfx, low, bank, want = null, cur = null, fadeT = 1.5, bufs = new Map(), last = {};
+  let ctx, made = {}, mus, sfx, low, bank, want = null, cur = null, fadeT = 1.5, bufs = new Map(), last = {};
   const vol = {music:3,sfx:3};
   try{ Object.assign(vol,JSON.parse(localStorage.getItem('metroidvania-proto-snd')||'{}')); }catch{}
   const lv = v => (v/4)**1.6;
@@ -26,7 +26,7 @@ const SND = (() => {
   function play(n,o={}){
     played.push(n); if(played.length>60) played.shift();
     if(!ctx||!bank||ctx.state!=='running'||!vol.sfx) return; const now = ctx.currentTime; if(now-(last[n]||-1)<(o.gap??.04)) return; last[n] = now;
-    const s = ctx.createBufferSource(), g = ctx.createGain(), m = SFX[n], r = (o.rate||1)*(1+(o.vary??.05)*(Math.random()*2-1)); s.buffer = bank; s.playbackRate.value = r; g.gain.value = o.vol??1; s.connect(g);
+    const s = ctx.createBufferSource(), g = ctx.createGain(), m = SFX[n], r = (o.rate||1)*(1+(o.vary??.05)*(Math.random()*2-1)); s.buffer = n==='hollow'?made.hollow ??= hollowBuf(ctx):bank; s.playbackRate.value = r; g.gain.value = o.vol??1; s.connect(g);
     if(o.pan && ctx.createStereoPanner){ const p = ctx.createStereoPanner(); p.pan.value = Math.max(-.8,Math.min(.8,o.pan)); g.connect(p); p.connect(sfx); } else g.connect(sfx);
     s.start(now,m[0],m[1]);
   }

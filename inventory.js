@@ -14,7 +14,7 @@ const CHARMS = {
   k11:['Arena Mask','Makes you fiercer. And more fragile. Those used to be one word.']
 };
 const has = k => !!save.eq && save.eq.includes(k);
-const slots = () => 2+(save.r_ippo?1:0)+(save.r_violin?1:0);
+const slots = () => 2+(save.r_ippo?1:0)+(save.r_violin?1:0)+(save.xpin?1:0);
 const waxLeft = () => count(WAX)-(save.waxed||0);
 const BAG = {
   dash:['Rush','An arrow that has forgotten who loosed it.'], wings:['Wings','Your feet are not the only thing holding you.'], claws:['Claws','The stone didn’t want to hold you. You talked it round, without a word.'],
@@ -50,13 +50,13 @@ function showTab(k){
   tab = k; for(const b of $('tabs').children) b.classList.toggle('hot',b.dataset.t===k); $('book').hidden = false; $('row').hidden = k!=='bag'; statLine();
   const G = $('grid'), L = []; $('desc').textContent = ''; G.className = k;
   if(k==='bag'){
-    for(const i of ['dash','wings','claws','spark','spark2','art','dive','step','r_martha','r_zach','r_snail','r_monk','r_kleio','r_ippo','r_violin','r_niko','r_nef']) if(save[i]) L.push([i,0]); if(save.sword||save.clap||save.pin||save.sliver) L.push(['sword',save.sword||0]); for(const i of ['clap','pin','sliver']) if(save[i]) L.push([i,0]); if(save.cand) L.push(['cand',save.cand]);
+    for(const i of ['dash','wings','claws','spark','spark2','art','dive','step','r_martha','r_zach','r_snail','r_monk','r_kleio','r_ippo','r_violin','r_niko','r_nef','xpin','xcomp','xoil']) if(save[i]) L.push([i,0]); if(save.sword||save.clap||save.pin||save.sliver) L.push(['sword',save.sword||0]); for(const i of ['clap','pin','sliver']) if(save[i]) L.push([i,0]); if(save.cand) L.push(['cand',save.cand]);
     { const q = partNow(); if(q.have) L.unshift(['flick',0,q]); } if(save.seed&&!save.r_monk) L.push(['seed',0]); if(save.lens&&!save.r_kleio) L.push(['lens',0]); if(save.hat) L.push(['hat',0]); if(save.l_mum&&!save.r_letter) L.push(['lmum',0]); { const n = count(STUBS); if(n&&!save.r_cue) L.push(['t',n]); }
     const pg = count(PAGES), or = count(ORES)-(save.sword===2?6:save.sword===1?2:0), w = waxLeft(), v = count(STRINGS); if(pg&&!save.r_zach) L.push(['g',pg]); if(or>0) L.push(['o',or]); if(w) L.push(['w',w]); if(v&&!save.r_violin) L.push(['v',v]);
     G.replaceChildren(...L.map(([i,n,q]) => cell(q?cvs(partArt(q.have,q.need),40,40):cvs(icon(i)),BAG[i][0],swapOn()&&(i==='sword'?'blade':i)===armId(),e => { SND.play('ui'); tell(...BAG[i]); const w = i==='sword'?'blade':i; if(swapOn()&&ARMS[w]&&!autoTap&&w!==armId()){ setArm(w,true); SND.play('equip'); store(); for(const o of G.querySelectorAll('.on')) o.classList.remove('on'); e.classList.add('on'); }},n))); for(let i=L.length;i<18;i++){ const e = document.createElement('span'); e.className = 'cell void'; G.append(e); } if(L.length){ autoTap = true; G.firstChild.click(); autoTap = false; } else $('desc').textContent = '';
   }
   if(k==='charm'){
-    const top = document.createElement('div'); top.className = 'slots'; for(let i=0;i<4;i++){ const e = document.createElement('span'); e.className = 'cell '+(i<slots()?'slot':'shut'); const c = save.eq[i]; if(c&&i<slots()) e.append(cvs(icon(c))); top.append(e); }
+    const top = document.createElement('div'); top.className = 'slots'; for(let i=0;i<Math.max(4,slots());i++){ const e = document.createElement('span'); e.className = 'cell '+(i<slots()?'slot':'shut'); const c = save.eq[i]; if(c&&i<slots()) e.append(cvs(icon(c))); top.append(e); }
     G.replaceChildren(top,...Object.keys(CHARMS).map(c => save[c] ? cell(cvs(icon(c)),CHARMS[c][0],has(c),() => { tell(...CHARMS[c]); if(picked===c||has(c)||save.eq.length<slots()) wear(c); else { SND.play('clank',{vol:.6}); top.classList.remove('no'); void top.offsetWidth; top.classList.add('no'); } picked = c; }) : Object.assign(document.createElement('span'),{className:'cell void'})));
   }
   if(k==='hood') hoodTab(G); else hoodDot();

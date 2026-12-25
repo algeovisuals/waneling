@@ -16,7 +16,7 @@ function npcSprite(id,tt,a){ const b=npcPix.clear(); NPCART[id](b,Math.floor(tt*
 const count = a => a.filter(k => save[k]).length;
 const PAGES = ['g1','g2','g3','g4','g5'], ORES = ['o1','o2','o3','o4','o5','o6'], HEARTS = ['h1','h2','h3','h4','h5','h6','h7','h8','h9','h10'];
 const fireMax = () => 8;
-const damage = () => (1+(save.sword||0)*.5)*(has('k24')&&t-(p.hurtAt??-99)<4?1.5:1);
+const damage = () => (1+(save.sword||0)*.5)*(has('k24')&&t-(p.hurtAt??-99)<4?1.5:1)*dashEdge();
 const gift = (key,name) => () => { save[key] = true; store(); sfx('quest'); title(name); p.hp = maxHp(); fx('parry',p.x,p.y+10); };
 
 /* Κάθε χαρακτήρας απαντά ανάλογα με το τι έχει συμβεί. n: πόσες φορές έχετε μιλήσει */
