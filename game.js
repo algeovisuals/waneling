@@ -15,7 +15,7 @@ const press = a => { if(!held[a]) pressed[a] = true; held[a] = true; };
 const release = a => { if(held[a]) released[a] = true; held[a] = false; };
 function letGo(){ for(const a in held) release(a); touches.clear(); joy = null; }
 /* Όταν χάνεις όλη τη ζωή, μια φλόγα σου μένει εκεί που έπεσες (save.ember). Μέχρι να τη βρεις έχεις μία λιγότερη. Πόσες ζωές έχεις: parts.js */
-const maxHp = () => Math.max(1,HP0+partNow().full-lostFlame()-(has('k11')?2:0));
+const maxHp = () => rush&&rush.test?rush.test.lives:Math.max(1,HP0+partNow().full-lostFlame()-(has('k11')?2:0));
 const rand = (a,b) => a+Math.random()*(b-a);
 
 /* ΖΩΗ: κάθε χτύπημα δίνει φωτιά. Κρατώντας το κουμπί heal γονατίζεις και healCost() φωτιές γίνονται 1 ζωή. Αν σε χτυπήσουν, κόβεται και χάνεις 1 φωτιά. Με γεμάτο σπαθί, χτύπημα προς τα κάτω = αμέσως +1. */
@@ -107,7 +107,7 @@ function hurt(dir,trap){
   if(has('k27')&&!trap) p.slow = 2.2;
   if(has('k3')){ sfx('nova'); for(let i=0;i<18;i++) bits.push({x:p.x,y:p.y-12,vx:Math.cos(i*.349)*190,vy:Math.sin(i*.349)*190,life:.28,c:'#c5d86a',s:3,g:0,dust:1}); for(const f of [...foes,...bosses]) if(Math.hypot(f.x-p.x,f.y-f.h/2-p.y+12)<62+f.w/2) wound(f,2,Math.sign(f.x-p.x)||1); }
   if(p.hp===1&&has('k16')&&!p.thread&&!trap){ p.thread = 1; p.inv = 1.6; sfx('clang',{rate:1.5}); sfx('quest',{vol:.5}); stop = .2; quake(5); bitsAt(p.x,p.y-12,30,['#d8322f','#ff8a6a','#ffffff'],150,60,3); return; }
-  p.hp--; p.hurtAt = t; sfx(p.hp<=0?'death':'hurt'); p.inv = T.INVULN*(save.r_snail?1.6:1)*(has('k15')?1.5:1); p.dash = 0; p.dive = 0; p.atk = 0; p.swing = 0; p.hurtT = .28; p.mend = 0; quake(6); stop = .1; p.sit = 0;
+  if(rush) rush.hits = (rush.hits||0)+1; if(!(rush&&rush.test&&rush.test.god)) p.hp--; p.hurtAt = t; sfx(p.hp<=0?'death':'hurt'); p.inv = T.INVULN*(save.r_snail?1.6:1)*(has('k15')?1.5:1); p.dash = 0; p.dive = 0; p.atk = 0; p.swing = 0; p.hurtT = .28; p.mend = 0; quake(6); stop = .1; p.sit = 0;
   if(p.fire){ p.lost = .5; bitsAt(p.x,p.y-14,6,['#6a5a6e','#3a2f42','#8b8f86'],80,40,2); sfx('fizzle',{vol:p.fire>=fireMax()?1:.5}); p.fire = Math.max(0,p.fire-(has('k7')?0:1)); }
   fx('spark',p.x,p.y-12+20,dir>0); bitsAt(p.x,p.y-12,12,['#d8322f','#ff6a4d','#ffc84a'],130,50,2);
   if(p.hp<=0){
@@ -545,7 +545,7 @@ $('night').onclick = () => { if(mode!=='menu') return; if(!armN){ armN = 1; SND.
 function rushNext(){ const d = rush.list[rush.i]; for(const b of BOSSES) save[b.id] = b!==d; gates(); floorsReset(); spawnFoes(); foes = []; const x = (d.room[0]+2)*TS+8; Object.assign(p,{x,y:d.room[3]*TS,vx:0,vy:0,safe:[x,d.room[3]*TS],inv:1}); near = null; snap(); fade = 1; }
 $('rush').onclick = () => { if(mode!=='menu') return; const keep = JSON.stringify(save); resumeAt = null; rush = {i:0,keep,t:0,list:[...BOSSES.filter(b => b.id!=='eater'&&save[b.id]),BOSSES.find(b => b.id==='eater')]}; enter(); setTimeout(() => { if(rush) rushNext(); },760); };
 function rushStep(){ if(fight||bosses.length||dead||fade>.2) return; if(rush.i<rush.list.length-1){ rush.i++; p.hp = Math.min(maxHp(),p.hp+1); rushNext(); } else rushEnd(true); }
-function rushEnd(win){ const T0 = Math.floor(rush.t), keep = JSON.parse(rush.keep); rush = null; save = keep; if(win&&(!save.best||T0<save.best)) save.best = T0; store(); for(const c of CRACKS) if(save[c.id]) breakWall(c); home(); }
+function rushEnd(win){ if(rush.test) return testEnd(win); const T0 = Math.floor(rush.t), keep = JSON.parse(rush.keep); rush = null; save = keep; if(win&&(!save.best||T0<save.best)) save.best = T0; store(); for(const c of CRACKS) if(save[c.id]) breakWall(c); home(); }
 function home(){
   if(A0) closeMap(); if(shop) closeShop(); scene = null; $('plate').classList.remove('on'); mode = 'menu'; paused = false; letGo(); $('pause').hidden = true; $('menu').hidden = true; $('home').hidden = false; $('home').classList.remove('off'); $('area').classList.remove('on'); $('dead').classList.remove('on'); clearTimeout(areaTimer);
   sure = 0; $('new').textContent = 'New game'; $('cont').hidden = !hasSave(); $('rush').hidden = $('night').hidden = !save.eater; armN = 0; $('night').textContent = night()>1?'Next night':'Second night'; $('rush').textContent = 'Seven wardens, one night'+(save.best?'   '+Math.floor(save.best/60)+':'+String(save.best%60).padStart(2,'0'):''); $('new').classList.toggle('hot',!hasSave()); menuInfo(); slotPeek(); mt = 0; fade = 1; dead = 0; SND.muffle(false); SND.music('menu',1.2);

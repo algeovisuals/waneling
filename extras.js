@@ -55,13 +55,14 @@ function focusGo(box,dir){ const all = focusAll(box), at = all.includes(document
       const gap = side?Math.max(0,R.top-A.bottom,A.top-R.bottom):Math.max(0,R.left-A.right,A.left-R.right), d = f+gap*4+Math.abs(side?dy:dx)*.6; if(f>4&&d<bd){ bd = d; to_ = q; } } }
     if(to_){ to_.focus({preventScroll:true}); to_.scrollIntoView({block:'nearest',inline:'nearest'}); SND.play('ui'); } }
 function padMenu(S,b){
-  const box = keysOn()?'#keys':!$('xfer').hidden?'#xfer':shop?'#shop':travel?'#travel':mode==='menu'?'#home':mode==='end'?'#credits':paused&&mode==='play'&&!A0?'#pause':null;
+  const box = testShown()?'#test':keysOn()?'#keys':!$('xfer').hidden?'#xfer':shop?'#shop':travel?'#travel':mode==='menu'?'#home':mode==='end'?'#credits':paused&&mode==='play'&&!A0?'#pause':null;
   if(mode==='intro'&&S.A&&!padWas.A&&tale&&tale.t>.7) return taleNext();
   const dir = box?['up','down','left','right'].find(k => S[k])||'':''; if(!dir) padDir = ''; if(!box) return;
   const now = performance.now(), all = focusAll(box), at = all.includes(document.activeElement)?document.activeElement:null;
   if(dir&&(dir!==padDir||now>padNext)){ padNext = now+(dir===padDir?130:360); padDir = dir; focusGo(box,dir); }
   if(S.A&&!padWas.A){ if(at) at.click(); else (all.find(q => q.classList.contains('hot'))||all[0])?.focus({preventScroll:true}); }
   if(box==='#pause'){ const n = b(5)&&!padWas.r1?1:b(4)&&!padWas.l1?-1:0, T = [...$('tabs').children]; if(n){ const i = T.findIndex(q => q.dataset.t===tab); T[(i+n+T.length)%T.length].click(); } else if(b(1)&&!padWas.B) pause(false); }
+  if(box==='#test'&&b(1)&&!padWas.B) testShow(false);
   if(box==='#keys'){ const n = b(5)&&!padWas.r1?1:b(4)&&!padWas.l1?-1:0, T = [...$('ktabs').children]; if(n) T[(T.findIndex(q => q.dataset.d===kdev)+n+T.length)%T.length].click(); else if(b(1)&&!padWas.B) keysShow(false); }
   if(box==='#xfer'&&b(1)&&!padWas.B) xshow(false); if(box==='#travel'&&b(1)&&!padWas.B) closeTravel();
 }
