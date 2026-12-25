@@ -7,7 +7,7 @@ Object.assign(ITEMS.find(k => k.id==='dash'),{x:74,y:91,need:'linnet'});
 /* τα δύο όπλα τα φυλάνε αυτοί που τα έφεραν ως εκεί */
 Object.assign(ITEMS.find(k => k.id==='clap'),{x:250,y:127,need:'q3'}); Object.assign(ITEMS.find(k => k.id==='pin'),{x:92,y:103,need:'q2'});
 /* πόσο πιο γρήγορα κυλάει ο χρόνος για έναν φύλακα όταν παλεύει. Όταν λαχανιάζει ξεκουράζεται όσο και πριν */
-const QUICK = {runner:1.5,wolf:1.3};
+const QUICK = {runner:1.5,wolf:1.3,guard:1.5};
 BSIZE.runner = [12,24]; BORG.runner = [38,56]; BPAL.runner = ['#e8ffb0','#9fcf5a','#4f8a3a']; PACE.runner = 1.3; WIND_.runner = [3,1.7]; CHARGE.runner = ['ready',.5]; REACH.runner = {tel:[.4,b => b.dir>0?[4,52]:[-52,-4]]};
 EPI.linnet = 'She was faster than the dark. She still is.';
 FELL.linnet = 'There is a groove worn into the floor, wall to wall. It has started to fill with snow.';
