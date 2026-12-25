@@ -240,7 +240,7 @@ const BOSSES = [
   {id:'captain',kind:'captain',name:'Captain of the Nephele',at:[[574,72]],hp:62,room:[542,586,50,72],gates:['captain'],music:'boss2'},
   {id:'angler',kind:'angler',name:'The Light Below',at:[[238,206]],hp:62,room:[200,252,190,216],gates:['angler'],music:'boss'},
   {id:'keeper',kind:'keeper',name:'The Beekeeper',at:[[482,142]],hp:62,room:[476,501,126,142],gates:['keeper'],music:'boss2'},
-  {id:'tailor',kind:'tailor',name:'The Hand That Sews',at:[[402,212],[418,212]],hp:88,room:[391,427,199,219],gates:['tailor'],music:'final'}
+  {id:'tailor',kind:'tailor',name:'The Hand That Sews',at:[[402,212],[418,212]],hp:75,room:[391,427,199,219],gates:['tailor'],music:'final'}
 ];
 const SEALS = ['queen','priest','boss','wolf','gears','owl','shade'];
 
