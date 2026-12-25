@@ -229,7 +229,7 @@ const FOES = [
 
 /* ============ BOSS ============ kind: ποια συμπεριφορά. room: η αρένα (x0,x1,y0,y1). gates: κλείνουν στη μάχη */
 const BOSSES = [
-  {id:'boss',kind:'guard',name:'The Rust Warden',at:[[318,106]],hp:46,room:[303,327,90,106],gates:['bossL'],music:'boss'},
+  {id:'boss',kind:'guard',name:'The Rust Warden',at:[[318,106]],hp:63,room:[303,327,90,106],gates:['bossL'],music:'boss'},
   {id:'queen',kind:'queen',name:'Mother of Roots',at:[[24,100]],hp:38,room:[12,43,84,100],gates:['queen'],music:'boss'},
   {id:'priest',kind:'priest',name:'The Chandler',at:[[206,87]],hp:52,room:[194,214,77,87],gates:['priest'],music:'boss2'},
   {id:'wolf',kind:'wolf',name:'The Glass Hunter',at:[[26,134]],hp:44,room:[15,48,118,134],gates:['wolf'],music:'boss2'},
