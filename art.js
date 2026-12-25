@@ -186,6 +186,8 @@ const ROCK = [
   {v:'#050c18',r:['#0a1a2a','#12303e','#1e4c58','#35767a'],t:['#8a7a5a','#c9b98a','#f4ecc8'],p:'#35767a'},
   {v:'#120b05',r:['#211405','#40280a','#6e4512','#a87226'],t:['#c98a24','#f0b93c','#fff0a8'],p:'#8a5a1c'}
 ];
+/* οι νεότερες περιοχές φέρνουν τα δικά τους σχέδια: υφή, πάτωμα, ταβάνι, πλατφόρμα, αγκάθια, φόντο */
+const AREAART = {};
 const CH = 16, chunks = new Map();
 function chunk(cx,cy){
   const k=cx+cy*100; let c=chunks.get(k); if(c){ chunks.delete(k); chunks.set(k,c); return c; } while(chunks.size>44) chunks.delete(chunks.keys().next().value);      // κρατάμε μόνο τα κοντινά κομμάτια
@@ -207,6 +209,7 @@ function chunk(cx,cy){
         let s=dd<9?2:dd<17?1:0; if(dd>5&&bay(gx,gy)>.5&&(dd>7&&dd<9||dd>15&&dd<17)) s=Math.max(0,s-1);
         /* υφή: τούβλα, μεταλλικές πλάκες ή ακανόνιστη πέτρα */
         if(A===1||A===4||A===5){ const row=gy>>3, ox=(row&1)*8, bx=(gx+ox)&15, by=gy&7; if(by===7||bx===15) s=Math.max(0,s-1); else if((by===0||bx===0)&&s>0&&hash((gx+ox)>>4,row)>.35) s++; else if(hash((gx+ox)>>4,row)<.18) s=Math.max(0,s-1); }
+        else if(AREAART[A]) s = AREAART[A].rock(gx,gy,s,dd);
         else if(A===7){ const by=gy&7, bx=(gx+((gy>>3)&1)*19)&39; if(by===7||bx===0) s=Math.max(0,s-1); else if(by===0) s=Math.min(3,s+1); else if((bx===2||bx===37)&&by===3) s=0; else if(hash(gx>>3,gy>>1)>.8) s=Math.max(0,s-1); }
         else if(A===9){ let m1=99,m2=99; const R0=Math.floor(gy/13); for(let j=-1;j<2;j++) for(let i=-1;i<2;i++){ const r=R0+j, X=(Math.floor(gx/16)+i)*16+((r&1)?8:0)+4, e=Math.hypot(X-gx,(r*13+6-gy)*1.08); if(e<m1){m2=m1;m1=e;} else if(e<m2) m2=e; } if(m2-m1<2.2) s=Math.min(3,s+1); else if(m2-m1<4.4) s=Math.max(0,s-1); else if(hash(Math.floor(gx/16)+(R0&1)*.5,R0)>.8&&dd<16&&s>0) s=3; }
         else if(A===3){ const bx=gx&31, by=gy&15; if(bx===0||by===0) s=Math.max(0,s-1); else if(by===1||bx===1) s=Math.min(3,s+1); else if((bx===4||bx===28)&&(by===4||by===12)) s=Math.min(3,s+1); else if(hash(gx>>1,gy>>3)>.86) s=Math.max(0,s-1); }
@@ -228,9 +231,11 @@ function chunk(cx,cy){
   for(let ty=0;ty<CH;ty++) for(let tx=0;tx<CH;tx++){
     const wx=cx*CH+tx, wy=cy*CH+ty, v=get(wx,wy), FI=fidx(wx,wy); let A=pickA(FI,hash(wx*3+1,wy+57)); if(v===2&&zW[FI]){ let s0=wx; while(get(s0-1,wy)===2) s0--; A=pickA(fidx(s0,wy),hash(s0*3+1,wy+57)); } const M=rockMix(A,FI), x=tx*TS, y=ty*TS, h=hash(wx,wy*3+1);
     if(v===2){ platform(b,x,y,A,M,get(wx-1,wy)!==2,get(wx+1,wy)!==2,wx); continue; }
+    if(v===3&&AREAART[A]){ AREAART[A].spike(b,x,y,wx,wy); continue; }
     if(v===3){ for(let i=0;i<3;i++){ const sx=x+1+i*5, H=9+Math.floor(hash(wx*3+i,wy)*5); b.poly([[sx,y+16],[sx+2.5,y+15-H],[sx+5,y+16]],['#d9cfae','#f0d9a0','#dff6ff','#b9b6a4','#e6dcff','#cfe0c8','#ff9ab8','#b9b6a4','#ff8a9a','#fff0a8','#ffffff'][A]); b.line(sx+3,y+18-H,sx+4,y+15,['#8a7a5c','#a5764a','#7fb4d8','#6b655c','#8d80c4','#5f8a80','#7a2a4c','#6b655c','#a83a5a','#a87226','#8d95b6'][A]); b.px(sx+2,y+15-H,'#ffffff'); } continue; }
     if(v!==0) continue;
     if(get(wx,wy+1)===1){                                   // πάτωμα
+      if(AREAART[A]) AREAART[A].floor(b,x,y,h,wx,wy,M);
       if(A===0||A===4) for(let i=0;i<5;i++) if(hash(wx*5+i,wy)>.35){ const gx=x+i*3+1, H=2+hash(wx*7+i,wy)*6, s=hash(i,wx)>.5?1:-1; b.line(gx,y+15,gx+(H>5?s:0),y+15-H,M.t[H>5?1:0]); b.px(gx+(H>5?s:0),y+15-H,M.t[2]); }
       if(A===0&&h>.86){ b.rect(x+7,y+8,2,8,'#8a7a5c'); b.ell(x+8,y+8,5,3,'#d8703a'); b.rect(x+5,y+6,2,1,'#ffd9a0'); b.rect(x+9,y+7,2,1,'#ffd9a0'); }
       if(A===1&&h>.55){ const n=1+Math.floor(h*9)%3; for(let i=0;i<n;i++){ const H=4+hash(wx+i,wy)*7|0; b.rect(x+2+i*5,y+16-H,3,H,'#ecc888'); b.rect(x+4+i*5,y+16-H,1,H,'#b98a55'); b.rect(x+2+i*5,y+16-H,3,1,'#fff3cf'); } }
@@ -244,7 +249,7 @@ function chunk(cx,cy){
       if(A===3&&h>.8){ b.rect(x+2,y+9,11,7,'#5a3826'); b.rect(x+2,y+9,11,1,'#9a9d92'); b.rect(x+4,y+11,2,2,'#dcd8bd'); b.rect(x+9,y+11,2,2,'#dcd8bd'); }
     }
     if(get(wx,wy-1)===1){                                   // ταβάνι
-      const L=6+h*26|0;
+      const L=6+h*26|0; if(AREAART[A]) AREAART[A].ceil(b,x,y,h,wx,wy,M);
       if(A===0) for(let i=0;i<2;i++){ const l=hash(wx*2+i,wy+5)*30, X=x+3+i*8; for(let k=0;k<l;k++) b.px(X+Math.sin(k*.22+wx+i)*2,y+k,k>l-4?M.t[1]:'#3f5a34'); }
       if(A===1) for(let i=0;i<4;i++){ const l=2+hash(wx*4+i,wy)*9; b.rect(x+i*4,y,3,l,M.t[1]); b.rect(x+i*4+2,y,1,l,M.t[0]); }
       if(A===2) for(let i=0;i<3;i++){ const l=4+hash(wx*3+i,wy)*18; b.poly([[x+i*5,y],[x+i*5+5,y],[x+i*5+2,y+l]],i&1?'#b2e3f6':'#6fa9d6'); b.line(x+i*5+1,y,x+i*5+2,y+l*.7,'#ffffff'); }
@@ -260,6 +265,7 @@ function chunk(cx,cy){
   c=b.done(); b.d=b.img=null; chunks.set(k,c); return c;
 }
 function platform(b,x,y,A,M,l,r,wx){
+  if(AREAART[A]){ AREAART[A].plat(b,x,y,M,l,r,wx); return; }
   if(A===7){ b.rect(x,y,16,6,'#6a4c3c'); b.rect(x,y,16,1,'#ffe0b0'); b.rect(x,y+3,16,1,'#44302c'); b.px(x+2,y+2,'#2a1c20'); b.px(x+13,y+2,'#2a1c20'); if(l) b.line(x+1,y,x+1,y+12,'#a4886a'); if(r) b.line(x+14,y,x+14,y+12,'#a4886a'); return; }
   if(A===3){ b.rect(x,y,16,5,'#5a5f62'); b.rect(x,y,16,1,'#dcd8bd'); b.rect(x,y+4,16,1,'#2a2424'); for(let i=0;i<4;i++) b.line(x+i*4,y+5,x+i*4+3,y+8,'#38241c'); b.rect(x+7,y+2,2,1,'#dcd8bd'); }
   else { const H=A===2?8:7; for(let i=0;i<16;i++){ const e=(l&&i<2?2-i:0)+(r&&i>13?i-13:0), t=H-e*2-Math.floor(hash(wx*16+i>>1,3)*3); for(let k=0;k<t;k++) b.px(x+i,y+k+(k?0:0),k===0?M.t[2]:k<3?M.t[1]:k<5?M.r[3]:M.r[1]); }
@@ -293,6 +299,7 @@ function backdrops(A){
     v+=Math.sin(x*TAU2*3+y*.05)*.18; v=Math.max(0,Math.min(3.99,v)); const i=Math.floor(v); sky.d[y*BGW+x]=K(C5[Math.min(4,i+(v-i>bay(x,y)?1:0))]); }
   if(A===4){ for(let i=0;i<140;i++) sky.px(hash(i)*BGW,hash(i,2)*240,hash(i,3)>.7?'#ffffff':'#a99be0'); sky.ell(gx,gy,40,40,'#d8c9f0'); sky.ell(gx-3,gy-3,36,36,'#f6eeff'); for(const [x,y,r] of [[-14,-8,8],[10,6,11],[-4,18,6],[16,-16,5]]){ sky.ell(gx+x,gy+y,r,r,'#d8c9f0'); sky.ell(gx+x+1,gy+y+1,r-2,r-2,'#e6daf8'); } }
   if(A===10){ for(let i=0;i<190;i++) sky.px(hash(i,3)*BGW,hash(i,2)*BGH*.8,hash(i,4)>.72?'#ffffff':'#7a86b8'); /* ο κόσμος από τον οποίο έπεσες */ const X=256,Y=112; for(let y=-58;y<=58;y++) for(let x=-58;x<=58;x++){ const d=Math.hypot(x,y); if(d>58) continue; const q=hash((x+90)>>3,(y+90)>>3)*.5+hash((x+90)>>2,(y+90)>>2)*.3+Math.sin(x*.08+y*.05)*.3+Math.sin(y*.11-x*.03)*.25, L=(-x*.6-y*.7)/58+bay(x+64,y+64)*.4; let c=q>.55?(L>.35?'#8fcf7a':L>-.2?'#4f8a5a':'#24483e'):(L>.35?'#5fa8b8':L>-.2?'#2a6480':'#143048'); if(d>56) c=L>0?'#dff6ff':'#2a4a68'; if(L<-.25&&hash(x+200,y+200)>.985) c='#ffc84a'; sky.px(X+x,Y+y,c); } }
+  if(AREAART[A]){ AREAART[A].back(sky,far,near,C5); return bgs[A]=[sky.done(),far.done(),near.done()]; }
   const cols=[[far,C5[2],C5[3],6,0],[near,C5[0],C5[1],4,40]];
   for(const [b,c,hi,n,o] of cols){ const near2=b===near;
     for(let i=0;i<n;i++){ const x=o+i*BGW/n+hash(i,A+o)*26, w=(near2?20:13)+hash(i,A)*10;

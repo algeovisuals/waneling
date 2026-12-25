@@ -18,7 +18,7 @@ function winded(b,dt){
 }
 /* --- πού θα πέσει το χτύπημα --- */
 /* το χρώμα αλλάζει ανά περιοχή, ώστε να μη χάνεται ποτέ μέσα στο φόντο */
-const PINK = ['#ff5c8a','#ffffff'], CYAN = ['#4ff0ff','#ffffff'], AMBER = ['#ffd23c','#ffffff'], hotC = () => [4,6,7].includes(area)?CYAN:PINK, goC = () => [4,7,9,10].includes(area)?CYAN:AMBER;
+const PINK = ['#ff5c8a','#ffffff'], CYAN = ['#4ff0ff','#ffffff'], AMBER = ['#ffd23c','#ffffff'], hotC = () => [4,6,7,11,12].includes(area)?CYAN:PINK, goC = () => [4,7,9,10,11,12].includes(area)?CYAN:AMBER;
 /* λωρίδα στο πάτωμα που γεμίζει όσο πλησιάζει η ώρα */
 function floorBar(x0,x1,y,q,C){ x0 = Math.round(x0); x1 = Math.round(x1); const w = x1-x0, f = Math.round(w*Math.min(1,q)/2), m = x0+w/2; g.fillStyle = '#07080f'; g.fillRect(x0-1,y-4,w+2,6); g.fillStyle = C[0]; g.fillRect(x0,y-3,w,4); g.fillStyle = C[1]; g.fillRect(Math.round(m-f),y-2,f*2,2); g.globalAlpha = .16+.2*q; g.fillStyle = C[0]; g.fillRect(x0,y-32,w,29); g.globalAlpha = 1; if(q>.7&&Math.floor(t*24)%2){ g.fillStyle = C[1]; g.fillRect(x0,y-3,w,4); } }
 /* βέλη προς τα εκεί που θα ορμήσει */

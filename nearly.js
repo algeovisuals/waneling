@@ -74,7 +74,7 @@ function spawnMinis(){
   const n = felled(); if(n<2) return; foes.forEach((f,i) => { if(f.mini||f.hunt||!TWICE.has(f.k)||hash(f.hx/16|0,f.hy/16|0)>(.13+Math.min(.12,n*.014)+(night()>1?.12:0))) return; f.elite = 1; f.hp = Math.ceil(f.hp*2.2); f.et = rand(1,3); });
 }
 const TWICE = new Set(['crawler','hopper','ram','shield','spitter','crow','sailor','crab','gull','moth','page','bee','fish']);
-SHELL.push(['#ffffff','#b4bbd6','#6f7798'],['#ffe9a0','#7a4a9a','#3a1f5a']); const TWICE_C = SHELL.length-1;
+SHELL.push(['#ffffff','#b4bbd6','#6f7798'],['#ffd060','#b8283c','#5a1024'],['#ffd890','#a85074','#54284c'],['#ffe9a0','#7a4a9a','#3a1f5a']); const TWICE_C = SHELL.length-1;
 function eliteStep(f,dt){
   if(f.tell>0){ f.tell -= dt; if(f.tell<=0){ sfx('orb',{x:f.x,y:f.y,rate:1.4,vol:.6}); const a = aim(f.x,f.y-f.h*.6); for(let i=-1;i<2;i++) shoot('mote',f.x,f.y-f.h*.6,a+i*.4,105); } return; }
   if((f.et -= dt)<=0){ f.et = 3.2; if(sees(f,170,90)&&f.knock<=0&&!f.safe){ f.tell = .6; sfx('charge',{x:f.x,y:f.y,rate:1.9,vol:.45}); } }

@@ -1,7 +1,7 @@
 const BASEKEY = 'metroidvania-proto-v2'; let KEY = BASEKEY;
 /* ============ ΚΟΣΜΟΣ: ο χάρτης, σε πλακίδια των 16 pixel ============
    0 αέρας, 1 πέτρα, 2 πλατφόρμα (περνάς από κάτω), 3 αγκάθια, 4 πύλη */
-const TS = 16, MW = 600, MH = 232;
+const TS = 16, MW = 600, MH = 280;
 const map = new Uint8Array(MW*MH).fill(1);
 const at = (x,y) => x<0||y<0||x>=MW||y>=MH ? 1 : map[y*MW+x];
 /* οι πρώτες πέντε περιοχές γράφτηκαν σε μικρότερο χάρτη: μετακινούνται κατά OX, OY */

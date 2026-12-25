@@ -39,7 +39,7 @@ function shardStep(dt){
     if(Math.random()<dt*60) bits.push({x:s.x+rand(-5,5),y:s.y+rand(-5,5),vx:0,vy:rand(-8,8),life:.28,c:boss?hotC()[0]:'#d8c9f0',s:1,g:0,dust:1});
     if(s.end) continue; const B = shardBox(s);
     if(!boss){ for(const f of [...foes,...bosses]) if(!s.hit.has(f)&&!f.dead&&f.st!=='dead'&&f.st!=='sleep'&&!f.safe&&!f.ghost&&!f.gone&&meet(B,box(f))){ s.hit.add(f); const dx = s.back?Math.sign(p.x-s.x)||1:s.dx||Math.sign(f.x-p.x)||1, bl = blocks(f,dx); wound(f,damage()*ARMS.sliver.mul*(s.big?s.pow>1?1.5:1.1:1),dx,60); if(bl&&!s.back){ s.back = .001; s.hit = new Set([f]); } }
-      for(const q of shots) if(q.life>0&&['glob','orb','page','ink','cres','cold','ball','bub','bee','ndl','rag'].includes(q.k)&&meet(B,[q.x-5,q.y-5,10,10])){ q.life = 0; sfx('splat'); bitsAt(q.x,q.y,6,MOONC,80,20,1); }
+      for(const q of shots) if(q.life>0&&['glob','orb','page','ink','cres','cold','ball','bub','bee','ndl','rag','tear','cup','card','sun'].includes(q.k)&&meet(B,[q.x-5,q.y-5,10,10])){ q.life = 0; sfx('splat'); bitsAt(q.x,q.y,6,MOONC,80,20,1); }
       for(const q of shards) if(q.o!==p&&!q.end&&!q.flung&&!q.met&&Math.hypot(q.x-s.x,q.y-s.y)<20){ q.met = 1; q.back = q.back||.001; if(!s.back){ s.back = .001; s.hit.clear(); } sfx('ping',{rate:1.3}); fx('parry',s.x,s.y+30); stop = .05; } }
     else if(!s.flung){ /* το σπαθί το στέλνει πίσω */
       if(p.atk>0&&s.t>.12&&meet(swingBox(),B)){ s.flung = 1; stop = .08; quake(4); sfx('clang',{rate:1.4}); fx('parry',s.x,s.y+30); if(p.dir[1]>0){ p.vy = -T.POGO; p.pogo = .2; p.air = jumps(); p.airDash = true; } }
