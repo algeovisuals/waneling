@@ -29,7 +29,7 @@ function spawnFoes(){ settle();
   foes = FOES.map(([k,x,y],i) => newFoe(k,x*TS+8,y*TS,{dir:i%2?1:-1,seed:i*1.7,area:areaAt(x,y-1)}));
   shots = []; haz = []; sparks = [];
   spawnHunt(); spawnMinis();
-  bosses = BOSSES.filter(d => !save[d.id]).flatMap(d => d.at.map(([x,y],i) => { const [w,h] = BSIZE[d.kind], R = d.room; return {k:'boss',def:d,kind:d.kind,i,x:x*TS,y:y*TS,w,h,vx:0,vy:0,dir:i?1:-1,hp:d.hp*(night()>1?1.5:1),max:d.hp*(night()>1?1.5:1),flash:0,knock:0,st:'sleep',tm:0,floor:true,L:R[0]*TS,R:(R[1]+1)*TS,T:R[2]*TS,F:R[3]*TS}; }));
+  bosses = BOSSES.filter(d => !save[d.id]).flatMap(d => d.at.map(([x,y],i) => { const [w,h] = BSIZE[d.kind], R = d.room; return {k:'boss',def:d,kind:d.kind,i,x:x*TS,y:y*TS,w,h,vx:0,vy:0,dir:i?1:-1,hp:bossLife(d),max:bossLife(d),flash:0,knock:0,st:'sleep',tm:0,floor:true,L:R[0]*TS,R:(R[1]+1)*TS,T:R[2]*TS,F:R[3]*TS}; }));
 }
 const alive = d => bosses.filter(b => b.def===d&&b.st!=='dead');
 function gates(){
@@ -276,7 +276,7 @@ function foe(f,dt){
 }
 
 const hammer = b => b.st==='smash'&&b.tm<.12 ? [b.x+(b.dir>0?18:-62),b.y-34,44,34] : b.st==='rush' ? [b.x+(b.dir>0?10:-54),b.y-50,44,26] : [0,0,0,0];
-function startFight(d){ fight = d; layout(); gates(); sfx('gate'); sfx('roar',{rate:{guard:1,queen:1.2,priest:1.5,wolf:1.4,gear:1.1,owl:1.3,shade:1.7,eater:.75,keeper:.8,tailor:.55}[d.kind]}); SND.music(d.music,.3); quake(5); for(const b of bosses) if(b.def===d){ b.st = 'walk'; b.tm = 0; } bossIntro(d); }
+function startFight(d){ fight = d; layout(); gates(); sfx('gate'); sfx('roar',{rate:{guard:1,queen:1.2,priest:1.5,wolf:1.4,gear:1.1,owl:1.3,shade:1.7,eater:.75,keeper:.8,tailor:.55}[d.kind]}); SND.music(d.music,.3); quake(5); for(const b of bosses) if(b.def===d){ const m = bossLife(d); b.hp *= m/b.max; b.max = m; b.st = 'walk'; b.tm = 0; } bossIntro(d); }
 function bossRun(b,dt){
   const R = b.def.room;
   if(b.st==='sleep'){ b.tm += dt; if(!dead && !fight && p.x>(R[0]+1)*TS && p.x<R[1]*TS && p.y>R[2]*TS && p.y<=R[3]*TS+2 && (p.floor||flying.has(b.kind))) startFight(b.def); return; }
