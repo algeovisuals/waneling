@@ -53,7 +53,7 @@ function armPose(s,run){
       if(p.dir[1]<0){ s.ang = 1.9-e*3.9; s.hand = [Math.cos(s.ang)*7+1,-14+Math.sin(s.ang)*9]; s.crouch = 0; s.lean = 2; }
       else if(p.dir[1]>0){ s.ang = -1.2+e*2.8; s.hand = [Math.cos(s.ang)*5+2,-13+Math.sin(s.ang)*8]; s.lean = 2; }
       else { s.ang = -2.4+e*3.05-late*.35; s.hand = [Math.cos(s.ang)*10+3,-13+Math.sin(s.ang)*9]; s.lean = 7-late*3; if(p.floor){ s.f1 = [11,0]; s.f2 = [-8,0]; s.crouch = 5-Math.round(late*2); } } return; }
-    if((p.hold||0)>.2){ s.hand = [-8,-22]; s.ang = -2.4+(p.hold>.62?Math.sin(t*40)*.05:0); return; }
+    if((p.hold||0)>.2){ s.hand = [-8,-22]; s.ang = -2.4+(p.hold>CH1?Math.sin(t*40)*.05:0); return; }
     if(p.hurtT>0||p.cast>0) return; s.hand = [-3,-15]; s.ang = -2.45+(run?Math.sin(t*16)*.07:Math.sin(t*2.6)*.03); if(!run&&p.floor) s.lean = Math.max(s.lean,1); return; }
   if(p.swing>0&&!p.heavy){ const k = p.swing/ARMS.pin.len, e = ease3(k/.35), r = k>.55?(k-.55)/.45:0, q = 4+e*13-r*9; s.blink = false; s.ang = base+(p.way>0?-.05:.05); s.hand = p.dir[1]?[2,-12+Math.sin(base)*q]:[q,-14+(p.way>0?-2:1)]; if(p.dir[0]){ s.lean = 3+e*5-r*4; if(p.floor){ s.f1 = [6+e*7,0]; s.f2 = [-6-e*5,0]; s.crouch = 3; } } return; }
   if(p.swing>0||(p.hold||0)>.2||p.hurtT>0||p.cast>0) return; if(p.floor&&!run){ s.hand = [7,-10]; s.ang = -.42+Math.sin(t*2.4)*.05; } else if(run){ s.hand = [-5,-11]; s.ang = 2.95; }

@@ -14,7 +14,7 @@ const COATS = [
 const hoodNow = () => typeof p==='object'&&p&&p.mirror?COATS[0]:COATS.find(h => h.id===save.hood)||COATS[0];
 /* μπαλώματα και αστέρια, πάνω στο ύφασμα μόνο */
 function hoodDress(b,H){ if(!H.mix&&!H.stars) return; const k = K(H.c[1]), {w,d} = b, S = H.stars?K('#ffffff'):0, M = H.mix&&H.mix.map(c => K(c)); for(let i=0;i<d.length;i++) if(d[i]===k){ const x = i%w, y = i/w|0; if(S){ if(hash(x*3,y*5)>.93) d[i] = S; } else { const q = hash((x+(y>>2&1)*2)>>2,y>>2)*(M.length+1)|0; if(q<M.length) d[i] = M[q]; } } }
-const hoodArt = (H,open) => { const c = mk(48,48), z = c.getContext('2d'), old = save.hood; save.hood = H.id; const s = heroSprite({lean:0,crouch:0,f1:[4,0],f2:[-4,0],cx:-3,cy:-1,tx:0,ty:0,hand:[8,-9],ang:1.2,noBlade:true,scarf:Array.from({length:8},(_,i) => [-4-i*2,-15+Math.sin(i*.9)*1.4]),t:0}); save.hood = old; z.drawImage(s,-14,-19); if(!open){ z.globalCompositeOperation = 'source-in'; z.fillStyle = '#22131c'; z.fillRect(0,0,48,48); } return c; };
+const hoodArt = (H,open) => { const c = mk(48,48), z = c.getContext('2d'), old = save.hood; save.hood = H.id; const s = heroSprite({lean:0,crouch:0,f1:[4,0],f2:[-4,0],cx:-3,cy:-1,tx:0,ty:0,hand:[8,-9],ang:1.2,noBlade:true,scarf:Array.from({length:8},(_,i) => [-4-i*2,-15+Math.sin(i*.9)*1.4]),t:0}); save.hood = old; z.drawImage(s,-14,H.form?-12:-19); if(!open){ z.globalCompositeOperation = 'source-in'; z.fillStyle = '#22131c'; z.fillRect(0,0,48,48); } return c; };
 /* μόλις κερδίσεις μία, το λέει το όνομά της. Στις παλιές αποθηκεύσεις μπαίνουν σιωπηλά */
 let hoodT = 0, hoodSay = null;
 function hoodsCheck(quiet){ const D = save.hd ??= {red:1}; for(const h of COATS) if(!D[h.id]&&h.on()){ D[h.id] = 1; if(!quiet){ save.hdNew = 1; hoodSay = {h,t:5}; store(); } } }

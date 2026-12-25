@@ -35,11 +35,11 @@ const heroPix = new Pix(80,72,38,56);
 function heroSprite(s){
   const b = heroPix.clear(), H = hoodNow(), [CL,CM,CD] = H.c, [GL,GM,GD] = H.g, l = s.lean||0, c = s.crouch||0, up = y => y+c;
   /* κασκόλ πίσω */
-  const sc = s.scarf; for(let i=sc.length-1;i>0;i--) b.line(sc[i][0],sc[i][1],sc[i-1][0],sc[i-1][1],i%2?GM:GD,i>4?1:2);
+  const F = H.form&&FORM[H.form], sc = s.scarf; if(!H.quiet) for(let i=sc.length-1;i>0;i--) b.line(sc[i][0],sc[i][1],sc[i-1][0],sc[i-1][1],i%2?GM:GD,i>4?1:2);
   /* πίσω πόδι, κάπα, μπροστά πόδι */
   const leg = (f,x,col) => { const kx=(x+f[0])/2+1.5, ky=(-8+c+f[1])/2; b.line(x,-8+c,kx,ky,col,2); b.line(kx,ky,f[0],f[1]-1,col,2); b.rect(f[0]-1,f[1]-2,4,2,col); };
-  leg(s.f2,-2,'#22131c');
-  const cx=s.cx, cy=s.cy;
+  if(!H.float) leg(s.f2,-2,F?H.glove:'#22131c');
+  const cx=s.cx, cy=s.cy; if(F) F(b,s,{l,c,up,leg}); else {
   b.poly([[-5+l,up(-18)],[5+l,up(-18)],[7+l*.6,up(-10)],[6,up(-4)],[2,up(-5)],[-1,up(-3)],[-4+cx*.5,up(-5)+cy*.5],[-7+cx,up(-3)+cy],[-9+cx,up(-7)+cy],[-6+cx*.3,up(-12)+cy*.2]],CM);
   b.poly([[-5+l,up(-17)],[-1+l,up(-17)],[-2,up(-6)],[-7+cx,up(-3)+cy],[-9+cx,up(-7)+cy]],CD);
   b.line(3+l,up(-15),4,up(-6),CD);
@@ -50,7 +50,7 @@ function heroSprite(s){
   b.poly([[-11+hx+tx,-26+hy+ty],[-6+hx,-25+hy],[-3+hx,-16+hy],[-5+hx,-15+hy],[-7+hx,-20+hy]],CD);
   b.ell(4+hx,-21+hy,4,4,'#140c14'); b.rect(1+hx,-18+hy,7,1,'#140c14');
   if(s.blink) b.rect(4+hx,-21+hy,3,1,GD); else { b.rect(4+hx,-23+hy,3,4,'#ffc84a'); b.rect(5+hx,-22+hy,2,2,'#fffbe0'); }
-  b.rect(-5+l,up(-16),11,2,GM); b.rect(-5+l,up(-14),8,1,GD);
+  b.rect(-5+l,up(-16),11,2,GM); b.rect(-5+l,up(-14),8,1,GD); }
   /* χέρι και σπαθί */
   const [ax,ay]=s.hand, a=s.ang, ca=Math.cos(a), sa=Math.sin(a);
   if(!s.noBlade&&!(s.arm&&s.arm!=='blade'&&armDraw(b,s,ax,ay,ca,sa))){
@@ -59,8 +59,8 @@ function heroSprite(s){
     if(s.fire) for(let i=0;i<4;i++){ const d=6+i*4, h=2+hash(i,s.t)*4; b.line(ax+ca*d,ay+sa*d-1,ax+ca*d-1,ay+sa*d-1-h,i&1?'#d8322f':'#ffc84a',1); }
     b.line(ax+ca*3-sa*3,ay+sa*3+ca*3,ax+ca*3+sa*3,ay+sa*3-ca*3,'#ffc84a',1);
   }
-  b.line(1+l,up(-13),ax,ay,CD,2); b.rect(ax-1,ay-1,3,3,'#38222e');
-  hoodDress(b,H); b.shade(H===COATS[0]?HR:[H.c,H.g,...HR]); b.outline();
+  b.line(1+l,up(-13),ax,ay,H.arm||CD,2); b.rect(ax-1,ay-1,3,3,H.glove||'#38222e');
+  if(!F) hoodDress(b,H); if(!F) b.shade(H===COATS[0]?HR:[H.c,H.g,...HR]); b.outline();
   if(s.flash) b.flat('#ffffff');
   return b.done();
 }

@@ -74,10 +74,10 @@ function wound(f,d,dx,push=110){
 function strike(f){
   if(p.dir[0] && blocks(f,p.dir[0]) && armId()==='clap'){ if(f.k==='shield'){ f.st = 'open'; f.tm = 0; } sfx('crash',{vol:.6}); bitsAt(f.x+f.dir*8,f.y-14,12,['#ecc888','#fff3cf','#ffe08a'],140,60,3); }
   else if(p.dir[0] && blocks(f,p.dir[0])){ p.hit.add(f); sfx('clank',{vary:.1}); stop = .04; quake(2); fx('parry',f.x+f.dir*8,f.y-14+30); p.vx = -p.dir[0]*150; p.knock = .1; if(f.st==='idle') f.tm += .4; return; }
-  charge(f); p.hit.add(f); if(p.dir[1]>0) headHit(f); else if(f.hat) f.hat = Math.max(0,f.hat-.8); const A_ = arm(); f.hp -= (damage()+paid()+firstBlow(f)+(has('k11')?.5:0)+(has('k12')?.5:0))*(p.heavy?2.6*A_.heavy:A_.mul)*(has('k4')&&p.hp===1?2:1)+stitchUp(f)*damage(); f.flash = .09; const big = f.hp<=0, mx = p.dir[0]?f.x-p.dir[0]*f.w*.3:f.x, my = p.dir[0]?Math.max(f.y-f.h+4,Math.min(f.y-4,p.y-14)):p.dir[1]>0?f.y-f.h:f.y;
+  charge(f); p.hit.add(f); if(p.dir[1]>0) headHit(f); else if(f.hat) f.hat = Math.max(0,f.hat-.8); const A_ = arm(); f.hp -= (damage()+paid()+firstBlow(f)+(has('k11')?.5:0)+(has('k12')?.5:0))*(p.heavy?heavyMul(A_):A_.mul)*(has('k4')&&p.hp===1?2:1)+stitchUp(f)*damage(); f.flash = .09; const big = f.hp<=0, mx = p.dir[0]?f.x-p.dir[0]*f.w*.3:f.x, my = p.dir[0]?Math.max(f.y-f.h+4,Math.min(f.y-4,p.y-14)):p.dir[1]>0?f.y-f.h:f.y;
   sfx(f.k==='boss'?'clang':big?'kill':'hit',{vary:.1}); if(f.k==='boss') sfx('hit',{vol:.6});
   stop = A_.stop[big?1:0]; quake(armId()==='clap'?6:big?5:armId()==='pin'?1.4:2.5);
-  fx(big?'crit':'spark',mx,my+FX[big?'crit':'spark'].cy,p.dir[0]?p.dir[0]<0:p.face<0);
+  if(!p.flurry||p.flurry.n%4===0||big) fx(big?'crit':'spark',mx,my+FX[big?'crit':'spark'].cy,p.dir[0]?p.dir[0]<0:p.face<0);
   const S = f.k==='boss'?BPAL[f.kind]:SHELL[f.area]; bitsAt(mx,my,big?16:6,[S[0],S[1],S[2],'#fff3cf'],big?170:110,60,3);
   if(!f.mini&&!['boss','spitter','lurk','drop','turret'].includes(f.k)){ if(p.dir[0]){ f.vx = p.dir[0]*A_.push*(f.k==='ram'?.4:1); f.knock = .16; } if(FLY.has(f.k)){ f.vy = p.dir[1]*160; f.st = 'idle'; f.tm = 0; } }
   if(p.dir[0]&&!has('k19')){ p.vx = -p.dir[0]*A_.back; p.knock = .07; }
@@ -179,12 +179,12 @@ function hero(dt){
     if(save.dive && pressed.dash && held.down && !p.floor && !p.wet && !p.dive){ p.dive = .001; p.swing = p.atk = 0; sfx('wing',{rate:.7}); }
     else if(save.dash && pressed.dash && p.dashCd<=0 && (p.floor||p.airDash)){ if(ix) p.face = ix; sfx('dash'); p.dash = T.DASH_TIME; p.dhit = new Set(); p.dashCd = save.r_monk?.24:T.DASH_CD; if(!p.floor) p.airDash = false; dust(p.x,p.y,8,-p.face); p.swing = 0; p.gt = 0; }
     /* κομμένη ανάσα: κρατάς το σπαθί και το αφήνεις */
-    if(save.art){ if(held.attack && p.swing<=0){ const h0 = p.hold||0; p.hold = h0+dt; if(h0<.62&&p.hold>=.62){ sfx('ignite',{rate:1.5,vol:.6}); bitsAt(p.x+p.face*6,p.y-14,16,['#ffffff','#ffe08a'],90,30,2); } if(p.hold>.2&&Math.random()<dt*40){ const A=rand(0,6.28); bits.push({x:p.x+Math.cos(A)*20,y:p.y-14+Math.sin(A)*20,vx:-Math.cos(A)*70,vy:-Math.sin(A)*70,life:.26,c:p.hold>.62?'#ffc84a':'#ffffff',s:1,g:0,dust:1}); } } else { if(released.attack&&(p.hold||0)>=.62&&!p.sit) p.heavyGo = true; if(p.swing<=0||released.attack) p.hold = 0; } }
-    if(p.heavyGo){ p.heavyGo = false; p.heavy = true; pressed.attack = true; p.atkCd = 0; } else if(pressed.attack) p.heavy = false;
+    if(pressed.attack) p.heavy = false;
+    chargeStep(dt);
     if(armGo(dt)){
       sfx(p.fire>=fireMax()?'fslash':['slash1','slash2','slash3'][Math.random()*3|0],{vary:.07}); p.swing = .001; p.way *= -1; p.hit.clear();
       p.dir = held.up ? [0,-1] : held.down&&!p.floor ? [0,1] : [p.face,0]; armSwing();
-      if(p.heavy){ p.atk = .16; quake(4); sfx('slam',{rate:1.9,vol:.45}); sfx('fslash',{rate:.7,gap:0}); if(p.dir[0]) p.vx = p.face*230; }
+      if(p.heavy) heavyGone();
       if(p.dir[1]>0) p.atk = armId()==='pin'?.14:.22;                   // προς τα κάτω το σπαθί μένει ενεργό όσο φαίνεται
       if(p.dir[0] && p.floor && ix && armId()==='blade') p.vx = p.face*T.RUN*1.25;
     }
@@ -433,7 +433,7 @@ function heroPose(){
   else { s.crouch=Math.sin(q*2.6)>.2?1:0; s.cx+=Math.sin(q*2.1)*.8; }
   if(p.mend>.16){ const m=Math.min(1,(p.mend-.16)/MEND); s.crouch=5; s.f1=[7,0]; s.f2=[-7,0]; s.lean=2; s.hand=[8,-9]; s.ang=1.57; s.blink=true; s.ty=2; s.tx=Math.sin(t*30)*m*.6; s.cy=-3*m; }
   else if(p.land>0&&p.floor&&!run){ s.crouch=p.land>.08?5:3; s.f1=[6,0]; s.f2=[-6,0]; }
-  if((p.hold||0)>.2&&p.swing<=0){ s.hand=[-8,-17]; s.ang=-2.5+(p.hold>.62?Math.sin(t*40)*.05:0); s.lean=-3; s.crouch=2; if(p.hold>.62) s.fire=true; }
+  if((p.hold||0)>.2&&p.swing<=0){ s.hand=[-8,-17]; s.ang=-2.5+(p.hold>CH1?Math.sin(t*40)*.05:0); s.lean=-3; s.crouch=2; if(p.hold>CH1) s.fire=true; }
   if(p.swing>0){ const k=Math.min(1,p.swing/.09), e=1-(1-k)**3, w=p.way, base=p.dir[1]<0?-1.57:p.dir[1]>0?1.57:0; s.ang=base+w*(-1.9+e*3.1); s.hand=[Math.cos(base+w*(-1+e*1.7))*9+2,-13+Math.sin(base+w*(-1+e*1.7))*7]; if(p.dir[0]){ s.lean=5-(p.swing>.18?3:0); if(p.floor&&!run){ s.f1=[9,0]; s.f2=[-7,0]; s.crouch=2; } } s.blink=false; }
   if(p.cast>0&&p.swing<=0){ s.hand=held.up?[2,-24]:[9,-15]; s.ang=held.up?-1.57:.1; s.lean=-2; }
   armPose(s,run); s.scarf=p.scarf.map(o=>[(o.x-p.x)*p.face,o.y-p.y+s.crouch]); s.flash=p.hurtT>.2; s.fire=p.fire>=fireMax()||p.mend>.16; s.t=Math.floor(t*12); return s;
