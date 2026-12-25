@@ -48,16 +48,16 @@ const GOODS = [
   {id:'k17',price:45,name:'Lodestone',text:'A shepherd dropped it. The well is full of nails now.'},
   {id:'w28',price:70,name:'Wax tear',text:'It rolled down here on its own. It must have been looking for the bottom of something.'},
   {id:'k18',price:110,name:'Toad’s Purse',text:'I had two. I counted, and one of me is enough.'},
-  {id:'h11',price:170,name:'A small flame',text:'It fell in lit. I’ve kept it dry for a hundred years. I live in a well. Think about that.'},
+  {id:'h11',price:170,name:'A flicker',text:'It fell in lit. I’ve kept it dry for a hundred years. I live in a well. Think about that.'},
   {id:'k19',price:130,min:2,name:'Anchor Knot',text:'A sailor wished never to be moved. He left it behind. In a way it worked.'},
   {id:'w29',price:140,min:3,name:'Wax tear',text:'Another one. She does cry a lot, for a candle.'},
   {id:'k20',price:190,min:4,name:'Paid Blade',text:'A charm for people who like to know what things cost.'},
-  {id:'h12',price:320,min:6,name:'A steady flame',text:'I wasn’t going to sell this one. I said that about the others, too.'},
+  {id:'h12',price:320,min:6,name:'A steady flicker',text:'I wasn’t going to sell this one. I said that about the others, too.'},
   {id:'ember',price:40,name:'Your lost flame',text:'It came down last night. It looks like you. I kept what it was carrying. Finder’s.',open:() => !!save.ember,icon:'ember'}
 ];
 const STOCK = () => shop&&shop.kind==='yard'?WORKS:GOODS; const inStock = o => o.open?o.open():(!o.after||save[o.after])&&(!o.min||felled()>=o.min)||save[o.id], sold = o => !o.open&&!!save[o.id], allSold = () => GOODS.every(o => o.id==='ember'||(o.open?!o.open():save[o.id]));
 ICON.letter = b => { b.rect(-7,-5,15,11,'#f0e4c4'); b.rect(-7,-5,15,1,'#ffffff'); b.line(-7,-4,0,1,'#b98a55'); b.line(7,-4,0,1,'#b98a55'); b.rect(-7,5,15,1,'#b98a55'); b.ell(0,1,2,2,'#d8322f'); b.px(-1,0,'#ff8a6a'); };
-const goodIcon = o => o.id==='ember'?emberArt(0):o.id[0]==='h'?heartArt():icon(o.icon||(o.id[0]==='w'?'w':o.id));
+const goodIcon = o => o.id==='ember'?emberArt(0):o.id[0]==='h'?flickArt(0):icon(o.icon||(o.id[0]==='w'?'w':o.id));
 
 /* --- ο Όμπολ --- */
 NPCS.push({id:'obol',x:168,y:104}); WHO.obol = ['Obol',3,.55];
@@ -88,7 +88,7 @@ function openShop(kind){ if(mode!=='play'||dead||shop) return; shop = {pick:null
 function closeShop(){ if(!shop) return; shop = null; $('shop').hidden = true; paused = false; p.upUsed = 1; letGo(); SND.play('tab'); SND.muffle(false,.3); store(); document.activeElement?.blur(); }
 function shelf(){
   const Y = shop.kind==='yard', L = STOCK().filter(inStock), G = $('goods'); $('spurse').textContent = save.coin||0;
-  G.replaceChildren(...L.map(o => { const s = sold(o), b = cell(cvs(goodIcon(o),24,24,o.id==='ember'?2:o.id[0]==='h'?-2:0,o.id==='ember'?6:0),o.name+(s?', sold':', '+o.price+' coins'),false,() => { SND.play('ui'); choose(o); }); const e = document.createElement('em'); e.textContent = s?(Y?(save[o.id]===1?'soon':'built'):'sold'):o.price; if(!s&&(save.coin||0)<o.price) e.className = 'no'; b.append(e); if(s) b.classList.add('gone'); b.dataset.g = o.id; return b; }));
+  G.replaceChildren(...L.map(o => { const s = sold(o), b = cell(cvs(goodIcon(o),24,24,o.id==='ember'?2:0,o.id==='ember'?6:0),o.name+(s?', sold':', '+o.price+' coins'),false,() => { SND.play('ui'); choose(o); }); const e = document.createElement('em'); e.textContent = s?(Y?(save[o.id]===1?'soon':'built'):'sold'):o.price; if(!s&&(save.coin||0)<o.price) e.className = 'no'; b.append(e); if(s) b.classList.add('gone'); b.dataset.g = o.id; return b; }));
   for(let i=L.length;i<STOCK().length;i++){ const e = document.createElement('span'); e.className = 'cell void'; G.append(e); }
   const o = L.find(o => o===shop.pick)||L.find(o => !sold(o))||L[0]; if(o){ G.querySelector(`[data-g=${o.id}]`).classList.add('pick'); choose(o); } }
 function choose(o,read){ shop.pick = o; const d = $('sdesc'), h = document.createElement('b'), s = sold(o); d.scrollTop = 0; h.textContent = read?'The wish':o.name; d.replaceChildren(h,read||o.text); $('sbuy').disabled = s; { const Y = shop.kind==='yard'; $('sbuy').textContent = s?(Y?(save[o.id]===1?'Being built':'Built'):'Sold'):(Y?'Build   ':'Buy   ')+o.price; } $('sbuy').classList.toggle('low',!s&&(save.coin||0)<o.price); }
@@ -96,7 +96,7 @@ function buy(){
   const o = shop&&shop.pick; if(!o) return; if(sold(o)||!inStock(o)){ SND.play('clank',{vol:.5}); quip('own'); return; }
   if((save.coin||0)<o.price){ SND.play('clank',{vol:.6}); quip('poor'); const e = $('scoins'); e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); return; }
   save.coin -= o.price; if(shop.kind==='yard'){ $('scoins').classList.remove('no'); SND.play('buy',{vary:0}); quip('buy'); shop.t = .6; payWork(o); if(shop) shelf(); return; } $('scoins').classList.remove('no'); shop.t = .6; SND.play('buy',{vary:0}); quip('buy'); let read = null;
-  if(o.id==='wish'){ read = WISHES[save.wish||0]; save.wish = (save.wish||0)+1; } else if(o.id==='ember'){ save.ember = null; p.hp = Math.min(maxHp(),p.hp+1); } else { save[o.id] = true; if(o.id[0]==='h') p.hp = Math.min(maxHp(),p.hp+1); if(o.id[0]==='k'&&save.eq.length<slots()) save.eq.push(o.id); }
+  if(o.id==='wish'){ read = WISHES[save.wish||0]; save.wish = (save.wish||0)+1; } else if(o.id==='ember'){ save.ember = null; p.hp = Math.min(maxHp(),p.hp+1); } else { const m0 = maxHp(); save[o.id] = true; if(o.id[0]==='h') partUp(m0); if(o.id[0]==='k'&&save.eq.length<slots()) save.eq.push(o.id); }
   store(); shelf(); if(read){ choose(o,read); if(!inStock(o)){ $('sbuy').disabled = true; $('sbuy').textContent = 'Sold'; } } }
 $('sbuy').onclick = buy; $('sclose').onclick = closeShop;
 /* η σκηνή: ο Όμπολ στον πάτο του πηγαδιού */

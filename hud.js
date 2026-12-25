@@ -75,10 +75,11 @@ function bossBar(X){
   u.fillStyle='rgba(8,7,13,.5)'; for(let i=1;i<10;i++) if(i!==5) u.fillRect(x+Math.round(w*i/10),y,1,2);
 }
 function hudTop(X){ if(scene) return;
-  const mh=maxHp(), lostE=save.ember&&!has('k6')?1:0, x0=X(safe.l+10), y0=X(safe.t+9), gap=mh>8?11:13, hx=i=>x0+37+(i%10)*gap, hy=i=>y0+17+(i/10|0)*19, rows=Math.ceil((mh+lostE)/10);
+  const mh=maxHp(), lostE=lostFlame(), x0=X(safe.l+10), y0=X(safe.t+9), gap=mh>9?11:13, hx=i=>x0+37+(i%12)*gap, hy=i=>y0+17+(i/12|0)*19, rows=Math.ceil((mh+lostE)/12);
   if(!dead) for(let i=0;i<mh;i++){ const on=i<p.hp, last=on&&p.hp===1, f=Math.floor(t*(last?12:7)+i*1.7)%4; u.drawImage(candleArt(on,on?f:0),hx(i)-8,hy(i)-18); if(!on) smokeAt(hx(i),hy(i)-4,i); }
   if(lostE){ u.globalAlpha=.4+.2*Math.sin(t*3); u.drawImage(candleArt(false,0),hx(mh)-8,hy(mh)-18); u.globalAlpha=1; }
   if(!dead&&p.hp<mh&&p.fire>=healCost()){ const m=p.mend>.16?Math.min(1,(p.mend-.16)/MEND):0; u.globalAlpha=m?.35+m*.65:.24+.2*Math.sin(t*5); u.drawImage(candleArt(true,Math.floor(t*7)%4),hx(p.hp)-8,hy(p.hp)-18); u.globalAlpha=1; }
+  partHud(hx(Math.min(11,mh+lostE-1))+27,y0+12,hx(mh-1),hy(mh-1)-6);
   const by=y0+19+rows*19-10; bladeDraw(x0+41,by+4); purseHud(x0+38,by+20);
   const m=p.hurtT>0||p.hp===1&&Math.floor(t*4)%2?'hurt':p.mend>.16?'warm':t%3.7<.12?'shut':'calm'; u.drawImage(faceArt(m),x0-1,y0);
 }
