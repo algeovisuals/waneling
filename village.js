@@ -121,11 +121,10 @@ const bloomArt = (o,f) => sprite('bloom'+o+f,24,30,12,26,b => { b.line(0,0,f?1:0
 function gardenStep(){ if(!built('yg')||!(p.atk>0)) return; const H = swingBox(); for(let i=0;i<7;i++) if(ripe(i)){ const [x,y] = bloomAt(i); if(meet(H,[x-6,y-22,13,24])){ (save.gd ??= {})[i] = save.time||0; sfx('orb',{rate:1.3+i*.06,gap:0}); bitsAt(x,y-14,14,['#ffffff','#d8c9f0','#ffe08a'],80,40,2); spill(x,y-14,3,110); store(); } } }
 
 /* --- χρόνος στο χωριό --- */
-let wasQ = false, bridgeT = 0;
 function quarterStep(dt){ const q = inTown(), far = Math.hypot(p.x-199*TS,p.y-52*TS)>(VW>300?560:470); if(far&&!q&&!rush) for(const w of WORKS) if(save[w.id]===1){ save[w.id] = 2; (save.ynew ??= {})[w.id] = 1; quarterMap(); store(); }
   if(q){ folkStep(dt); sayStep(dt); strawStep(dt); gardenStep(); if(save.ynew&&!dead&&!scene) for(const w of WORKS) if(save.ynew[w.id]&&Math.abs(p.x-w.x*TS)<88&&Math.abs(p.y-w.y*TS)<110){ delete save.ynew[w.id]; store(); workScene(w); break; }
     for(const w of WORKS) if(save[w.id]===1&&Math.abs(p.x-w.x*TS)<200&&Math.random()<dt*1.1) sfx(Math.random()<.6?'clank':'tick',{x:w.x*TS,y:w.y*TS,vol:.3,rate:1.2}); } else if(say.L) hush(); }
-function payWork(o){ const B = o.id==='yb'; save[o.id] = B?2:1; store(); if(!B){ quarterMap(); return; } closeShop(); const lay = i => { if(at(176+i,QF)===2) return; put_(176+i,QF,1,1,2); chunks.clear(); }; bridgeT = 0;
+function payWork(o){ const B = o.id==='yb'; save[o.id] = B?2:1; store(); if(!B){ quarterMap(); return; } closeShop(); const lay = i => { if(at(176+i,QF)===2) return; put_(176+i,QF,1,1,2); chunks.clear(); };
   const open_ = () => { if(at(QX+4,48)===0) return; quarterMap(); NPCS.find(n => n.id==='hodge').x = 172; }; save.yb = 2;
   play_({T:5.6,cam:() => [Math.min(181,176+scene.t*1.4)*TS+8,52*TS],on:[...Array.from({length:9},(_,i) => [.5+i*.24,q => { lay(i); if(!q){ sfx('stomp',{rate:1.1+i*.05}); bitsAt((176.5+i)*TS,QF*TS,6,[Wd[0],Wd[1]],50,30,2); } }]),[3.1,q => { if(!q){ sfx('crack'); quake(3); bitsAt(185*TS,53*TS,14,ROCK[0].r,90,40,3); } }],[3.7,q => { if(!q){ sfx('wall'); sfx('rumble',{vol:.6}); quake(8); bitsAt(185.5*TS,53*TS,60,ROCK[0].r,170,60,4); } open_(); }]],end:() => { open_(); quarterMap(); title('The Bridge'); sfx('quest'); }}); }
 const bellSpot = e => { const b = BENCHES[save.bench]; if(!built('yt')||!b||rush) return e; sfx('belln',{rate:1.2,vary:0,gap:0}); const ok = s => { const x = b[0]+s*1.6|0; return !solid(at(x,b[1]-1))&&at(x,b[1])!==0&&at(x,b[1])!==3; }, s = ok(1)?1:-1; return {...e,x:(b[0]+s*1.6)*TS,y:b[1]*TS}; };

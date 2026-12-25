@@ -8,7 +8,7 @@ for(const n in FX){ FX[n].img = new Image(); FX[n].img.src = 'fx/'+n+'.png?2'; F
 /* ============ ΚΑΤΑΣΤΑΣΗ ============ */
 const fresh = () => ({dash:false,wings:false,h1:false,h2:false,h3:false,h4:false,ice:false,wax:false,back:false,boss:false,end:false,v:3,spark:false,spark2:false,cand:0,waxed:0,eq:[],kills:{},claws:false,h5:false,sword:0,time:0,deaths:0,bench:-1,healed:false,started:false,ember:null,seen:''});
 let save = fresh(), seen = new Set();
-let p, foes, shots, bits, fxs, texts, ghosts, bosses = [], cam = {x:0,y:0}, t = 0, shake = 0, stop = 0, paused = false, fade = 0, dead = 0, area = -1, areaMix = 1, lastArea = 0, fight = false, slowmo = 0, near = null, mode = 'menu';
+let p, foes, shots, bits, fxs, ghosts, bosses = [], cam = {x:0,y:0}, t = 0, shake = 0, stop = 0, paused = false, fade = 0, dead = 0, area = -1, areaMix = 1, lastArea = 0, fight = false, slowmo = 0, near = null, mode = 'menu';
 const held = {}, pressed = {}, released = {};
 const store = () => { if(rush) return; save.seen = [...seen].join(','); try{ localStorage.setItem(KEY,JSON.stringify(save)); }catch{} };
 const press = a => { if(!held[a]) pressed[a] = true; held[a] = true; };
@@ -34,7 +34,7 @@ function spawnFoes(){ settle();
 const alive = d => bosses.filter(b => b.def===d&&b.st!=='dead');
 function gates(){
   setGate('works',!(save.ice&&save.wax)); setGate('temple',!save.back); setGate('bossR',!save.boss); setGate('lid',!save.claws); setGate('bells',!save.belldone); setGate('moon',SEALS.some(k=>!save[k])); for(const z of BRAZ) setGate(z.gate,!save[z.id]); setGate('trial',!!trial); setGate('hive',!save.captain); momentGates();
-  for(const d of BOSSES) for(const n of d.gates) setGate(n,fight===d); if(!fight&&!save.eater&&false) setGate('final',false);
+  for(const d of BOSSES) for(const n of d.gates) setGate(n,fight===d);
 }
 function newPlayer(x,y){
   p = {x,y,w:10,h:20,vx:0,vy:0,face:1,floor:false,hp:maxHp(),coyote:0,buffer:0,air:0,dash:0,dashCd:0,airDash:true,atk:0,atkCd:0,swing:0,way:1,dir:[1,0],hit:new Set(),inv:0,knock:0,ground:0,safe:[x,y],land:0,dropT:0,pogo:0,fire:0,lost:0,lit:0,run:0,cx:0,cy:0,cvx:0,cvy:0,flap:0,hurtT:0,sit:0,
@@ -454,7 +454,9 @@ function heroPose(){
   armPose(s,run); s.scarf=p.scarf.map(o=>[(o.x-p.x)*p.face,o.y-p.y+s.crouch]); s.flash=p.hurtT>.2; s.fire=p.fire>=fireMax()||p.mend>.16; s.t=Math.floor(t*12); return s;
 }
 let lights=[], prep=0;
-const lamp=(x,y,r,rgb)=>lights.push([x,y,lampR(r),rgb]);
+/* φώτα που δεν φτάνουν στην οθόνη δεν μπαίνουν καν στη λίστα */
+let eyeX=0, eyeY=0;
+const lamp=(x,y,r,rgb)=>{ const R=lampR(r)+1; if(x+R>eyeX&&x-R<eyeX+VW&&y+R>eyeY&&y-R<eyeY+VH) lights.push([x,y,R-1,rgb]); };
 const WARM=[255,190,90], COLD=[150,220,255], PALE=[210,200,255];
 const AMB=[.5,.42,.4,.55,.3,.5,.72,.16,.4,.4,.3,.5,.1], TINT=['5,14,18','18,6,12','5,10,30','14,8,8','10,8,34','4,16,20','8,2,12','60,30,50','2,10,26','24,12,2','8,10,26','14,4,10','60,20,50'];
 
@@ -464,7 +466,7 @@ function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.i
   if(scene&&scene.full){ scene.full(); G.imageSmoothingEnabled = false; G.drawImage(low,0,0,VW*Z,VH*Z); sceneBars(); return; }
   if(scene&&scene.forge){ smithDraw(); G.imageSmoothingEnabled = false; G.drawImage(low,0,0,VW*Z,VH*Z); sceneBars(); return; }
   lights=[]; if(area<0) area = lastArea = areaAt(p.x/TS|0,(p.y-8)/TS|0);
-  const q=calm.matches?0:shake, cx=Math.round(Math.max(VW/2,Math.min(MW*TS-VW/2,cam.x))-VW/2+rand(-q,q)), cy=Math.round(Math.max(VH/2,Math.min(MH*TS-VH/2,cam.y))-VH/2+rand(-q,q));
+  const q=calm.matches?0:shake, cx=Math.round(Math.max(VW/2,Math.min(MW*TS-VW/2,cam.x))-VW/2+rand(-q,q)), cy=Math.round(Math.max(VH/2,Math.min(MH*TS-VH/2,cam.y))-VH/2+rand(-q,q)); eyeX=cx; eyeY=cy;
   const bg=(g,A,i)=>{ const L=backdrops(A), [k,ky]=[[.03,.02],[.14,.08],[.32,.18]][i]; const o=Math.floor(cx*k)%BGW, mid=[64,62,100,100,30,150,170,44,196,118,206,126,250][A]*TS, y=Math.round((VH-BGH)/2-Math.max(-60,Math.min(60,(cy+VH/2-mid)*ky))*(i?1:.4)); for(let x=-((o+BGW)%BGW);x<VW;x+=BGW) { const Y=Math.min(0,Math.max(VH-BGH,y)); g.drawImage(L[i],x,Y); if(A===4&&i===0&&!save.eater) g.drawImage(sprite('eclipse',92,92,46,46,b=>{ for(let j=-42;j<=42;j++) for(let k=-42;k<=42;k++){ const d=Math.hypot(k,j); if(d<42) b.px(k,j,d>40&&(k<-6||bay(k+64,j+64)>.6)?'#d8c9f0':d>38&&k<-14&&bay(k+64,j+64)>.4?'#7d6fb5':hash(k>>3,j>>3)>.82?'#1f1a4a':'#141034'); } }),x+330-46,Y+110-46); } if(A===3&&i) cogsDraw(g,i,((o+BGW)%BGW),Math.min(0,Math.max(VH-BGH,y))); };
   g.globalAlpha=1; backs(cx,cy,bg); g.globalAlpha=1;
   airs(cx,cy,false); const HI=here();
@@ -530,7 +532,7 @@ function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.i
   const f=dead?0:fade; if(f>0){ const R=Math.max(0,(1-f))*Math.hypot(VW,VH)*.6, X=p.x-cx, Y=p.y-12-cy; g.fillStyle='#0a0c14'; for(let y=0;y<VH;y+=4){ const d=R*R-(y+2-Y)**2, w=d>0?Math.floor(Math.sqrt(d)/4)*4:0; if(w){ g.fillRect(0,y,X-w,4); g.fillRect(X+w,y,VW,4); } else g.fillRect(0,y,VW,4); } }
   if(scene&&scene.moth) wingWipe(wipeAt(scene));
   if(scene&&scene.over) scene.over(cx,cy);
-  G.imageSmoothingEnabled=false; G.drawImage(low,0,0,VW*Z,VH*Z); hud(); sceneBars();
+  hud(); sceneBars();
   /* ετοίμασε από πριν τα γειτονικά κομμάτια του χάρτη, ένα κάθε φορά */
   if(++prep%5===0){ const N=CH*TS; find: for(let y=Math.floor((cy-90)/N);y<=Math.floor((cy+VH+90)/N);y++) for(let x=Math.floor((cx-150)/N);x<=Math.floor((cx+VW+150)/N);x++) if(x>=0&&y>=0&&x*CH<MW&&y*CH<MH&&!chunks.has(x+y*100)){ if(!slabWarm(x,y)) chunk(x,y); break find; } }
 }
@@ -596,7 +598,8 @@ function weather(cx,cy,front,area,wk){
 function hud(){
   u.clearRect(0,0,ui.width,ui.height); const k=dpr/Z, X=v=>Math.round(v*k);
   hudTop(X); if(fight&&!scene) bossBar(X); askDraw(); if(touchUI&&!padOn) drawPad(k,X);
-  G.drawImage(ui,0,0,ui.width*Z,ui.height*Z);
+  /* όλα πέφτουν πρώτα στον μικρό καμβά και μεγαλώνουν μία φορά, όχι δύο */
+  const one=ui.height===VH; if(one) g.drawImage(ui,0,0); G.imageSmoothingEnabled=false; G.drawImage(low,0,0,VW*Z,VH*Z); if(!one) G.drawImage(ui,0,0,ui.width*Z,ui.height*Z);
 }
 
 /* ============ ΚΥΚΛΟΣ ============ */

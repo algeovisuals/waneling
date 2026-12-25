@@ -13,7 +13,6 @@ const MINIS = [
   {id:'q8',k:'clam',top:46,area:8,L:180,R:197,y:212,hp:15,w:36,h:26,name:'Old Barnacle',sit:1,moves:['pearls','snap','pearls'],wish:'“Let me keep one beautiful thing.” It shut on it at once. It has never dared to look.'},
   {id:'q9',k:'nanny',top:52,area:9,L:538,R:562,y:108,hp:22,w:30,h:26,name:'The Nursemaid',fly:1,moves:['sting','brood','sting'],wish:'“Let them stay small.” They did. There are nine thousand of them now, and she knows every name.'}
 ];
-const MINI = Object.fromEntries(MINIS.map(d => [d.k,d]));
 for(const d of MINIS){ SIZE2[d.k] = [d.w,d.h]; HP2[d.k] = d.hp; COINS[d.k] = 22+d.area*2; }
 Object.assign(SHOT,{
   cog:()=>sprite('cog'+(Math.floor(t*16)%4),22,22,11,11,b=>{ const a=Math.floor(t*16)%4*.2; for(let y=-8;y<=8;y++) for(let x=-8;x<=8;x++){ const d=Math.hypot(x,y), R=5.4+(Math.cos((Math.atan2(y,x)-a)*8)>0?2.4:0); if(d<R&&d>1.6) b.px(x,y,d>5?'#8b8f86':x+y<0?'#ffc27a':'#b8642f'); } }),

@@ -96,7 +96,6 @@ function inkMap(){
 
 /* --- η οθόνη --- */
 const mc = $('mapc'), mz = mc.getContext('2d'); let mD = 1, mW = 0, mH = 0, vw = {x:0,y:0,s:4}, to = null, marks = [], pick = null, hidden = new Set(), fromPause = false, inert = null, mTouch = new Map(), pinch = null, tapAt = null, boxes = [], aLast = 0, shown = '';
-const mapSafe = () => safe;
 function sizeMap(){ if(!A0) return; mD = Math.min(devicePixelRatio||1,3); mW = Math.round(W*mD); mH = Math.round(H*mD); mc.width = mW; mc.height = mH; clampView(); }
 const sMax = () => 14*mD, sMin = () => { const [a,b,c,d] = A0.box; return Math.max(.42*mD,Math.min(3*mD,Math.min(mW/(c-a),mH*.8/(d-b))*.88)); };
 function clampView(v=vw){ v.s = Math.max(sMin(),Math.min(sMax(),v.s)); const [a,b,c,d] = A0.box; const fit = (x,lo,hi,view) => { const w = (hi-lo)/2, q = Math.min(1,view/v.s/2/w)**3*(.95-.6*Math.min(1,Math.max(0,v.s/sMin()-1)*2))*w; return Math.max(lo+q,Math.min(hi-q,x)); }; v.x = fit(v.x,a,c,mW); v.y = fit(v.y,b,d,mH*.8); return v; }

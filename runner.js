@@ -12,7 +12,6 @@ BSIZE.runner = [12,24]; BORG.runner = [38,56]; BPAL.runner = ['#e8ffb0','#9fcf5a
 EPI.linnet = 'She was faster than the dark. She still is.';
 FELL.linnet = 'There is a groove worn into the floor, wall to wall. It has started to fill with snow.';
 LORDS.linnet = '“Let me be faster than the dark.” One of the hundred and twelve, and the quickest of them. The dark never caught her. Neither did anybody who came to bring her home.';
-const RUNM = new Map([['#ff6a4d','#c8ee7a'],['#d8322f','#6fa84a'],['#8f1b2b','#355c34'],['#fff0a8','#ffffff'],['#ffc84a','#e8ffb0'],['#c9822a','#9fcf5a'],['#140c14','#0a120e'],['#fffbe0','#ffffff'],['#d5e6ea','#c8dcd0'],['#ffffff','#ffffff'],['#090b12','#0a120e']].map(([a,b]) => [K(a),K(b)]));
 BOSSAI.runner = (b,dt,go,k) => {
   const d = Math.abs(p.x-b.x), slash = () => { b.swing = .001; b.way = -(b.way||1); b.sdir = 0; sfx('slash2',{rate:1.2}); if(touch([b.dir>0?b.x:b.x-42,b.y-30,42,30])) hurt(b.dir); }; b.swing = b.swing>0?b.swing+dt:0; if(b.swing>.27) b.swing = 0;
   if(b.st==='walk'){ b.dir = facing(b); b.vx = toward(b.vx,d>64?b.dir*130:d<34?-b.dir*90:0,900*dt); if(b.tm>.55*k){ b.c = (b.c||0)+1; b.n = 0; b.twice = 0; const r = b.c%3; if(d<50&&r!==1) go('tel'); else if(r===2){ go('leap'); sfx('jump',{rate:.9}); b.vy = -400; b.floor = false; b.vx = Math.max(-190,Math.min(190,(p.x-b.x)/.8)); } else go('ready'); } }

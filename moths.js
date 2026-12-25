@@ -54,7 +54,7 @@ const landAt = (o,dir) => { for(const d of [-dir*20,dir*20,-dir*12,dir*12]) if([
 /* όσο διαλέγεις, ετοιμάζονται οι εικόνες της πτήσης, μία ανά καρέ */
 const rideWarm = () => { const w = VW, h = VH, full = save.eater?1:0, R = Math.round(h*.3), hz = Math.round(h*.84), L = [() => wingPanel(Math.ceil(w/2)+14,h),() => discArt(R,full)]; for(let i=0;i<12;i++) L.push(() => mothFly(i),() => mothFly(i,1),() => [.42,.34,.5].forEach(z => mothFly(i,z))); for(let i=0;i<4;i++) L.push(() => coronaArt(R,i,full)); for(const d of [1,-1]) L.push(() => skyArt(w,h,hz,Math.round(w*(.5+d*.17)),Math.round(h*.4))); L.push(() => ridgeArt(w,70,1,full?['#8a7ac0','#54488a','#3c3268']:['#a8504c','#5a2844','#38193a']),() => ridgeArt(w,60,2,full?['#6f60a8','#3c3268','#241d48']:['#7a3448','#3a1a38','#22122a'])); return L; };
 /* --- όλη η διαδρομή --- */
-fly = function(o){ const m = travel, A = m&&m.x!==undefined?m:MOTHS.reduce((a,q) => Math.hypot(q.x*TS-p.x,q.y*TS-p.y)<Math.hypot(a.x*TS-p.x,a.y*TS-p.y)?q:a), t1 = 1.35, t2 = 3.5, T_ = 5; closeTravel(); sfx('moth'); document.documentElement.classList.add('ride'); near = null; p.hold = 0; p.trap = 9; p.vx = p.vy = 0; mothAway = A.id; const x0 = p.x, y0 = p.y, dir = o.x>=A.x?1:-1; p.face = dir;
+function fly(o){ const m = travel, A = m&&m.x!==undefined?m:MOTHS.reduce((a,q) => Math.hypot(q.x*TS-p.x,q.y*TS-p.y)<Math.hypot(a.x*TS-p.x,a.y*TS-p.y)?q:a), t1 = 1.35, t2 = 3.5, T_ = 5; closeTravel(); sfx('moth'); document.documentElement.classList.add('ride'); near = null; p.hold = 0; p.trap = 9; p.vx = p.vy = 0; mothAway = A.id; const x0 = p.x, y0 = p.y, dir = o.x>=A.x?1:-1; p.face = dir;
   play_({T:T_,t1,moth:{x:A.x*TS,y:A.y*TS-41,on:0},dir,cam:() => scene&&scene.t<t1?[x0+(A.x*TS-x0)*.5,y0-40]:[p.x,p.y-30],
     on:[[t1,() => { mothAway = o.id; p.x = o.x*TS+landAt(o,dir); p.y = o.y*TS; p.safe = [o.x*TS,o.y*TS]; p.vx = p.vy = 0; bits = []; shots = []; spawnFoes(); snap(); area = -1; }],[t2,q => { if(!q) sfx('flap',{rate:.7}); }],[t2+.95,q => { if(!q){ sfx('land'); dust(p.x,p.y,8); } }]],
     each(){ const S = scene, q = S.moth; if(S.t<t1){ /* ξυπνάει, κάνει έναν κύκλο, σε σηκώνει */ const u = S.t/t1, a = Math.min(1,u/.46), b_ = Math.max(0,(u-.46)/.54), e = a*a*(3-2*a), l = b_*b_; q.x = A.x*TS+(x0-A.x*TS)*e; q.y = A.y*TS-41+(y0-HANG-(A.y*TS-41))*e-Math.sin(e*3.1416)*26-l*190; q.x += dir*l*70; q.on = b_>0?1:0; q.hx = q.on?q.x:x0; q.hy = q.on?q.y+HANG:y0; if(Math.random()<.5) mothDust(q.x,q.y+6,1); }
@@ -68,7 +68,7 @@ const wipeAt = S => { const a = S.t1, b = 3.5; return S.t<a?Math.max(0,(S.t-a+.3
 const inSky = () => scene&&scene.moth&&scene.t>=scene.t1&&scene.t<3.5;
 
 /* --- το μενού: μια μικρή εικόνα από κάθε τόπο, ζωγραφισμένη από το ίδιο του το φόντο --- */
-const thumbs = new Map(); let thumbT = 0;
+const thumbs = new Map(); 
 const TW = 132, TH = 60;
 /* μια πλατφόρμα από την ίδια περιοχή, όσο πιο κοντά γίνεται */
 function nearSlab(o,A){ let best = null, bd = 1e9; for(let y=o.y-45;y<o.y+45;y++) for(let x=o.x-90;x<o.x+90;x++) if(at(x,y)===2&&at(x-1,y)!==2){ const d = Math.abs(x-o.x)+Math.abs(y-o.y)*1.4; if(d<bd){ const q = slabOf(x,y); if(q.A===A&&q.L<7&&q.L>2&&q.room>22&&!q.wl&&!q.wr){ bd = d; best = q; } } } return best; }
@@ -80,4 +80,4 @@ function mothMenu(m){ const l = MOTHS.filter(o => save[o.id]&&o!==m); if(!l.leng
 /* μία εικόνα ανά καρέ, και η νυχτοπεταλούδα ανοιγοκλείνει τα φτερά της */
 function mothTick(todo){ if(!travel||!$('travel').classList.contains('sky')) return; const o = todo.shift(); if(typeof o==='function') o(); else if(o){ const b = $('dest').querySelector('[data-m='+o.id+']'); if(b){ b.firstChild.getContext('2d').drawImage(thumb(o),0,0); b.classList.add('in'); } } const c = $('tmoth'), z = c.getContext('2d'), n = performance.now()/1000; z.imageSmoothingEnabled = false; z.clearRect(0,0,c.width,c.height); z.globalAlpha = .5; z.drawImage(lightStamp(60,WARM),0,6); z.globalAlpha = 1; const s = Math.sin(n*1.9); z.drawImage(mothFly(calm.matches?1:(Math.round(1.5+s*1.6)+12)%12,1),12,10+Math.round(Math.sin(n*1.3)*2)); for(let i=0;i<8;i++){ const a = (n*(.16+hash(i,3)*.1)+hash(i,1))%1; z.globalAlpha = Math.sin(a*3.14)*.8; z.fillStyle = i%2?'#fff6c8':'#cfc0ec'; z.fillRect(60+(hash(i,2)-.5)*96|0,110-a*96|0,1,1); } z.globalAlpha = 1; requestAnimationFrame(() => mothTick(todo)); }
 { const C0 = closeTravel; closeTravel = function(){ C0(); $('travel').classList.remove('sky'); }; }
-useMoth = function(m){ if(!save[m.id]){ save[m.id] = true; store(); sfx('moth'); mothDust(m.x*TS,m.y*TS-42,30,60); return; } mothMenu(m); };
+function useMoth(m){ if(!save[m.id]){ save[m.id] = true; store(); sfx('moth'); mothDust(m.x*TS,m.y*TS-42,30,60); return; } mothMenu(m); };

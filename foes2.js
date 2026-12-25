@@ -75,6 +75,7 @@ Object.assign(SHOT,{
 Object.assign(BSIZE,{captain:[22,40],angler:[56,42]});
 Object.assign(BPAL,{captain:['#a8c0c8','#4f5aa8','#ffc84a'],angler:['#9af0e0','#1a4a6a','#ffc84a']}); flying.add('angler');
 BRAMP.push(['#d8ecf0','#a8c0c8','#5a7484'],['#6a78c8','#4f5aa8','#2c3268'],['#fff0a8','#ffc84a','#c9822a'],['#2f8fa0','#1a4a6a','#0f2a44']);
+
 Object.assign(BOSSAI,{
   captain(b,dt,go,k){
     const mid=(b.L+b.R)/2;
@@ -100,23 +101,4 @@ Object.assign(BOSSAI,{
     else if(b.st==='suck'){ hov(b.x,b.y,20); const a=Math.atan2(b.y-20-p.y+8,b.x-p.x); if(b.tm>.3&&b.tm<1.9&&!dead){ p.vx+=Math.cos(a)*560*dt; p.vy+=Math.sin(a)*300*dt; if(Math.random()<dt*60){ const q=rand(60,130), A=rand(-1,1); bits.push({x:b.x+b.dir*q,y:b.y-20+A*q*.6,vx:-b.dir*q*2.4,vy:-A*q*1.4,life:.4,c:'#9af0e0',s:1,g:0,dust:1}); } } if(b.tm>.3&&!b.done){ b.done=1; sfx('rumble',{vol:.6,rate:1.5}); } if(b.tm>2.2){ b.done=0; go('walk'); } }
   }
 });
-Object.assign(BOSSART,{
-  captain(b,f,t){
-    const w=Math.abs(f.vx)>20?Math.sin(t*10)*5:0, l=f.st==='rush'?7:f.st==='cut'?6:f.st==='ready'||f.st==='tel'?-4:0, s=Math.round(Math.sin(t*2.4)), G='#a8c0c8', D='#5a7484', C='#4f5aa8', N='#2c3268';
-    b.line(-5,-16,-6-w,-4,D,5); b.rect(-10-w,-4,9,4,'#40302a'); b.line(5,-16,7+w,-8,G,4); b.line(7+w,-8,7+w,0,'#a4886a',2);
-    b.poly([[-12+l*.5,-46+s],[-16-l,-10],[-24-l*1.4,-3+Math.sin(t*5)*2],[-8,-6],[0,-14],[10,-6],[15,-10],[12+l,-46+s]],C); b.poly([[-4+l*.8,-44+s],[7+l*.8,-44+s],[5,-14],[-3,-14]],'#d8322f'); for(let i=0;i<5;i++) b.rect(0+l*.6,-41+s+i*6,2,2,'#ffc84a'); b.rect(-12+l*.3,-22+s,25,3,'#40302a'); b.rect(-1+l*.3,-23+s,5,5,'#ffc84a');
-    b.rect(-15+l,-47+s,9,4,'#ffc84a'); b.rect(7+l,-47+s,9,4,'#ffc84a'); const hx=2+l*1.2, hy=-55+s; b.ell(hx,hy,8,8,G); b.rect(hx-1,hy-3,4,4,'#141a24'); b.rect(hx,hy-2,2,2,f.rage?'#ff4a2a':'#8fe0ff'); b.rect(hx+5,hy-4,3,5,'#141a24'); for(let i=0;i<6;i++){ const x=hx-5+i*2.4, L=8+(i*5)%6; for(let q=0;q<L;q++) b.px(x+Math.sin(q*.5+t*4+i)*1.4,hy+5+q,i&1?D:'#d8ecf0'); }
-    b.poly([[hx-17,hy-6],[hx-9,hy-16],[hx+2,hy-21],[hx+12,hy-15],[hx+18,hy-6],[hx+2,hy-9]],N); b.line(hx-16,hy-6,hx+17,hy-6,'#ffc84a'); b.ell(hx+2,hy-13,3,3,'#d8ecf0'); b.rect(hx+1,hy-14,1,1,'#141a24'); b.rect(hx+3,hy-14,1,1,'#141a24'); b.poly([[hx-9,hy-15],[hx-20,hy-24+Math.sin(t*4)*2],[hx-14,hy-11]],'#d8322f');
-    const cut=f.st==='cut', a=cut?-.9+Math.min(1,f.tm/.12)*1.9:f.st==='tel'?-2.3:f.st==='rush'?-.05:-1.1, sx=11+l, sy=-40+s, ex=sx+Math.cos(a+.4)*11, ey=sy+Math.sin(a+.4)*11+4; b.line(sx,sy,ex,ey,C,5); b.line(ex,ey,ex+Math.cos(a)*30,ey+Math.sin(a)*30,'#d9dccb',3); b.line(ex+Math.cos(a)*28,ey+Math.sin(a)*28,ex+Math.cos(a-.2)*36,ey+Math.sin(a-.2)*36,'#d9dccb',2); b.ell(ex,ey,4,4,'#ffc84a');
-    if(cut&&f.tm<.18) for(let i=0;i<34;i++){ const A=a-1.6+i*.05, r=44+Math.sin(i)*2; b.line(sx+Math.cos(A)*(r-8*i/34),sy+Math.sin(A)*(r-8*i/34),sx+Math.cos(A)*r,sy+Math.sin(A)*r,i>20?'#ffffff':'#8fe0ff',2); }
-    const pt=f.st==='pist'; b.line(-10+l,-40+s,pt?14:-14,pt?-28+s:-26+s,C,4); if(pt){ b.rect(13,-31+s,13,4,'#6a5240'); b.rect(20,-32+s,8,3,'#8b8f86'); }
-  },
-  angler(b,f,t){
-    const op=f.st==='tel'?9:f.st==='rush'||f.st==='suck'||f.st==='bub'?13:4, s=Math.sin(t*3)*2, B='#1a4a6a', L='#2f8fa0';
-    b.poly([[-26,-24],[-46,-40+s*2],[-41,-23+s],[-48,-6-s*2],[-26,-14]],L); for(let i=0;i<4;i++) b.line(-30,-19,-44,-34+i*9+s,B); b.poly([[-14,-40],[-4,-56+s],[10,-50],[14,-40]],L); b.poly([[-8,-4],[-2,8-s],[8,-3]],L);
-    b.poly([[-30,-20],[-24,-36],[-8,-45],[12,-44],[26,-34],[32,-24-op*.3],[20,-20],[32,-12+op*.7],[22,-3+op*.3],[2,0],[-20,-6]],B); b.poly([[12,-24],[32,-25-op*.35],[30,-12+op*.7],[14,-13]],'#0a0c18');
-    for(let i=0;i<6;i++){ b.poly([[14+i*3,-25-op*.06*i],[17+i*3,-25-op*.06*i],[15.5+i*3,-17-(i&1)*2]],'#e8fffa'); b.poly([[14+i*3,-12+op*.13*i],[17+i*3,-12+op*.13*i],[15.5+i*3,-19+op*.13*i+(i&1)*2]],'#e8fffa'); }
-    b.ell(12,-34,5,5,'#0a0c18'); b.ell(12,-34,3.4,3.4,f.rage?'#ff4a2a':'#ffc84a'); b.rect(12,-36,1,4,'#0a0c18'); for(const [x,y] of [[-16,-30],[-10,-20],[-20,-16],[-2,-12],[0,-36]]) b.ell(x,y,1.6,1.6,'#9af0e0'); b.poly([[-6,-22],[-14,-10+s],[4,-14]],L);
-    const lx=34+s, ly=-58+Math.sin(t*2)*4; b.line(4,-45,14,-62,L,2); b.line(14,-62,lx,ly,L); b.ell(lx,ly+2,5,5,'#ffc84a'); b.ell(lx,ly+2,3,3,'#fff0a8');
-  }
-});
+

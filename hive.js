@@ -70,7 +70,7 @@ Object.assign(SHOT,{
 });
 
 /* --- Μελισσοκόμος --- */
-Object.assign(BSIZE,{keeper:[24,48]}); BPAL.keeper = ['#f4ecd0','#f0a830','#8a5210']; BRAMP.push(['#fffaf0','#e8dcc0','#a8987a'],['#ffe08a','#f0a830','#8a5210']);
+Object.assign(BSIZE,{keeper:[24,48]}); BPAL.keeper = ['#f4ecd0','#f0a830','#8a5210']; BRAMP.push(['#fffaf0','#e8dcc0','#a8987a'],['#ffe08a','#f0a830','#8a5210']); 
 LORDS.keeper = '“Let them rest.” They were working themselves to death for the temple’s wax, so he smoked them to sleep. No wax, no candles. He never found out what it cost.';
 Object.assign(BOSSAI,{
   keeper(b,dt,go,k){
@@ -83,21 +83,7 @@ Object.assign(BOSSAI,{
     else if(b.st==='drip'){ b.vx=0; const N=b.rage?9:7; if(b.tm<.1&&!b.done){ b.done=1; quake(6); sfx('rumble',{vol:.5,rate:1.6}); } if(b.tm>.6+b.n*.17&&b.n<N){ b.n++; shoot('glob',b.n%3?rand(b.L+12,b.R-12):p.x,b.T+6,Math.PI/2,25,{g:230,fall:1}); } if(b.tm>.6+N*.17+.5){ b.done=0; go('walk'); } }
   }
 });
-Object.assign(BOSSART,{
-  keeper(b,f,t){
-    const w=Math.abs(f.vx)>10?Math.sin(t*7)*4:0, s=Math.round(Math.sin(t*2)), l=f.st==='tel'?-5:f.st==='smash'?6:0, C='#e8dcc0', D='#a8987a';
-    b.line(-6,-16,-7-w,-3,D,7); b.line(6,-16,7+w,-3,C,7); b.rect(-13-w,-5,12,5,'#4a3020'); b.rect(3+w,-5,12,5,'#4a3020');
-    b.poly([[-14+l*.6,-46+s],[13+l*.6,-46+s],[17+l*.2,-26],[14,-11],[-15,-11],[-17,-26]],C); b.poly([[-6+l*.5,-44+s],[8+l*.5,-44+s],[10,-13],[-7,-13]],'#8a5210'); hx(b,2+l*.4,-29,7,'#f0a830'); hx(b,2+l*.4,-29,4,'#ffe08a'); b.line(-16,-18,15,-18,'#4a3020',2);
-    /* καλαθάκι με κυψέλη στην πλάτη */
-    b.ell(-17+l*.3,-38+s,8,11,'#c9822a'); for(let i=-2;i<3;i++) b.line(-24+l*.3,-38+s+i*4,-11+l*.3,-38+s+i*4,'#8a5210'); b.ell(-18+l*.3,-33+s,2,2,'#2a1408');
-    /* κεφάλι: καπέλο με δίχτυ */
-    const X=3+l, Y=-56+s; b.ell(X,Y,9,9,'#3a2f42'); for(let j=-7;j<8;j+=3) for(let i=-7;i<8;i+=3) if(i*i+j*j<60) b.px(X+i+((j/3)&1),Y+j,'#8a7a6a'); b.rect(X+1,Y-3,3,3,f.rage?'#ff4a2a':'#ffe08a'); b.rect(X+6,Y-3,2,3,f.rage?'#ff4a2a':'#ffe08a'); b.poly([[X-19,Y-7],[X+20,Y-7],[X+16,Y-10],[X-15,Y-10]],'#f0a830'); b.poly([[X-10,Y-10],[X-8,Y-19],[X+9,Y-19],[X+11,Y-10]],'#f0a830'); b.rect(X-10,Y-12,21,2,'#8f1b2b'); b.poly([[X-11,Y+6],[X+11,Y+6],[X+14,Y+12],[X-14,Y+12]],'#a8987a');
-    /* κουτάλα του μελιού */
-    const a=f.st==='tel'?-2.35:f.st==='smash'?Math.min(.62,-1.4+f.tm*24):f.st==='drip'?-1.57:-1.15+s*.03, sx=13+l*.8, sy=-40+s, hxx=sx+Math.cos(a)*10, hyy=sy+Math.sin(a)*10+3; b.line(sx,sy,hxx,hyy,C,6); const ex=hxx+Math.cos(a)*36, ey=hyy+Math.sin(a)*36; b.line(hxx-Math.cos(a)*9,hyy-Math.sin(a)*9,ex,ey,'#6a3c1c',3); for(let i=0;i<5;i++){ const q=i*3.4-3, r=[4,7,8,7,4][i]; b.line(ex+Math.cos(a)*q-Math.sin(a)*r,ey+Math.sin(a)*q+Math.cos(a)*r,ex+Math.cos(a)*q+Math.sin(a)*r,ey+Math.sin(a)*q-Math.cos(a)*r,i&1?'#f0a830':'#ffe08a',2); } b.line(ex,ey+5,ex+1,ey+10+Math.abs(Math.sin(t*3))*4,'#ffe08a',2);
-    /* καπνιστήρι */
-    const pf=f.st==='puff', ax=pf?20:-14+l, ay=pf?-26+s:-20+s; b.line(-12+l*.7,-41+s,ax-(pf?6:0),ay,D,6); b.rect(ax-4,ay-3,10,11,'#8b8f86'); b.rect(ax-4,ay-3,3,11,'#d9dccb'); b.poly([[ax-4,ay-3],[ax+6,ay-3],[ax+11,ay-9],[ax+7,ay-11]],'#8b8f86'); if(Math.floor(t*4)%3) b.ell(ax+11,ay-14-Math.floor(t*8)%4,3,3,'#a49aa8');
-  }
-});
+
 
 /* --- Μελπώ, η μέλισσα που παραιτήθηκε --- */
 NPCS.push({id:'melpo',x:480,y:110}); WHO.melpo = ['Melpo',2,1.4];

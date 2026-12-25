@@ -11,7 +11,9 @@ const NPCART = {
   kleio(b,t){ const s=Math.round(Math.sin(t*1.4)); b.line(12,0,18,-20,'#6a5240',2); b.line(24,0,18,-20,'#6a5240',2); b.poly([[8,-20],[28,-36],[32,-31],[12,-15]],'#c99a3a'); b.poly([[27,-38],[33,-33],[35,-37],[30,-41]],save.r_kleio?'#c9b8d8':'#40302a'); b.poly([[-9,-24+s],[5,-24+s],[8,0],[-13,0]],'#4f5aa8'); for(const [x,y] of [[-6,-14],[0,-8],[-9,-5],[2,-18]]) b.px(x,y+s,'#ffe08a'); b.ell(-2,-31+s,7,7,'#e8d0b0'); b.poly([[-10,-30+s],[-9,-38+s],[0,-41+s],[6,-36+s],[3,-34+s],[-4,-33+s],[-6,-18+s],[-11,-16+s]],'#d9dccb'); b.rect(0,-32+s,2,2,'#1a1420'); b.rect(4,-32+s,1,2,'#1a1420'); b.line(3,-18+s,10,-19+s,'#e8d0b0',2); },
   flame(b,t){ const s=Math.sin(t*2.2)*2, w=Math.sin(t*7); b.poly([[-11,-10+s],[-9,-30+s],[-2,-42+s],[8,-34+s],[11,-20+s],[9,-6+s],[4+w,2+s],[0,-4+s],[-5-w,3+s]],'#574a68'); b.poly([[-14,-34+s],[-3,-44+s],[8,-36+s],[10,-26+s],[-6,-22+s]],'#8a7a9e'); b.ell(2,-28+s,6,6,'#140c14'); b.rect(1,-30+s,2,4,'#c9b8d8'); b.rect(5,-30+s,2,4,'#c9b8d8'); b.poly([[-3,-10+s],[0,-19+s+w],[3,-10+s],[0,-6+s]],'#ff8a6a'); },
 };
-function npcSprite(id,tt,a){ const b=npcPix.clear(); NPCART[id](b,Math.floor(tt*10)/10,a); b.shade(NR); b.outline(); return b.done(); }
+/* η ίδια πόζα κρατάει 6 καρέ: ζωγραφίζεται μία φορά και ξαναχρησιμοποιείται */
+const npcKept = {};
+function npcSprite(id,tt,a){ const k = Math.floor(tt*10)+'|'+a+'|'+(waxK??''), o = npcKept[id]; if(o&&o.k===k&&o.q.key===o&&o.q.at>=Pix.now-5){ o.q.at = Pix.now; return o.q.cv; } const b=npcPix.clear(); NPCART[id](b,Math.floor(tt*10)/10,a); b.shade(NR); b.outline(); const c = b.done(); npcPix.last.key = npcKept[id] = {k,q:npcPix.last}; return c; }
 
 const count = a => a.filter(k => save[k]).length;
 const PAGES = ['g1','g2','g3','g4','g5'], ORES = ['o1','o2','o3','o4','o5','o6'], HEARTS = ['h1','h2','h3','h4','h5','h6','h7','h8','h9','h10'];
@@ -126,13 +128,7 @@ function talkNext(){
 $('talk').addEventListener('pointerdown',e => { e.preventDefault(); talkNext(); });
 
 /* ============ ΝΥΧΤΟΠΕΤΑΛΟΥΔΕΣ: ταξίδι ============ */
-function useMoth(m){
-  if(!save[m.id]){ save[m.id] = true; store(); sfx('moth'); bitsAt(m.x*TS,m.y*TS-44,26,['#fff3cf','#c9b8d8','#ffe08a'],80,30,2); return; }
-  const l = MOTHS.filter(o => save[o.id]&&o!==m); if(!l.length){ sfx('flap',{rate:.7}); return; }
-  letGo(); travel = m; $('dest').replaceChildren(...l.map(o => { const b = document.createElement('button'); b.className = 'b'; b.textContent = o.name; b.onclick = () => fly(o); return b; })); $('travel').hidden = false; $('dest').firstChild.focus({preventScroll:true}); sfx('flap',{rate:.7});
-}
 function closeTravel(){ travel = null; $('travel').hidden = true; p.upUsed = 1; letGo(); }
-function fly(o){ closeTravel(); sfx('moth'); fade = 1; p.x = o.x*TS; p.y = o.y*TS; p.vx = p.vy = 0; p.safe = [p.x,p.y]; p.inv = 1; near = null; snap(); spawnFoes(); }
 $('stay').onclick = closeTravel;
 
 /* ============ ΠΟΣΟΣΤΟ ΚΑΙ ΣΑΚΟΣ ============ */

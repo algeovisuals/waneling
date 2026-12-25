@@ -24,9 +24,7 @@ function winded(b,dt){
 /* το χρώμα αλλάζει ανά περιοχή, ώστε να μη χάνεται ποτέ μέσα στο φόντο */
 const PINK = ['#ff5c8a','#ffffff'], CYAN = ['#4ff0ff','#ffffff'], AMBER = ['#ffd23c','#ffffff'], hotC = () => [4,6,7,11,12].includes(area)?CYAN:PINK, goC = () => [4,7,9,10,11,12].includes(area)?CYAN:AMBER;
 /* λωρίδα στο πάτωμα που γεμίζει όσο πλησιάζει η ώρα */
-function floorBar(x0,x1,y,q,C){ x0 = Math.round(x0); x1 = Math.round(x1); const w = x1-x0, f = Math.round(w*Math.min(1,q)/2), m = x0+w/2; g.fillStyle = '#07080f'; g.fillRect(x0-1,y-4,w+2,6); g.fillStyle = C[0]; g.fillRect(x0,y-3,w,4); g.fillStyle = C[1]; g.fillRect(Math.round(m-f),y-2,f*2,2); g.globalAlpha = .16+.2*q; g.fillStyle = C[0]; g.fillRect(x0,y-32,w,29); g.globalAlpha = 1; if(q>.7&&Math.floor(t*24)%2){ g.fillStyle = C[1]; g.fillRect(x0,y-3,w,4); } }
 /* βέλη προς τα εκεί που θα ορμήσει */
-function rushMarks(b,q){ const GO = goC(); const y = flying.has(b.kind)?Math.round(b.y-b.h/2):b.F-3; for(let i=0;i<6;i++){ const X = Math.round(b.x+b.dir*(b.w/2+10+i*15)); if(X<b.L+4||X>b.R-4) break; const on = (i+1)/6<=q+.17, s = on&&Math.floor(t*14-i)%3===0; g.fillStyle = '#07080f'; for(let k=0;k<5;k++) g.fillRect(X+b.dir*(k<3?k:4-k)*2-2,y-10+k*4-1,6,6); g.fillStyle = on?(s?GO[1]:GO[0]):'#5a5a66'; for(let k=0;k<5;k++) g.fillRect(X+b.dir*(k<3?k:4-k)*2-1,y-10+k*4,4,4); } }
 const REACH = {guard:{raise:[.62,b=>[b.dir>0?18:-62,b.dir>0?62:-18]]},captain:{tel:[.3,b=>b.dir>0?[4,72]:[-72,-4]]},shade:{tel:[.24,b=>b.dir>0?[4,54]:[-54,-4]]},keeper:{tel:[.46,b=>b.dir>0?[4,68]:[-68,-4]]},tailor:{open:[.86,b=>b.dir>0?[-4,60]:[-60,4]],over:[.62,()=>[-17,17]]}};
 const CHARGE = {queen:['tel',.55],guard:['ready',.5],wolf:['tel',.36],captain:['ready',.42],angler:['tel',.55],shade:['ready',.22]};
 const beat = b => (b.rage?(b.kind==='guard'?.72:.74):1)*(night()>1&&b.kind!=='guard'?.86:1)*pace(b);

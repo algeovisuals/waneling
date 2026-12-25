@@ -10,7 +10,6 @@ BSIZE.thrower = [12,24]; BORG.thrower = [38,56]; BPAL.thrower = ['#e6f6ff','#6fb
 EPI.wren = 'He never missed. That was the whole of it.';
 FELL.wren = 'Every candle up here is lit. There is one mark on the wall, exactly in the middle, a hundred years deep.';
 LORDS.wren = '“Let me never miss.” One of the hundred and twelve. He lit the high tapers by throwing fire at them, and the children used to clap. The moon gave him exactly what he asked for: nothing he throws is ever lost. It took him some time to notice that he couldn’t let go of anything.';
-const WRENM = new Map([['#ff6a4d','#a8dcf8'],['#d8322f','#3f86b8'],['#8f1b2b','#1d466c'],['#fff0a8','#ffffff'],['#ffc84a','#d8e4f0'],['#c9822a','#8fa4b8'],['#140c14','#070c14'],['#fffbe0','#ffffff'],['#d5e6ea','#d5e6ea'],['#ffffff','#ffffff'],['#090b12','#070c14']].map(([a,b]) => [K(a),K(b)]));
 
 /* --- το σχήμα: μια φέτα φεγγαριού --- */
 const MOONC = ['#ffffff','#ece0fa','#a898d8'], shardIn = (b,cx,cy,R,A,C) => { const ox = Math.cos(A)*R*.52, oy = Math.sin(A)*R*.52; for(let y=-R-1;y<=R+1;y++) for(let x=-R-1;x<=R+1;x++){ const d = Math.hypot(x,y); if(d>R||Math.hypot(x-ox,y-oy)<R*.82) continue; { const e = Math.hypot(x-ox,y-oy), c1 = Math.hypot(x+ox*1.35,y+oy*1.35), c2 = Math.hypot(x+ox*1.3-oy*.8,y+oy*1.3+ox*.8); b.px(cx+x,cy+y,d>R-1.2?C[2]:e<R*.82+1.2?C[0]:R>6&&(c1<1.6||c2<1.1)?C[2]:x+y<-R*.7?C[0]:C[1]); } } };

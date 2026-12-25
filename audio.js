@@ -13,7 +13,8 @@ const SND = (() => {
     const A = window.AudioContext||window.webkitAudioContext; if(!A) return; ctx = new A();
     low = ctx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 18000; mus = ctx.createGain(); mus.gain.value = lv(vol.music); sfx = ctx.createGain(); sfx.gain.value = lv(vol.sfx)*.85;
     const c = ctx.createDynamicsCompressor(); c.threshold.value = -10; c.ratio.value = 5; low.connect(mus); mus.connect(c); sfx.connect(c); c.connect(ctx.destination);
-    ctx.resume?.().catch(() => {}); load('snd/sfx.wav').then(b => bank = b).catch(() => {}); if(want){ const w = want; want = null; music(w,.4); }
+    ctx.resume?.().catch(() => {}); load('snd/sfx.flac').catch(() => load('snd/sfx.wav')).then(b => bank = b).catch(() => {});      // ίδιος ήχος, το ένα τρίτο σε μέγεθος· το wav μόνο αν ο browser δεν διαβάζει flac
+    if(want){ const w = want; want = null; music(w,.4); }
   }
   function music(n,f=1.6){
     if(n===want) return; want = n; if(!ctx) return;

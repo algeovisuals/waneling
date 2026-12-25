@@ -21,12 +21,12 @@ class Pix {
       for(let i=0;i<p.length;i++){ const [x0,y0]=p[i],[x1,y1]=p[(i+1)%p.length]; if((y0<=Y)!==(y1<=Y)) xs.push(x0+(Y-y0)/(y1-y0)*(x1-x0)); }
       xs.sort((m,n)=>m-n); for(let i=0;i+1<xs.length;i+=2) for(let x=Math.round(xs[i]);x<Math.round(xs[i+1]);x++) this.px(x,y,c); } }
   /* φως από πάνω, σκιά από κάτω, με βάση την παλέτα κάθε υλικού */
-  shade(ramps){ const {w,h,d}=this, s=d.slice(); for(const [l,m,k] of ramps){ const L=K(l),M=K(m),D=K(k);
-      for(let i=w;i<d.length-w;i++) if(s[i]===M){ if(!s[i-w]) d[i]=L; else if(!s[i+w]||!s[i+w-1]&&!s[i-1]) d[i]=D; } } }
+  shade(ramps){ const {w,d}=this, s=d.slice(), R=new Map(); for(const [l,m,k] of ramps) R.set(K(m),[K(l),K(k)]);
+    let v=0, q; for(let i=w,e=d.length-w;i<e;i++){ const c=s[i]; if(!c) continue; if(c!==v){ v=c; q=R.get(c); } if(q){ if(!s[i-w]) d[i]=q[0]; else if(!s[i+w]||!s[i+w-1]&&!s[i-1]) d[i]=q[1]; } } }
   outline(c='#090b12'){ const {w,h,d}=this, s=d.slice(), O=K(c); for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){ const i=y*w+x; if(!s[i]&&(s[i-1]||s[i+1]||s[i-w]||s[i+w])) d[i]=O; } }
   flat(c){ const v=K(c); for(let i=0;i<this.d.length;i++) if(this.d[i]) this.d[i]=v; }
   /* κάθε ζωγραφιά παίρνει δικό της καμβά: στο iPhone το drawImage γίνεται αργότερα, και με έναν κοινό καμβά όλα έπαιρναν τη μορφή του τελευταίου */
-  done(){ const pool = this.pool ??= [{cv:this.cv,g:this.g,at:-9}]; let q = pool.find(o => o.at<Pix.now-5); if(!q){ const cv = mk(this.w,this.h); q = {cv,g:cv.getContext('2d')}; pool.push(q); } q.at = Pix.now; q.g.putImageData(this.img,0,0); this.cv = q.cv; this.g = q.g; return q.cv; }
+  done(){ const pool = this.pool ??= [{cv:this.cv,g:this.g,at:-9}]; let q = pool.find(o => o.at<Pix.now-5); if(!q){ const cv = mk(this.w,this.h); q = {cv,g:cv.getContext('2d')}; pool.push(q); } q.at = Pix.now; this.last = q; q.g.putImageData(this.img,0,0); this.cv = q.cv; this.g = q.g; return q.cv; }
 }
 
 /* ============ ΗΡΩΑΣ ============ */
@@ -147,32 +147,7 @@ function foeSprite(f,t,area){
   const b=foePix.clear(), S=SHELL[area]; FOEART[f.k](b,f,S,Math.floor(t*15)/15); b.shade([S,BODY]); b.outline(); if(f.flash>0) b.flat('#ffffff'); return b.done();
 }
 /* --- Φύλακας της Σκουριάς --- */
-const bossPix = new Pix(152,120,76,100), BR=[['#ffc27a','#b8642f','#6a3424'],['#d9dccb','#8b8f86','#4b4f55'],['#5a4650','#382a34','#201720']];
-function bossSprite(f,t){
-  const b=bossPix.clear(); t=Math.floor(t*15)/15;
-  const walk=f.st==='walk'?Math.sin(t*8):0, air=!f.floor, c=f.st==='squat'?7:f.st==='land'?9:f.st==='dead'?12:Math.round(Math.sin(t*2.6)), l=f.st==='rush'?8:f.st==='raise'?-5:f.st==='smash'?8:0;
-  let a=f.st==='raise'?-2.25:f.st==='smash'?.55:f.st==='rush'?-.15:air?-2.5:f.st==='squat'?-2.9:-1.15+Math.sin(t*2.6)*.05;
-  const leg=(x,o)=>{ const fx=x+o*7, fy=air?-4:-Math.max(0,o)*3; b.line(x*.7,-22+c,x+2+o*3,-12+c*.4,'#382a34',6); b.line(x+2+o*3,-12+c*.4,fx,fy-4,'#8b8f86',6); b.rect(fx-5,fy-5,13,5,'#8b8f86'); b.rect(fx-5,fy-1,13,1,'#4b4f55'); };
-  leg(-10,-walk);
-  b.poly([[-14+l,-52+c],[-8+l*.5,-20+c],[-24-l*.6,-8+c*.5+Math.sin(t*5)*2],[-28-l*.8,-14+c],[-20+l*.4,-44+c]],'#382a34');       // μανδύας
-  leg(9,walk);
-  b.poly([[-19+l,-50+c],[-10+l,-57+c],[12+l,-57+c],[20+l,-49+c],[16+l*.5,-24+c],[9,-17+c],[-11,-17+c],[-17+l*.5,-26+c]],'#b8642f');
-  b.poly([[-10+l,-46+c],[13+l,-46+c],[10+l*.7,-28+c],[-6+l*.7,-28+c]],'#6a3424');
-  b.ell(2+l*.9,-38+c,6,6,'#201720'); const hot=f.rage?'#ff4a2a':'#ff9a3a'; b.ell(2+l*.9,-38+c,4,4,hot); b.ell(2+l*.9,-39+c,2+Math.sin(t*9)*.7,2,'#fff0a8');
-  for(const [x,y] of [[-14,-46],[16,-45],[-12,-27],[12,-27]]) b.rect(x+l*.8,y+c,2,2,'#ffc27a');
-  b.rect(-13+l*.4,-24+c,27,3,'#8b8f86');
-  /* κεφάλι */
-  const hx=5+l*1.25, hy=-63+c;
-  b.poly([[hx-10,hy+8],[hx-11,hy-3],[hx-6,hy-10],[hx+5,hy-10],[hx+11,hy-2],[hx+11,hy+8]],'#8b8f86'); b.rect(hx-1,hy-14,3,8,'#b8642f');
-  b.poly([[hx-10,hy-3],[hx-19,hy-10],[hx-20,hy-18],[hx-13,hy-12],[hx-6,hy-9]],'#b8642f'); b.poly([[hx+9,hy-4],[hx+18,hy-10],[hx+20,hy-18],[hx+12,hy-13],[hx+5,hy-9]],'#b8642f');
-  b.rect(hx-2,hy-2,13,4,'#201720'); b.rect(hx+1,hy-1,3,2,hot); b.rect(hx+7,hy-1,3,2,hot); for(let i=0;i<4;i++) b.rect(hx-1+i*3,hy+4,1,4,'#4b4f55');
-  /* σφυρί */
-  const sx=14+l, sy=-47+c, hx2=sx+Math.cos(a+.5)*13, hy2=sy+Math.sin(a+.5)*13+6, L=36, ex=hx2+Math.cos(a)*L, ey=hy2+Math.sin(a)*L, nx=-Math.sin(a), ny=Math.cos(a);
-  b.line(hx2-Math.cos(a)*12,hy2-Math.sin(a)*12,ex,ey,'#382a34',3);
-  const q=(u,v)=>[ex+Math.cos(a)*u+nx*v,ey+Math.sin(a)*u+ny*v]; b.poly([q(-7,-14),q(8,-14),q(8,14),q(-7,14)],'#8b8f86'); b.poly([q(-4,-16),q(5,-16),q(5,-12),q(-4,-12)],'#b8642f'); b.poly([q(-4,12),q(5,12),q(5,16),q(-4,16)],'#b8642f'); b.poly([q(-2,-6),q(3,-6),q(3,6),q(-2,6)],hot);
-  b.line(sx,sy,hx2,hy2,'#382a34',6); b.ell(sx,sy,7,6,'#b8642f'); b.ell(hx2,hy2,3.5,3.5,'#8b8f86'); b.ell(-15+l,-48+c,6,6,'#b8642f');
-  b.shade(BR); b.outline(); if(f.flash>0) b.flat('#ffffff'); return b.done();
-}
+const bossPix = new Pix(152,120,76,100);
 
 /* ============ ΠΛΑΚΙΔΙΑ ============ */
 /* r: βράχος σκούρο→ανοιχτό, t: επιφάνεια, v: βάθος */
@@ -199,8 +174,7 @@ function chunk(cx,cy){
     const wx=cx*CH+tx, wy=cy*CH+ty, v=get(wx,wy);
     if(v!==1) continue;
     const open=[]; for(let j=-2;j<=2;j++) for(let i=-2;i<=2;i++) if((i||j)&&get(wx+i,wy+j)!==1) open.push([(wx+i)*TS,(wy+j)*TS]);
-    /* περιοχή από το πιο κοντινό ανοιχτό πλακίδιο */
-    let A=areaAt(wx,wy); if(0){ let o=open[0],bd=9e9; for(const q of open){ const dd=Math.abs(q[0]-wx*TS)+Math.abs(q[1]-wy*TS); if(dd<bd){bd=dd;o=q;} } A=areaAt(o[0]/TS,o[1]/TS); }
+    let A=areaAt(wx,wy);
     const FI=fidx(wx,wy), A0=A=open.length?zA[FI]:A, M0=rockMix(A,FI), bl=zW[FI]>0&&zA[FI]!==zB[FI], hi=bl?Math.max(zA[FI],zB[FI]):0, lo=bl?Math.min(zA[FI],zB[FI]):0, fh=bl?share(FI,hi):0, Mh=bl?rockMix(hi,FI):0, Ml=bl?rockMix(lo,FI):0, air=(i,j)=>get(wx+i,wy+j)!==1;
     if(!open.length){ b.rect(tx*TS,ty*TS,TS,TS,M0.v); continue; }
     for(let y=0;y<TS;y++) for(let x=0;x<TS;x++){
@@ -232,7 +206,7 @@ function chunk(cx,cy){
   /* διακόσμηση πάνω στον αέρα */
   for(let ty=0;ty<CH;ty++) for(let tx=0;tx<CH;tx++){
     const wx=cx*CH+tx, wy=cy*CH+ty, v=get(wx,wy), FI=fidx(wx,wy); let A=pickA(FI,hash(wx*3+1,wy+57)); if(v===2&&zW[FI]){ let s0=wx; while(get(s0-1,wy)===2) s0--; A=pickA(fidx(s0,wy),hash(s0*3+1,wy+57)); } const M=rockMix(A,FI), x=tx*TS, y=ty*TS, h=hash(wx,wy*3+1);
-    if(v===2&&slabSkip(wx,wy)) continue; if(v===2){ platform(b,x,y,A,M,get(wx-1,wy)!==2,get(wx+1,wy)!==2,wx); continue; }
+    if(v===2) continue;
     if(v===3) continue;
     if(v!==0) continue;
     if(get(wx,wy+1)===1){                                   // πάτωμα
@@ -265,14 +239,6 @@ function chunk(cx,cy){
   }
   spikesIn(b,cx,cy); slabsIn(b,cx,cy);
   c=b.done(); b.d=b.img=null; chunks.set(k,c); return c;
-}
-function platform(b,x,y,A,M,l,r,wx){
-  if(AREAART[A]){ AREAART[A].plat(b,x,y,M,l,r,wx); return; }
-  if(A===7){ b.rect(x,y,16,6,'#6a4c3c'); b.rect(x,y,16,1,'#ffe0b0'); b.rect(x,y+3,16,1,'#44302c'); b.px(x+2,y+2,'#2a1c20'); b.px(x+13,y+2,'#2a1c20'); if(l) b.line(x+1,y,x+1,y+12,'#a4886a'); if(r) b.line(x+14,y,x+14,y+12,'#a4886a'); return; }
-  if(A===3){ b.rect(x,y,16,5,'#5a5f62'); b.rect(x,y,16,1,'#dcd8bd'); b.rect(x,y+4,16,1,'#2a2424'); for(let i=0;i<4;i++) b.line(x+i*4,y+5,x+i*4+3,y+8,'#38241c'); b.rect(x+7,y+2,2,1,'#dcd8bd'); }
-  else { const H=A===2?8:7; for(let i=0;i<16;i++){ const e=(l&&i<2?2-i:0)+(r&&i>13?i-13:0), t=H-e*2-Math.floor(hash(wx*16+i>>1,3)*3); for(let k=0;k<t;k++) b.px(x+i,y+k+(k?0:0),k===0?M.t[2]:k<3?M.t[1]:k<5?M.r[3]:M.r[1]); }
-    if(A===0) for(let i=0;i<3;i++){ const n=hash(wx*3+i,9)*13; for(let k=0;k<n;k++) b.px(x+3+i*5+Math.sin(k*.4+i),y+6+k,'#3f5a34'); }
-    if(A===2) b.poly([[x+4,y+6],[x+9,y+6],[x+6,y+11+hash(wx)*6]],'#6fa9d6'); if(A===1&&hash(wx)>.4) b.rect(x+6,y+5,2,4+hash(wx,2)*6,M.t[1]); }
 }
 
 /* ============ ΦΟΝΤΑ (τρία επίπεδα βάθους ανά περιοχή) ============ */
@@ -339,15 +305,11 @@ const benchArt = lit => sprite('bench'+lit,72,56,36,52,b => {
   b.rect(24,-42,2,42,'#4b4f55'); b.rect(21,-2,8,2,'#8b8f86'); b.line(25,-43,19,-45,'#4b4f55'); b.rect(18,-45,2,4,'#4b4f55'); b.rect(15,-41,8,2,'#8b8f86'); b.rect(16,-39,6,8,lit?'#ffc84a':'#4a3a30'); if(lit) b.rect(18,-37,2,4,'#ffffff'); b.rect(15,-31,8,2,'#8b8f86');
 });
 const leverArt = on => sprite('lever'+on,32,32,16,28,b => { b.rect(-7,-4,14,4,'#8b8f86'); b.rect(-7,-4,14,1,'#dcd8bd'); b.rect(-3,-7,6,3,'#5a5f62'); b.line(0,-6,on?9:-9,-18,'#a0623c',2); b.ell(on?9:-9,-19,3,3,on?'#7fe0b8':'#d8322f'); b.px(on?8:-10,-20,'#ffffff'); });
-const heartArt = () => sprite('heart',20,24,10,16,b => { flame(b,0,0,true); });
 function flame(b,x,y,on,s=1){ const p=[[x,y-8],[x+3,y-3],[x+5,y+1],[x+3,y+5],[x-3,y+5],[x-5,y+1],[x-3,y-3]]; b.poly(p,on?'#ff8a3c':'#2a2430'); if(on){ b.poly([[x,y-4],[x+3,y+1],[x+2,y+5],[x-2,y+5],[x-3,y+1]],'#ffc84a'); b.rect(x-1,y+1,2,3,'#ffffff'); } }
-const flameArt = on => sprite('flame'+on,14,18,7,10,b => flame(b,0,0,on));
 const emberArt = f => sprite('ember'+f,28,34,14,20,b => { const w=[0,1,0,-1][f]; b.poly([[w*2,-13],[4,-6],[7,1],[4,8],[-4,8],[-7,1],[-4,-5+w]],'#d8322f'); b.poly([[w,-7],[3,-1],[4,3],[2,7],[-2,7],[-4,3],[-3,-1]],'#ff8a3c'); b.poly([[0,-2],[2,2],[1,6],[-1,6],[-2,2]],'#fff0a8'); b.rect(-3,1,2,2,'#140c14'); b.rect(2,1,2,2,'#140c14'); });
 const dashArt = f => sprite('dash'+f,48,28,24,14,b => { for(let i=0;i<3;i++){ const L=[14,18,11][(i+f)%3]; b.rect(-L,-4+i*4,L,2,'#6f9f45'); b.rect(-L+4,-4+i*4,L-4,1,'#b4d765'); } b.poly([[-2,-8],[11,0],[-2,8],[2,0]],'#6f9f45'); b.poly([[0,-6],[9,0],[2,0]],'#b4d765'); b.rect(4,-1,3,1,'#ffffff'); });
 const endArt = () => sprite('end',80,96,40,92,b => { b.rect(-22,-6,44,6,'#6b5fa8'); b.rect(-22,-6,44,1,'#ffffff'); b.rect(-16,-12,32,6,'#8a80c0'); b.rect(-16,-12,32,1,'#ffffff'); for(let y=-82;y<-12;y++){ const w=6+(y+82)*.05; b.rect(-w,y,w*2,1,'#8a80c0'); b.rect(-w,y,2,1,'#d8c9f0'); b.rect(w-3,y,3,1,'#453b7c'); } for(let y=-24;y<=24;y++) for(let x=-24;x<=24;x++) if(x*x+y*y<400&&(x-8)**2+(y+3)**2>270) b.px(x+4,y-64,x<-13?'#ffffff':'#ffe08a'); });
 const gateArt = h => sprite('gate'+h,20,h*16+4,2,2,b => { for(let i=0;i<3;i++){ b.rect(1+i*5,0,3,h*16,'#75706a'); b.rect(1+i*5,0,1,h*16,'#dcd8bd'); } for(let y=6;y<h*16;y+=20){ b.rect(0,y,16,4,'#5a3826'); b.rect(0,y,16,1,'#b8642f'); b.rect(7,y+1,2,2,'#ffc27a'); } });
-const globArt = () => sprite('glob',14,14,7,7,b => { b.ell(0,0,4,4,'#ff8a3c'); b.ell(-1,-1,2,2,'#fff0a8'); });
-function waveArt(f){ return sprite('wave'+f,36,32,18,28,b => { for(let i=0;i<4;i++){ const h=[8,18,24,14][i]+((f+i)%2)*4, x=-12+i*7; b.poly([[x-5,0],[x+2,-h],[x+5,0]],i>1?'#ffc84a':'#ff8a3c'); b.poly([[x-2,0],[x+2,-h*.6],[x+3,0]],'#fff0a8'); } }); }
 
 /* φως με κουκκίδες (dither). Οι ακτίνες πάνε με σκαλοπάτια: ένα φως που μεγαλώνει σιγά σιγά δεν φτιάχνει καινούργια ζωγραφιά σε κάθε καρέ */
 const lampR = r => r<20?Math.max(2,Math.round(r)):r<40?Math.round(r/2)*2:Math.round(r/4)*4, stampK = new WeakMap();

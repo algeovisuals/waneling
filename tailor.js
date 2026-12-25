@@ -32,27 +32,8 @@ Object.assign(BOSSAI,{
     else if(b.st==='clapC'){ b.vx=b.vy=0; if(b.tm>.8*q) free(); }
   }
 });
-Object.assign(BOSSART,{
-  tailor(b,f,t){
-    const G='#e8dcc0', D='#a8987a', s=Math.round(Math.sin(t*2.6+f.i*2)), st=f.st, d=f.dir>0?1:-1, X=v=>v*d, fist=st==='clapA'||st==='clapB'||st==='clapC', stab=st==='stab'||st==='over'||st==='rest'||st==='walk'||st==='pins';
-    /* μανίκι που χάνεται στο σκοτάδι */
-    for(let i=0;i<9;i++){ const w=15-i*.6, y=-34-i*5+s*(1-i/9), x=Math.sin(t*1.7+i*.5)*i*.8; if(i<6||i%2) b.rect(x-w/2-2,y,w+4,5-(i>5?2:0),i%3===1?'#8f1b2b':'#d8322f'); if(i<7) b.rect(x+w/2-2,y+1,2,2,'#ffc84a'); } b.rect(-12,-37+s,25,5,'#f4ecd0'); b.rect(-12,-33+s,25,1,D);
-    if(fist){ b.poly([[-9,-32+s],[10,-32+s],[12,-14],[9,-2],[-8,-2],[-11,-14]],G); const sd=f.i?-1:1; for(let i=0;i<4;i++) b.rect(sd>0?9:-14,-29+i*6,6,5,i&1?G:'#f4ecd0'); b.line(-6*sd,-26,-10*sd,-36+s,G,5); return; }
-    b.ell(0,-20+s,13,12,G); b.line(-6,-14+s,-2,-26+s,D); b.rect(-3,-22+s,7,6,'#f4ecd0');
-    if(!f.i){ /* βελόνα στα δάχτυλα */
-      const hor=st==='line'||st==='stitch', a=hor?(d>0?0:Math.PI):Math.PI/2; const gx=hor?X(12):1, gy=hor?-16+s:-8+s; for(let i=0;i<3;i++){ const q=(i-1)*7; b.line(hor?X(8):q,hor?-20+q*.9+s:-14+s,hor?X(17):q*.45+(i-1),hor?-16+q*.35+s:-4+s,i===1?'#f4ecd0':G,4); } b.line(X(-9),-24+s,X(-15),-15+s,G,5); b.line(X(-15),-15+s,X(-9),-8+s,G,4);
-      const L=hor?44:30, sx=gx-Math.cos(a)*16, sy=gy-Math.sin(a)*(hor?0:16); b.line(sx,sy,gx+Math.cos(a)*L,gy+Math.sin(a)*Math.min(L,hor?0:16),'#d9dccb',3); b.line(sx,sy-1,gx+Math.cos(a)*(L-6),gy-1+Math.sin(a)*Math.min(L-6,hor?0:12),'#ffffff'); b.rect(sx-1,sy-1,3,3,'#0a0c14');
-    } else { /* ψαλίδι */
-      const op=st==='open'?.55+Math.sin(t*20)*.04:st==='snip'?(f.tm<.16?.6:.03):.22+Math.sin(t*3)*.06; for(const q of [-1,1]){ const a=q*op, cx=X(15), cy=-16+s; b.line(cx,cy,cx+X(Math.cos(a)*36),cy+Math.sin(a)*36,'#8b8f86',4); b.line(cx,cy-1,cx+X(Math.cos(a)*35),cy-1+Math.sin(a)*35,'#ffffff'); const hx0=cx-X(Math.cos(a)*13), hy=cy-Math.sin(a)*13; b.ell(hx0,hy,6,5,'#8f1b2b'); b.ell(hx0,hy,3,2.4,G); b.line(X(-2),-19+s+q*6,hx0,hy,q>0?'#f4ecd0':G,4); } b.ell(X(15),-16+s,2,2,'#ffc84a'); b.line(X(-9),-24+s,X(-14),-14+s,G,5);
-    }
-  }
-});
+
 /* η κόκκινη κλωστή που ενώνει τα χέρια, και οι κλωστές που δείχνουν πού θα πέσουν οι καρφίτσες */
-function threadDraw(){
-  const l = bosses.filter(b => b.kind==='tailor'&&b.st!=='dead'); if(!l.length||Math.abs(l[0].x-p.x)>700||Math.abs(l[0].y-p.y)>500) return;
-  if(l.length===2){ const [a,b]=l, d=Math.abs(a.x-b.x), sag=Math.max(8,70-d*.18); for(let i=0;i<=60;i++){ const k=i/60; g.fillStyle=i%8<6?'#d8322f':'#ff8a6a'; g.fillRect(Math.round(a.x+(b.x-a.x)*k),Math.round(a.y-14+(b.y-a.y)*k+Math.sin(k*Math.PI)*sag+Math.sin(k*9+t*4)*2),2,1); } }
-  for(const b of l) if(b.st==='pins'&&b.at) b.at.forEach((x,i) => { if(i<b.n) return; g.globalAlpha=.35+.35*Math.sin(t*22+i); g.fillStyle='#ff8a6a'; for(let y=b.T;y<b.F;y+=6) g.fillRect(Math.round(x),y,1,4); g.globalAlpha=1; });
-}
 /* το εργαστήρι: κουκούλες κρεμασμένες στο βάθος, μία για καθέναν πριν από σένα */
 STONES.push({x:393,y:219,s:['Measurements: height, small. Shoulders, narrow. Head: never looks back.','In the margin, much older: “for Fay, so I can see her in the dark.”','Pieces made: 112. Returned: none.']});
 const hoods0 = hiveDraw;
