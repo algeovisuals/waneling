@@ -58,9 +58,10 @@ function showTab(k){
     const pg = count(PAGES), or = count(ORES)-(save.sword===2?6:save.sword===1?2:0), w = waxLeft(), v = count(STRINGS); if(pg&&!save.r_zach) L.push(['g',pg]); if(or>0) L.push(['o',or]); if(w) L.push(['w',w]); if(v&&!save.r_violin) L.push(['v',v]);
     G.replaceChildren(...L.map(([i,n,q]) => cell(q?cvs(partArt(q.have,q.need),40,40):cvs(icon(i)),BAG[i][0],swapOn()&&(i==='sword'?'blade':i)===armId(),e => { SND.play('ui'); tell(...BAG[i],factOf(i)); const w = i==='sword'?'blade':i; if(swapOn()&&ARMS[w]&&!autoTap&&w!==armId()){ setArm(w,true); SND.play('equip'); store(); for(const o of G.querySelectorAll('.on')) o.classList.remove('on'); e.classList.add('on'); }},n))); for(let i=L.length;i<18;i++){ const e = document.createElement('span'); e.className = 'cell void'; G.append(e); } if(L.length){ autoTap = true; G.firstChild.click(); autoTap = false; } else $('desc').textContent = '';
   }
+  $('pause').firstElementChild.classList.toggle('charming',k==='charm'); $('hang').hidden = k!=='charm';
   if(k==='charm'){
-    const top = document.createElement('div'); const worn = [...save.eq].sort((a,b) => costOf(b)-costOf(a)).flatMap(c => costOf(c)>1?[c,c]:[c]); top.className = 'slots'+(slots()>4?' many':''); for(let i=0;i<Math.max(4,slots());i++){ const e = document.createElement('span'); e.className = 'cell '+(i<slots()?'slot':'shut'); const c = worn[i]; if(c&&i<slots()){ e.append(cvs(icon(c))); if(worn[i-1]===c) e.classList.add('half'); if(worn[i+1]===c) e.classList.add('pair'); } top.append(e); }
-    G.replaceChildren(top,...Object.keys(CHARMS).map(c => save[c] ? cell(cvs(icon(c)),CHARMS[c][0],has(c),() => { tell(...CHARMS[c],factOf(c)); if(picked===c||has(c)||fits(c)) wear(c); else { SND.play('clank',{vol:.6}); top.classList.remove('no'); void top.offsetWidth; top.classList.add('no'); } picked = c; },costOf(c)>1?'2':'') : Object.assign(document.createElement('span'),{className:'cell void'})));
+    G.replaceChildren(...Object.keys(CHARMS).map(c => { if(!save[c]) return Object.assign(document.createElement('span'),{className:'cell void'}); const b = cell(cvs(icon(c)),CHARMS[c][0],has(c),() => charmTap(c),costOf(c)>1?'2':''); b.dataset.c = c; return b; }));
+    picked = null; hangGo(true); if(save.eq[0]){ picked = save.eq[0]; charmSay(picked); }
   }
   if(k==='hood') hoodTab(G); else hoodDot(); if(k==='wish') wishTab(G); else wishDot();
   if(k==='beast'){
@@ -70,7 +71,10 @@ function showTab(k){
       ...MINIS.map(d => { const n = save[d.id], c = nearFace(d); if(!n){ const z = c.getContext('2d'); z.globalCompositeOperation = 'source-in'; z.fillStyle = '#22131c'; z.fillRect(0,0,c.width,c.height); } const x = cell(c,n?d.name:'Unknown',false,() => { SND.play('ui'); n ? tell(d.name,d.wish) : tell('?'); }); x.classList.add('lord'); return x; }));
   }
 }
-function wear(c){ const i = save.eq.indexOf(c); if(i>=0) save.eq.splice(i,1); else if(fits(c)) save.eq.push(c); else { SND.play('clank',{vol:.6}); return; } p.hp = Math.min(p.hp,maxHp()); store(); SND.play(i>=0?'tab':'equip'); const y = $('grid').scrollTop; showTab('charm'); $('grid').scrollTop = y; tell(...CHARMS[c],factOf(c)); }
+const charmSay = c => { tell(...CHARMS[c],factOf(c)); for(const o of $('grid').querySelectorAll('.cell')) o.classList.toggle('pick',o.dataset.c===c); };
+/* πρώτο πάτημα σε κρεμασμένο: το διαβάζεις. Δεύτερο: το κατεβάζεις. Όσα δεν φοράς κρεμιούνται αμέσως, αν χωράνε */
+function charmTap(c){ const was = picked===c; picked = c; if(has(c)){ if(was) wear(c); else SND.play('ui'); } else if(fits(c)) wear(c); else { SND.play('clank',{vol:.6}); hangNo(); } charmSay(c); }
+function wear(c){ const i = save.eq.indexOf(c); if(i>=0) save.eq.splice(i,1); else if(fits(c)) save.eq.push(c); else { SND.play('clank',{vol:.6}); return; } p.hp = Math.min(p.hp,maxHp()); store(); SND.play(i>=0?'tab':'equip'); const o = $('grid').querySelector('[data-c='+c+']'); if(o) o.classList.toggle('on',has(c)); if(tab==='charm'&&!$('pause').hidden) hangGo(false); }
 for(const b of $('tabs').children) b.onclick = () => { SND.play('tab'); showTab(b.dataset.t); };
 
 /* ============ ΝΕΟΙ ΧΑΡΑΚΤΗΡΕΣ ============ */
