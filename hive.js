@@ -2,7 +2,7 @@
 SHELL[9] = ['#ffe08a','#f0a830','#8a5210'];
 Object.assign(SIZE2,{bee:[16,14],grub:[24,14]}); Object.assign(HP2,{bee:4,grub:7}); FLY.add('bee');
 /* μέλι στο πάτωμα: [x, πάτωμα, πλάτος] — βαραίνει τα πόδια. Μεμβράνες: σε πετάνε ψηλά */
-const HONEY = [[551,108,7],[533,108,6],[552,142,6],[569,142,7],[484,110,8],[494,162,8]], PADS = [[509,142,3],[525,142,2],[573,108,2],[566,142,3],[498,110,3],[476,162,2]];
+const HONEY = [[551,108,7],[533,108,6],[552,142,6],[569,142,7],[484,110,8],[494,162,8]], PADS = [[515,142,3],[525,142,2],[583,108,2],[566,142,3],[498,110,3],[476,162,2]];
 const onList = (L,x,y) => L.some(([a,b,w]) => x>=a*TS&&x<(a+w)*TS&&Math.abs(y-b*TS)<3);
 function floorsReset(){ for(const c of FLOORS){ const open = save[c.id]&&!(c.boss&&!save[c.boss]), v = open?0:5; if(at(c.x,c.y)!==v){ if(open) breakWall(c); else { fill(c.x,c.y,c.w,c.h,5); chunks.clear(); } } } }
 function hiveStep(dt,fall){
