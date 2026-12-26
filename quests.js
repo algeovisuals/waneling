@@ -25,7 +25,7 @@ const gift = (key,name) => () => { save[key] = true; store(); p.hp = maxHp(); gi
 const DIALOG = {
   martha(n){
     const L=count(LAMPS.map(l=>l.id));
-    if(save.eater) return ['You know what I did last night? Nothing. I sat outside and I looked up.','Sixty years I lit lanterns so that nobody would see how empty the sky was.'];
+    if(save.eater&&save.r_martha) return ['You know what I did last night? Nothing. I sat outside and I looked up.','Sixty years I lit lanterns so that nobody would see how empty the sky was.'];
     if(save.r_martha&&save.hat&&n%2) return ['...You found it. I can tell by the way you’re not talking.','Folded? He always folded it. Even in a hurry. It’s fine where it is.'];
     if(save.r_martha) return ['All six are burning. Can you hear them? Lanterns hum when they’re happy.','My husband used to say a wick remembers the first hand that lit it.'];
     if(L===6) return {warm:warmAt(LAMPS),lines:['I saw them. One by one, from far away. I thought my eyes were being kind to me.','The last one was his. He lit it, and then there was no one to light the way back. Now there is.','Take his wick. It catches at the smallest thing, just like he did.'],end:() => { save.r_martha = true; store(); p.hp = maxHp(); lampsTour(() => giveTo('r_martha','Martha’s Wick')); }};
@@ -70,8 +70,9 @@ const DIALOG = {
   },
   kleio(n){
     const c=count(SEALS);
-    if(save.eater) return ['I count her every night. She’s still there. Every night.','And I found a new star beside her. Small and red. I won’t tell you what I named it.'];
-    if(save.lens&&!save.r_kleio) return {lines:['My lens! Where... no, don’t say. I can see it in the glass. There’s still dark in it.','Now I see. She isn’t gone. She’s right there, and something is sitting on her, eating. Slowly. Like someone collecting what they’re owed.','I was saving this flame for winter. Winter’s here.'],end:gift('r_kleio','Clio’s Flame')};
+    if(save.eater&&save.r_kleio) return ['I count her every night. She’s still there. Every night.','And I found a new star beside her. Small and red. I won’t tell you what I named it.'];
+    if(save.eater&&!save.lens&&n) return ['She’s back. I can see that much without a lens. A fool could see that much.','I’d still like to measure her. The lens went down the well. I’ve got my pencil ready.'];
+    if(save.lens&&!save.r_kleio) return {lines:['My lens! Where... no, don’t say. I can see it in the glass. There’s still dark in it.',save.eater?'Hold still. Hold still... There. She comes out even. For the first time in a hundred years, she comes out even.':'Now I see. She isn’t gone. She’s right there, and something is sitting on her, eating. Slowly. Like someone collecting what they’re owed.','I was saving this flame for winter. Winter’s here.'],end:gift('r_kleio','Clio’s Flame')};
     if(!n) return ['Don’t stand in front of the telescope. Although, what am I saying, it has no lens. Stand where you like.','Clio. I measured the moon. Every wish made her a little thinner, every candle made her whole again. One night I measured, and it didn’t come out even.','The lens fell down the well, and the well has no bottom. Only a place where you stop hearing.'];
     if(save.shade&&n%2&&c<7) return ['You have a different shadow from last time. A lighter one.','Note: the night down there isn’t empty. It’s full of everyone who didn’t make it across.'];
     if(c===7) return ['All seven. The stone in the east is warm. My hand says so, not the instruments.'];
