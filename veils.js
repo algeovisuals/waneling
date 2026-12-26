@@ -29,7 +29,7 @@ function veilSet(v,on){ fillAt(vWall(v),on?0:1); fillAt(vBox(v),on?0:1); vZone(v
 function veilsReset(){ for(const v of VEILS){ v.n = 0; v.at = -9; veilSet(v,!!save[v.id]); } SPOTS = null; chunks.clear(); fieldMake(); }
 const veilAt = (tx,ty) => VEILS.find(v => { if(save[v.id]||rush) return false; const b = vWall(v); return tx>=b.x&&tx<b.x+b.w&&ty>=b.y&&ty<b.y+b.h; });
 /* επιστρέφει true αν ο τοίχος είναι κούφιος: τότε ο συνηθισμένος ήχος δεν παίζει */
-function veilHit(tx,ty){ const v = veilAt(tx,ty); if(!v) return false; if(t-v.at<.15) return true; v.at = t; v.n = (v.n||0)+1; sfx('hollow',{vary:.04,gap:0}); if(v.n>=3) veilOpen(v); return true; }
+function veilHit(tx,ty){ const v = veilAt(tx,ty); if(!v) return false; if(t-v.at<.15) return true; v.at = t; v.n = (v.n||0)+1; sfx('clank',{vary:.06,vol:.45,gap:0}); sfx('hollow',{vary:.02,k:Math.min(2,v.n-1),gap:0}); if(v.n>=3) veilOpen(v); return true; }
 function veilOpen(v){ save[v.id] = true; store(); veilSet(v,true); SPOTS = null; fieldMake(); const b = vBox(v), w = vWall(v), R = ROCK[v.A].r; for(let y=b.y-3;y<=b.y+b.h+3;y+=2) for(let x=Math.min(b.x,w.x)-3;x<=Math.max(b.x+b.w,w.x+2)+3;x+=2) chunks.delete((x/CH|0)+(y/CH|0)*100);
   sfx('wall',{gap:0}); quake(7); stop = .09; for(let i=0;i<4;i++) bitsAt((w.x+1)*TS,(w.y+i+.5)*TS,15,R,150,60,5); dust(w.x*TS+16,(v.y+1)*TS,14); vaultSpawn(v); }
 /* --- οι φύλακες: κλεισμένοι εκεί από την τελευταία νύχτα --- */
@@ -102,5 +102,16 @@ FORM.kint = (b,s,{l,up,leg}) => { const M = ['#ffffff','#e4ded4','#b4aca8','#7c7
 COATS.push({id:'kint',form:'kint',c:['#ffffff','#e4ded4','#b4aca8'],g:['#fff3b8','#ffc84a','#b87a24'],glove:'#7c7682',arm:'#b4aca8',quiet:1,name:'The One Who Never Came',text:'He carved it for you before you were made. He must have got tired of waiting. He never did the face.',on:() => save.xhood});
 
 /* ήχος: χτύπημα σε πέτρα με άδειο χώρο πίσω της */
-SFX.hollow = [0,.75];
-const hollowBuf = ctx => { const R = ctx.sampleRate, n = Math.floor(R*.75), B = ctx.createBuffer(1,n,R), d = B.getChannelData(0); let lp = 0; const dry = new Float32Array(n); for(let i=0;i<n;i++){ const q = i/R; lp += ((Math.random()*2-1)-lp)*.22; dry[i] = Math.sin(6.2832*(96*q+3.2*(1-Math.exp(-q*30))))*Math.exp(-q*15)*.85+Math.sin(6.2832*171*q)*Math.exp(-q*20)*.4+Math.sin(6.2832*263*q)*Math.exp(-q*28)*.24+lp*Math.exp(-q*70)*1.5; } for(let i=0;i<n;i++){ let v = dry[i]; for(const [s,g] of [[.061,.34],[.113,.24],[.187,.16],[.274,.1]]){ const j = i-Math.floor(s*R); if(j>=0) v += dry[j]*g; } d[i] = Math.max(-1,Math.min(1,v*.8*Math.min(1,(n-i)/(R*.1)))); } return B; };
+SFX.hollow = [0,1.2];
+/* πέτρες που μετακινούνται μέσα στον τοίχο: χτυπάνε η μία την άλλη, σέρνονται, και κάτι ψιλά πέφτουν από πίσω. k: 0-2, κάθε χτυπιά τις κουνάει περισσότερο */
+const hollowBuf = (ctx,k=0) => { const R = ctx.sampleRate, n = Math.floor(R*1.2), B = ctx.createBuffer(1,n,R), d = B.getChannelData(0), dry = new Float32Array(n), W2 = 6.2832; let sd = 977+k*3571; const rnd = () => (sd = sd*16807%2147483647)/2147483647, nz = () => rnd()*2-1;
+  /* μία πέτρα πάνω σε άλλη: στεγνό, κοφτό, χωρίς νότα */
+  const stone = (at,f,g,len) => { const o = Math.floor(at*R), m = [1,1.47,2.09,2.83,3.71].map((q,i) => [f*q*(.96+rnd()*.08),(1/(1+i*.55))*(.6+rnd()*.5),(58+i*34)/len,rnd()*6]); let y = 0; for(let i=0;i<R*.14*len&&o+i<n;i++){ const q = i/R; let v = 0; for(const [F,G,D,P] of m) v += Math.sin(W2*F*q+P)*G*Math.exp(-q*D); y += (nz()-y)*.45; dry[o+i] += (v*.42+y*1.3*Math.exp(-q*210/len))*g*Math.min(1,q/.0006); } };
+  stone(0,420,.62,1.5); stone(.012,690,.4,1.1); const big = [[.07,510,.4],[.128,370,.46],[.2,620,.32],[.265,450,.34]]; for(const [a,f,g] of big) stone(a+rnd()*.018,f*(.9+rnd()*.25),g*(.85+k*.16),1.25); for(let i=0;i<5+k*4;i++) stone(.09+rnd()*rnd()*(.55+k*.1),850+rnd()*1500,.09+rnd()*.13,.55+rnd()*.3);
+  /* σύρσιμο: κολλάει και γλιστράει */
+  { let a = 0, b = 0, e = 0, w = 0, nx = 0; const L = .3+k*.09; for(let i=Math.floor(.03*R);i<R*(L+.14);i++){ const q = i/R-.03; if(i>=nx){ w = .3+rnd()*.9; nx = i+R*(.012+rnd()*.03); } w *= 1-26/R; e += (w-e)*.02; a += (nz()-a)*.26; b += (a-b)*.05; dry[i] += (a-b)*e*(.46+k*.12)*Math.max(0,Math.sin(Math.min(1,q/L)*3.1416))**.7; } }
+  /* ψιλά που κυλάνε κάτω */
+  for(let i=0;i<9+k*7;i++) stone(.3+rnd()*.62,2100+rnd()*2300,(.028+rnd()*.045)*(1.1-i*.02),.32);
+  /* λίγος χώρος από πίσω */
+  for(let i=0;i<n;i++) d[i] = dry[i]; for(const [s,g,c] of [[.047,.24,.4],[.089,.18,.32],[.143,.13,.26],[.211,.09,.2],[.307,.06,.16]]){ const o = Math.floor(s*R); let y = 0; for(let i=o;i<n;i++){ y += (dry[i-o]-y)*c; d[i] += y*g; } }
+  let pk = 0; for(let i=0;i<n;i++) pk = Math.max(pk,Math.abs(d[i])); for(let i=0;i<n;i++) d[i] *= .66/pk*Math.min(1,(n-i)/(R*.15)); return B; };

@@ -13,7 +13,7 @@ const SND = (() => {
     const A = window.AudioContext||window.webkitAudioContext; if(!A) return; ctx = new A();
     low = ctx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 18000; mus = ctx.createGain(); mus.gain.value = lv(vol.music); sfx = ctx.createGain(); sfx.gain.value = lv(vol.sfx)*.85;
     const c = ctx.createDynamicsCompressor(); c.threshold.value = -10; c.ratio.value = 5; low.connect(mus); mus.connect(c); sfx.connect(c); c.connect(ctx.destination);
-    ctx.resume?.().catch(() => {}); load('snd/sfx.flac').catch(() => load('snd/sfx.wav')).then(b => bank = b).catch(() => {});      // ίδιος ήχος, το ένα τρίτο σε μέγεθος· το wav μόνο αν ο browser δεν διαβάζει flac
+    ctx.resume?.().catch(() => {}); load('snd/sfx.flac').catch(() => load('snd/sfx.wav')).then(b => bank = b).catch(() => {}); for(const k of [0,1,2]) setTimeout(() => { made[k] ??= hollowBuf(ctx,k); },2500+k*400);      // ίδιος ήχος, το ένα τρίτο σε μέγεθος· το wav μόνο αν ο browser δεν διαβάζει flac
     if(want){ const w = want; want = null; music(w,.4); }
   }
   function music(n,f=1.6){
@@ -27,7 +27,7 @@ const SND = (() => {
   function play(n,o={}){
     played.push(n); if(played.length>60) played.shift();
     if(!ctx||!bank||ctx.state!=='running'||!vol.sfx) return; const now = ctx.currentTime; if(now-(last[n]||-1)<(o.gap??.04)) return; last[n] = now;
-    const s = ctx.createBufferSource(), g = ctx.createGain(), m = SFX[n], r = (o.rate||1)*(1+(o.vary??.05)*(Math.random()*2-1)); s.buffer = n==='hollow'?made.hollow ??= hollowBuf(ctx):bank; s.playbackRate.value = r; g.gain.value = o.vol??1; s.connect(g);
+    const s = ctx.createBufferSource(), g = ctx.createGain(), m = SFX[n], r = (o.rate||1)*(1+(o.vary??.05)*(Math.random()*2-1)); s.buffer = n==='hollow'?made[o.k||0] ??= hollowBuf(ctx,o.k||0):bank; s.playbackRate.value = r; g.gain.value = o.vol??1; s.connect(g);
     if(o.pan && ctx.createStereoPanner){ const p = ctx.createStereoPanner(); p.pan.value = Math.max(-.8,Math.min(.8,o.pan)); g.connect(p); p.connect(sfx); } else g.connect(sfx);
     s.start(now,m[0],m[1]);
   }
