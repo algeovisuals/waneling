@@ -526,7 +526,7 @@ function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.i
   g.globalCompositeOperation='lighter'; for(const [x,y,r,c] of lights) if(c!==PALE){ g.globalAlpha=.17+(c===WARM?.03*Math.sin(t*9+x):0); g.drawImage(lightStamp(r,c),Math.round(x-cx-r),Math.round(y-cy-r)); } g.globalAlpha=1; g.globalCompositeOperation='source-over';
   /* εφέ, πάνω από το σκοτάδι */
   fxDraw(cx,cy);
-  airs(cx,cy,true);
+  airs(cx,cy,true); fgDraw(cx,cy);
   if(dead) deathScene(cx,cy);
   /* κύκλος που κλείνει και ανοίγει */
   const f=dead?0:fade; if(f>0){ const R=Math.max(0,(1-f))*Math.hypot(VW,VH)*.6, X=p.x-cx, Y=p.y-12-cy; g.fillStyle='#0a0c14'; for(let y=0;y<VH;y+=4){ const d=R*R-(y+2-Y)**2, w=d>0?Math.floor(Math.sqrt(d)/4)*4:0; if(w){ g.fillRect(0,y,X-w,4); g.fillRect(X+w,y,VW,4); } else g.fillRect(0,y,VW,4); } }
