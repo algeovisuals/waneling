@@ -15,6 +15,9 @@ const CHARMS = {
 };
 const has = k => !!save.eq && save.eq.includes(k);
 const slots = () => 2+(save.r_ippo?1:0)+(save.r_violin?1:0)+(save.xpin?1:0)+(save.r_wat?1:0)+(save.r_melpo?1:0)+(save.r_errata?1:0);
+/* τα δυνατά πιάνουν δύο θέσεις */
+const HEAVY = new Set(['k2','k4','k9','k12','k16','k26']), costOf = c => HEAVY.has(c)?2:1, usedSlots = () => save.eq.reduce((a,c) => a+costOf(c),0), fits = c => usedSlots()+costOf(c)<=slots(), putOn = c => { if(!has(c)&&fits(c)) save.eq.push(c); };
+function trimEq(){ save.eq = [...new Set(save.eq||[])]; while(usedSlots()>slots()) save.eq.pop(); }
 const waxLeft = () => count(WAX)-(save.waxed||0);
 const BAG = {
   dash:['Rush','An arrow that has forgotten who loosed it.'], wings:['Wings','Your feet are not the only thing holding you.'], claws:['Claws','The stone didn’t want to hold you. You talked it round, without a word.'],
@@ -56,8 +59,8 @@ function showTab(k){
     G.replaceChildren(...L.map(([i,n,q]) => cell(q?cvs(partArt(q.have,q.need),40,40):cvs(icon(i)),BAG[i][0],swapOn()&&(i==='sword'?'blade':i)===armId(),e => { SND.play('ui'); tell(...BAG[i],factOf(i)); const w = i==='sword'?'blade':i; if(swapOn()&&ARMS[w]&&!autoTap&&w!==armId()){ setArm(w,true); SND.play('equip'); store(); for(const o of G.querySelectorAll('.on')) o.classList.remove('on'); e.classList.add('on'); }},n))); for(let i=L.length;i<18;i++){ const e = document.createElement('span'); e.className = 'cell void'; G.append(e); } if(L.length){ autoTap = true; G.firstChild.click(); autoTap = false; } else $('desc').textContent = '';
   }
   if(k==='charm'){
-    const top = document.createElement('div'); top.className = 'slots'+(slots()>4?' many':''); for(let i=0;i<Math.max(4,slots());i++){ const e = document.createElement('span'); e.className = 'cell '+(i<slots()?'slot':'shut'); const c = save.eq[i]; if(c&&i<slots()) e.append(cvs(icon(c))); top.append(e); }
-    G.replaceChildren(top,...Object.keys(CHARMS).map(c => save[c] ? cell(cvs(icon(c)),CHARMS[c][0],has(c),() => { tell(...CHARMS[c],factOf(c)); if(picked===c||has(c)||save.eq.length<slots()) wear(c); else { SND.play('clank',{vol:.6}); top.classList.remove('no'); void top.offsetWidth; top.classList.add('no'); } picked = c; }) : Object.assign(document.createElement('span'),{className:'cell void'})));
+    const top = document.createElement('div'); const worn = [...save.eq].sort((a,b) => costOf(b)-costOf(a)).flatMap(c => costOf(c)>1?[c,c]:[c]); top.className = 'slots'+(slots()>4?' many':''); for(let i=0;i<Math.max(4,slots());i++){ const e = document.createElement('span'); e.className = 'cell '+(i<slots()?'slot':'shut'); const c = worn[i]; if(c&&i<slots()){ e.append(cvs(icon(c))); if(worn[i-1]===c) e.classList.add('half'); if(worn[i+1]===c) e.classList.add('pair'); } top.append(e); }
+    G.replaceChildren(top,...Object.keys(CHARMS).map(c => save[c] ? cell(cvs(icon(c)),CHARMS[c][0],has(c),() => { tell(...CHARMS[c],factOf(c)); if(picked===c||has(c)||fits(c)) wear(c); else { SND.play('clank',{vol:.6}); top.classList.remove('no'); void top.offsetWidth; top.classList.add('no'); } picked = c; },costOf(c)>1?'2':'') : Object.assign(document.createElement('span'),{className:'cell void'})));
   }
   if(k==='hood') hoodTab(G); else hoodDot(); if(k==='wish') wishTab(G); else wishDot();
   if(k==='beast'){
@@ -67,7 +70,7 @@ function showTab(k){
       ...MINIS.map(d => { const n = save[d.id], c = nearFace(d); if(!n){ const z = c.getContext('2d'); z.globalCompositeOperation = 'source-in'; z.fillStyle = '#22131c'; z.fillRect(0,0,c.width,c.height); } const x = cell(c,n?d.name:'Unknown',false,() => { SND.play('ui'); n ? tell(d.name,d.wish) : tell('?'); }); x.classList.add('lord'); return x; }));
   }
 }
-function wear(c){ const i = save.eq.indexOf(c); if(i>=0) save.eq.splice(i,1); else save.eq.push(c); p.hp = Math.min(p.hp,maxHp()); store(); SND.play(i>=0?'tab':'equip'); const y = $('grid').scrollTop; showTab('charm'); $('grid').scrollTop = y; tell(...CHARMS[c],factOf(c)); }
+function wear(c){ const i = save.eq.indexOf(c); if(i>=0) save.eq.splice(i,1); else if(fits(c)) save.eq.push(c); else { SND.play('clank',{vol:.6}); return; } p.hp = Math.min(p.hp,maxHp()); store(); SND.play(i>=0?'tab':'equip'); const y = $('grid').scrollTop; showTab('charm'); $('grid').scrollTop = y; tell(...CHARMS[c],factOf(c)); }
 for(const b of $('tabs').children) b.onclick = () => { SND.play('tab'); showTab(b.dataset.t); };
 
 /* ============ ΝΕΟΙ ΧΑΡΑΚΤΗΡΕΣ ============ */

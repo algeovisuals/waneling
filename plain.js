@@ -18,6 +18,6 @@ const PLAIN = {
   wish:'Something to read. It does nothing else.', w28:MATTER+' Somebody needs it.', w29:MATTER+' Somebody needs it.', h11:pieceLine, h12:pieceLine, ember:'You get your lost flame back now, and the life that went with it. He keeps the coins you dropped.',
   yb:'Opens the way across to the other side of the village.', yk:'A bowl of soup here. It takes the next hit for you.', yd:'A straw man to practise on. It counts your hits.', yg:'Flowers that give you coins, and grow back.', yw:'The names of everyone who wore red before you, to read.', yt:'When you die, your lost flame waits beside your bench.', yh:'A house of your own in the village.'
 };
-const factOf = k => { const v = PLAIN[k]; return typeof v==='function'?v():v; };
+const factOf = k => { const v = PLAIN[k], s = typeof v==='function'?v():v; return s&&HEAVY.has(k)?s+' Takes 2 slots.':s; };
 /* η πρόταση μπαίνει πρώτη και φωτεινή, η ιστορία από κάτω και πιο σβηστή */
 const plainIn = (box,fact,lore) => { if(!fact) return void box.append(lore||''); const a = document.createElement('i'), b = document.createElement('p'); a.className = 'fact'; b.className = 'lore'; a.textContent = fact; b.textContent = lore||''; box.append(a,b); };

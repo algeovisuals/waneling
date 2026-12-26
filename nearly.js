@@ -83,7 +83,7 @@ function miniStep(dt){ for(const f of foes) if(f.elite&&!f.dead&&Math.abs(f.x-ca
 /* --- τέλος --- */
 const nearCount = () => count(MINIS.map(d => d.id));
 function miniDead(f){ const d = f.def; save[d.id] = true; store(); slowmo = .7; stop = .14; quake(9); sfx('bossdie',{rate:1.3,vol:.8}); fx('crit',f.x,f.y-10); bitsAt(f.x,f.y-f.h/2,60,[...SHELL[d.area],'#ffffff','#ffe08a'],230,110,4); const n = nearCount();
-  if(n===5||n===10){ const k = n===5?'k21':'h13'; if(!save[k]) setTimeout(() => { if(mode!=='play') return; save[k] = true; if(k==='k21'&&save.eq.length<slots()) save.eq.push(k); p.hp = maxHp(); store(); sfx('item'); title(k==='k21'?CHARMS.k21[0]:'Flicker'); fx('parry',p.x,p.y+14); },2300); } }
+  if(n===5||n===10){ const k = n===5?'k21':'h13'; if(!save[k]) setTimeout(() => { if(mode!=='play') return; save[k] = true; if(k==='k21') putOn(k); p.hp = maxHp(); store(); sfx('item'); title(k==='k21'?CHARMS.k21[0]:'Flicker'); fx('parry',p.x,p.y+14); },2300); } }
 CHARMS.k21 = ['Nearly There','The first blow lands as if it were the last.']; ICON.k21 = b => { b.ell(0,0,7,7,'#c9b8d8'); b.ell(3,-2,6,6,'#231a40'); b.line(-7,5,-1,-1,'#ffe08a',2); b.line(-7,5,-2,0,'#ffffff'); b.px(4,-3,'#ffe08a'); b.px(2,2,'#ffe08a'); b.px(6,1,'#ffffff'); };
 HEARTS.push('h13');
 const firstBlow = f => { if(f.touched) return 0; f.touched = 1; return has('k21')?1.5:0; };

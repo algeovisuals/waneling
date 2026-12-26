@@ -96,7 +96,7 @@ function buy(){
   const o = shop&&shop.pick; if(!o) return; if(sold(o)||!inStock(o)){ SND.play('clank',{vol:.5}); quip('own'); return; }
   if((save.coin||0)<o.price){ SND.play('clank',{vol:.6}); quip('poor'); const e = $('scoins'); e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); return; }
   save.coin -= o.price; if(shop.kind==='yard'){ $('scoins').classList.remove('no'); SND.play('buy',{vary:0}); quip('buy'); shop.t = .6; payWork(o); if(shop) shelf(); return; } if(!save.coin) wStat().broke = 1; $('scoins').classList.remove('no'); shop.t = .6; SND.play('buy',{vary:0}); quip('buy'); let read = null;
-  if(o.id==='wish'){ read = WISHES[save.wish||0]; save.wish = (save.wish||0)+1; } else if(o.id==='ember'){ save.ember = null; p.hp = Math.min(maxHp(),p.hp+1); } else { const m0 = maxHp(); save[o.id] = true; if(o.id[0]==='h') partUp(m0); if(o.id[0]==='k'&&save.eq.length<slots()) save.eq.push(o.id); }
+  if(o.id==='wish'){ read = WISHES[save.wish||0]; save.wish = (save.wish||0)+1; } else if(o.id==='ember'){ save.ember = null; p.hp = Math.min(maxHp(),p.hp+1); } else { const m0 = maxHp(); save[o.id] = true; if(o.id[0]==='h') partUp(m0); if(o.id[0]==='k') putOn(o.id); }
   store(); if(!read&&o.id!=='ember'){ closeShop(); giveScene({who:'obol',name:o.name,fact:factOf(o.id),then:reShop,draw:(X,Y) => { const c = goodIcon(o); blit(c,X,Y,c.width>>1,c.height>>1); }}); return; }
   shelf(); if(read){ choose(o,read); if(!inStock(o)){ $('sbuy').disabled = true; $('sbuy').textContent = 'Sold'; } } }
 $('sbuy').onclick = buy; $('sclose').onclick = closeShop;
