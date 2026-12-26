@@ -32,7 +32,7 @@ const TROPH = {
 const tropAt = i => [HRX+274+i%6*18,HRY-38-(2-(i/6|0))*19], tropGot = () => BOSSES.filter(b => save[b.id]&&TROPH[b.id]);
 /* --- γράμματα: έρχεται ένα για κάθε έναν που βοήθησες --- */
 const POSTS = [
-  ['p0',() => 1,['“The door sticks when it rains. It doesn’t rain down here, so that’s all right. Hodge.”']],
+  ['p0',() => 1,['“The door sticks when it rains. Give it a push. It only wants to be asked. Hodge.”']],
   ['r_martha',() => save.r_martha,['“Don’t sit up reading by one candle. I’ve sent two. Martha.”']],
   ['r_zach',() => save.r_zach,['“I’ve put your house on the map. It’s the only one I’ve coloured in. Zachary.”']],
   ['r_snail',() => save.r_snail,['“Dewdrop asks if your house goes along with you when you walk. I said no. There were tears.”']],
@@ -96,7 +96,7 @@ function homeMoon(X,Y){ const R = 26, sky = plain('hsky',54,54,27,27,b => { for(
     g.drawImage(plain('hmoonface',54,54,27,27,b => { for(let y=-R;y<=R;y++) for(let x=-R;x<=R;x++){ if(Math.hypot(x,y)>R||Math.hypot(x-5,y-10)>22) continue; const e = Math.hypot(x-5,y-10), l = 1-Math.hypot(x+3,y+2)/40, q = l*1.1+(vnoise(x+40,y+40,5)-.5)*.3; b.px(x,y,e>21?'#ffffff':q+bay(x+32,y+32)*.22>.92?'#fbf6ff':q+bay(x+32,y+32)*.22>.7?'#e6dcf8':'#c8baea'); } b.ell(-6,17,3,1.6,'#e8b8d8'); b.ell(16,17,3,1.6,'#e8b8d8'); }),X-27,Y-27+up);
     for(const s of [-2,12]){ g.fillStyle = '#3a2f6a'; if(bl) g.fillRect(X+s-2,Y+11+up,5,1); else { g.fillRect(X+s-1+dx,Y+7+up,3,6); g.fillStyle = '#ffffff'; g.fillRect(X+s-1+dx,Y+8+up,1,2); } } g.fillStyle = '#8a74b8'; g.fillRect(X+4,Y+17+up,3,1); g.fillRect(X+3,Y+16+up,1,1); g.fillRect(X+7,Y+16+up,1,1);
     if(save.r_nef&&t%34<4){ const u = (t%34)/4; g.fillStyle = '#ffe08a'; const x = -R+u*R*2; if(Math.hypot(x,-15)<R-2){ g.fillRect(Math.round(X+x),Y-15,2,1); g.fillStyle = '#c9822a'; g.fillRect(Math.round(X+x)-2,Y-14,5,1); } } }
-  g.fillStyle = '#55352a'; g.fillRect(X-26,Y-1,53,2); g.fillRect(X-1,Y-26,2,53); g.fillStyle = '#a87448'; g.fillRect(X-26,Y-1,53,1); g.fillRect(X-1,Y-26,1,53); }
+  skyPane(X,Y); g.fillStyle = '#55352a'; g.fillRect(X-26,Y-1,53,2); g.fillRect(X-1,Y-26,2,53); g.fillStyle = '#a87448'; g.fillRect(X-26,Y-1,53,1); g.fillRect(X-1,Y-26,1,53); }
 function homeDraw(cx,cy){ if(!homeIn()) return; const X = HRX, Y = HRY; homeBlow = Math.max(0,homeBlow-.016); g.fillStyle = '#07060b'; g.fillRect(cx,cy,VW,VH);
   g.drawImage(homeRoom(),X-24,Y-196); homeMoon(X+198,Y-74);
   /* κουρτίνα */ { const w = Math.sin(t*1.1)*1.2+(homeBlow>0?Math.sin(t*7)*Math.min(1,homeBlow)*7:0); g.fillStyle = '#55352a'; g.fillRect(X+160,Y-108,77,2); g.fillStyle = '#d8a468'; g.fillRect(X+160,Y-108,77,1); for(const s of [-1,1]) for(let y=0;y<62;y++){ const k = y/62, n = Math.round(9-Math.sin(k*3.14)*3), o = Math.round(w*k*k*1.4), x = s<0?X+162+o:X+235-n+o; g.fillStyle = '#7a1f2c'; g.fillRect(x,Y-106+y,n,1); g.fillStyle = '#b83a3c'; g.fillRect(x+1,Y-106+y,2,1); g.fillRect(x+5,Y-106+y,1,1); if(y>59){ g.fillStyle = '#ffc84a'; g.fillRect(x,Y-106+y,n,1); } } }

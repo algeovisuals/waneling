@@ -32,9 +32,15 @@ const SND = (() => {
     s.start(now,m[0],m[1]);
   }
   const played = [];
+  /* βροχή και αέρας: ένα κομμάτι θόρυβος που γυρίζει, περασμένο από φίλτρο */
+  const airs_ = {}; let hissB = null;
+  function air(k,v,f){ let o = airs_[k]; if(!ctx||ctx.state!=='running'||!o&&v<=.01) return; const now = ctx.currentTime;
+    if(!hissB){ const n = ctx.sampleRate*3|0, F = 4000; hissB = ctx.createBuffer(1,n,ctx.sampleRate); const d = hissB.getChannelData(0); for(let i=0;i<n;i++) d[i] = Math.random()*2-1; for(let i=0;i<F;i++){ const u = i/F; d[i] = d[i]*Math.sqrt(u)+d[n-F+i]*Math.sqrt(1-u); } hissB.end_ = (n-F)/ctx.sampleRate; }
+    if(!o){ const s = ctx.createBufferSource(), a = ctx.createBiquadFilter(), b = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = hissB; s.loop = true; s.loopStart = 0; s.loopEnd = hissB.end_; a.type = k==='rain'?'highpass':'bandpass'; a.frequency.value = k==='rain'?700:380; a.Q.value = k==='rain'?.3:.9; b.type = 'lowpass'; b.frequency.value = f; g.gain.value = 0; s.connect(a); a.connect(b); b.connect(g); g.connect(sfx); s.start(); o = airs_[k] = {s,a,b,g,z:0}; }
+    if(v<=.01){ o.z += .09; o.g.gain.setTargetAtTime(0,now,.2); if(o.z>2.5){ o.s.stop(); o.g.disconnect(); delete airs_[k]; } return; } o.z = 0; o.g.gain.setTargetAtTime(v*(k==='rain'?.11:.42),now,.25); (k==='rain'?o.b:o.a).frequency.setTargetAtTime(f,now,.3); if(k==='wind') o.b.frequency.setTargetAtTime(1500,now,.3); }
   function muffle(on,t=.5){ if(!ctx) return; const now = ctx.currentTime; low.frequency.cancelScheduledValues(now); low.frequency.setValueAtTime(low.frequency.value,now); low.frequency.exponentialRampToValueAtTime(on?420:18000,now+t); }
   function setVol(k,v){ vol[k] = v; try{ localStorage.setItem('metroidvania-proto-snd',JSON.stringify(vol)); }catch{} if(ctx){ mus.gain.setTargetAtTime(lv(vol.music),ctx.currentTime,.05); sfx.gain.setTargetAtTime(lv(vol.sfx)*.85,ctx.currentTime,.05); } }
   document.addEventListener('visibilitychange',() => { if(ctx) document.hidden ? ctx.suspend() : ctx.resume().catch(() => {}); });
   for(const e of ['pointerup','touchend','click','keydown']) addEventListener(e,start,{capture:true,passive:true});
-  return {music,play,muffle,setVol,vol,played,get want(){return want},get cur(){return cur&&cur.n},get ctx(){return ctx},get ready(){return !!bank},get out(){return mus}};
+  return {music,play,air,muffle,setVol,vol,played,get want(){return want},get cur(){return cur&&cur.n},get ctx(){return ctx},get ready(){return !!bank},get out(){return mus}};
 })();

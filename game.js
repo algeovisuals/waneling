@@ -135,7 +135,7 @@ function step(dt){
   if(p.slow>0) p.slow -= dt; const wt = p.slow>0?dt*.42:dt;
   hero(dt); for(const f of foes) if(!f.dead && Math.abs(f.x-cam.x)<360 && Math.abs(f.y-cam.y)<300) foe(f,f.elite?wt*1.22:wt); refugeStep(dt); vaultStep(); chestStep(); tendStep(dt); soulStep(dt);
   foes = foes.filter(f => !f.dead); for(const b of [...bosses]) bossRun(b,wt); lordStep(dt); buckStep(dt); hazStep(wt); sparkStep(dt); trialStep(dt); save.time += dt; if(rush){ rush.t += dt; rushStep(); }
-  world(dt); effects(dt); clearKeys();
+  world(dt); skyStep(dt); effects(dt); clearKeys();
 }
 const clearKeys = () => { for(const o of [pressed,released]) for(const k in o) o[k] = false; };
 
@@ -243,7 +243,7 @@ function turnBack(f){ f.turn = .4; const d = -f.dir, tx = Math.floor((f.x+d*(f.w
 /* πού κοιτάει: όταν ο ήρωας είναι ακριβώς από πάνω ή από κάτω, κρατάει την κατεύθυνσή του αντί να στριφογυρίζει */
 function facing(f){ const d = p.x-f.x; return Math.abs(d)<(f.k==='boss'?12:9) ? f.dir : Math.sign(d); }
 function heading(f){ return Math.abs(f.vx)<14 ? f.dir : Math.sign(f.vx); }
-function sees(f,r,ry=r){ return !dead && !p.sit && Math.abs(p.x-f.x)<r && Math.abs(p.y-f.y)<ry; }
+function sees(f,r,ry=r){ const k = 1-.42*skyA('fog'); r *= k; ry *= k; return !dead && !p.sit && Math.abs(p.x-f.x)<r && Math.abs(p.y-f.y)<ry; }
 function foe(f,dt){
   f.flash = Math.max(f.flash-dt,0); f.turn -= dt; f.tm += dt; const go = (s) => { f.st = s; f.tm = 0; };
   if(FOE2[f.k]) return FOE2[f.k](f,dt,go);
@@ -526,7 +526,7 @@ function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.i
   g.globalCompositeOperation='lighter'; for(const [x,y,r,c] of lights) if(c!==PALE){ g.globalAlpha=.17+(c===WARM?.03*Math.sin(t*9+x):0); g.drawImage(lightStamp(r,c),Math.round(x-cx-r),Math.round(y-cy-r)); } g.globalAlpha=1; g.globalCompositeOperation='source-over';
   /* εφέ, πάνω από το σκοτάδι */
   fxDraw(cx,cy);
-  if(!homeIn()) airs(cx,cy,true); fgDraw(cx,cy);
+  if(!homeIn()) airs(cx,cy,true); skyDraw(cx,cy); fgDraw(cx,cy);
   if(dead) deathScene(cx,cy);
   /* κύκλος που κλείνει και ανοίγει */
   const f=dead?0:fade; if(f>0){ const R=Math.max(0,(1-f))*Math.hypot(VW,VH)*.6, X=p.x-cx, Y=p.y-12-cy; g.fillStyle='#0a0c14'; for(let y=0;y<VH;y+=4){ const d=R*R-(y+2-Y)**2, w=d>0?Math.floor(Math.sqrt(d)/4)*4:0; if(w){ g.fillRect(0,y,X-w,4); g.fillRect(X+w,y,VW,4); } else g.fillRect(0,y,VW,4); } }
@@ -619,7 +619,7 @@ function tick(dt){
   if(fight){ const R=fight.room, F=R[3]*TS, top=flying.has(fight.kind)||fight.kind==='guard'; const l=alive(fight), bx=l.length?l.reduce((a,b)=>a+b.x,0)/l.length:p.x, m=VW*.31; cam.x=wasX+(p.x+Math.max(-m,Math.min(m,(bx-p.x)*.5))-wasX)*k*.8; if(top) cam.y=was+(Math.min(p.y-30,F+14-VH/2)-was)*k; }
   homeCam();
 }
-function frame(now){ requestAnimationFrame(frame); padStep(); if(A0||shop){ last=now; return; } const dt=Math.min((now-last)/1000,.1); last=now; if(manual) return; if(mode==='intro'){ taleScene(dt); return; } if(mode!=='play'){ if(mode==='end'&&fade>0) fade=Math.max(0,fade-dt*.35); else fade = mode==='go'?Math.min(1,fade+dt*1.7):Math.max(0,fade-dt*1.1); menuScene(dt); return; } tick(dt); draw(); }
+function frame(now){ requestAnimationFrame(frame); padStep(); skySound(); if(A0||shop){ last=now; return; } const dt=Math.min((now-last)/1000,.1); last=now; if(manual) return; if(mode==='intro'){ taleScene(dt); return; } if(mode!=='play'){ if(mode==='end'&&fade>0) fade=Math.max(0,fade-dt*.35); else fade = mode==='go'?Math.min(1,fade+dt*1.7):Math.max(0,fade-dt*1.1); menuScene(dt); return; } tick(dt); draw(); }
 let manual=false;
 function begin(at){ quarterMap(); veilsReset(); errandReset(); place = -1; folk = null; hush(); for(const [k] of planks) map[k]=6; planks.clear(); trial=juke=null; shards=[]; trimEq(); fight=false; layout(); talk=travel=null; $('talk').hidden=$('travel').hidden=true; bellSeq=[]; floorsReset(); for(const c of CRACKS){ c.n=0; if(save[c.id]) breakWall(c); else if(map[c.y*MW+c.x]!==5){ fill(c.x,c.y,c.w,c.h,5); chunks.clear(); } } gates(); momentReset(); coins=[]; booms=[]; coinShow=save.coin||0; bits=[]; fxs=[]; ghosts=[]; dead=0; area=-1; areaMix=1; near=null; const b=BENCHES[save.bench]; newPlayer(at?.x??(b?b[0]*TS:START[0]*TS+8),at?.y??(b?b[1]*TS:START[1]*TS)); spawnFoes(); if(b&&!at){ p.sit=1; p.upUsed=1; near='b'+save.bench; } snap(); fade=1; if(mode==='play') title(homeIn()?'The Red Door':AREAS[areaAt(p.x/TS|0,(p.y-8)/TS|0)]);
 }
