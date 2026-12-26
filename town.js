@@ -11,7 +11,7 @@ const HOMES = [
 const back = h => !!save['in_'+h.id], townN = () => HOMES.filter(back).length;
 function settle(far){ for(const h of HOMES){ const o = NPCS.find(n => n.id===h.id); o.x0 ??= o.x; o.y0 ??= o.y; if(!h.on()) save['in_'+h.id] = false; else if(!back(h) && far!==false && Math.hypot(p.x-o.x0*TS,p.y-o.y0*TS)>420 && !inTown()) save['in_'+h.id] = true; const b = back(h); o.x = b?h.at:o.x0; o.y = b?h.y:o.y0; } }
 let wasTown = false;
-function townStep(){ const n = inTown(); if(n&&!wasTown&&!dead) title('Lanternholm'); wasTown = n; quarterStep(1/120); }
+function townStep(){ const n = inTown(); if(n&&!wasTown&&!dead&&!homeIn()) title('Lanternholm'); wasTown = n; quarterStep(1/120); }
 
 /* --- Φανή: το παιδί που έμεινε --- */
 NPCS.push({id:'fani',x:151,y:56}); WHO.fani = ['Fay',4,1.25];

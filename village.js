@@ -12,7 +12,7 @@ const WORKS = [
 ];
 for(const w of WORKS){ w.y ??= QF; w.icon = w.id; }
 const built = id => save[id]===2, worksN = () => WORKS.filter(w => built(w.id)).length, allBuilt = () => worksN()===WORKS.length;
-const inQuarter = () => !!save.yb && p.x>167*TS && p.x<(QX+QW)*TS && p.y>43*TS && p.y<=QF*TS+2;
+const inQuarter = () => homeIn() || !!save.yb && p.x>167*TS && p.x<(QX+QW)*TS && p.y>43*TS && p.y<=QF*TS+2;
 BENCHES.push([204.5,QF]); REST.push(['The Other Side','Eight houses over there, and a light in each. You can count them from here.']); const QBENCH = BENCHES.length-1;
 /* --- χώρος: η πέτρα ανοίγει μόνο όταν υπάρχει γέφυρα --- */
 zone_(185,42,29,16,0);

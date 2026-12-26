@@ -122,7 +122,7 @@ function respawn(){ const from_ = p.fall?[p.fall.x,p.fall.y]:[p.x,p.y];
   if(rush){ dead = 0; rushEnd(false); return; }
   fight = false; layout(); gates(); const b = BENCHES[save.bench]; newPlayer(...(b?[b[0]*TS,b[1]*TS]:[START[0]*TS+8,START[1]*TS])); spawnFoes(); coins = []; bits = []; fxs = []; ghosts = []; trial = null; gates(); momentReset(); dead = 0; fade = 1; sparkHome(from_); if(b){ p.sit = 1; p.upUsed = 1; near = 'b'+save.bench; } snap();
 }
-const snap = () => { cam.x = p.x; cam.y = p.y-26; };
+const snap = () => { cam.x = p.x; cam.y = p.y-26; homeCam(); };
 
 /* ============ ΒΗΜΑ ============ */
 function step(dt){
@@ -326,12 +326,12 @@ function world(dt){ purseStep(dt); armStep(dt); miniStep(dt); momentTick(dt); ru
   /* αυτό που είναι πιο κοντά κερδίζει, με άνετο περιθώριο */
   let n = null, nd = 99; const reach = (id,x,y,r,dy=1) => { const d = Math.abs(p.x-x*TS); if(p.floor && d<r && d<nd && Math.abs(p.y-y*TS)<dy){ n = id; nd = d; } };
   BENCHES.forEach(([x,y],i) => reach('b'+i,x,y,30));
-  NPCS.forEach(o => { if(!(o.id==='drop'&&save.child)&&!o.busy) reach('n'+o.id,o.x,o.y,38,20); }); MOTHS.forEach((o,i) => reach('m'+i,o.x,o.y,30)); STONES.forEach((o,i) => reach('s'+i,o.x,o.y,22));
+  NPCS.forEach(o => { if(!(o.id==='drop'&&save.child)&&!o.busy) reach('n'+o.id,o.x,o.y,38,20); }); MOTHS.forEach((o,i) => reach('m'+i,o.x,o.y,30)); STONES.forEach((o,i) => reach('s'+i,o.x,o.y,22)); homeReach(reach);
   /* κάθεσαι μόνο αν κρατήσεις «πάνω» για λίγο, χωρίς να κινείσαι */
   if(!held.up) p.upUsed = 0;
   p.still = n && n[0]==='b' && held.up && !held.left && !held.right && !p.upUsed && !p.sit && p.swing<=0 ? (p.still||0)+dt : 0;
   if(p.still>.15){ const i=+n.slice(1); p.sit = 1; p.upUsed = 1; p.x = BENCHES[i][0]*TS; p.vx = 0; save.bench = i; wStat().b[i] = 1; p.hp = maxHp(); p.guard = has('k10')?1:0; p.thread = 0; if(has('k7')) p.fire = Math.max(p.fire,3); if(save.xoil) p.fire = Math.max(p.fire,4); store(); spawnFoes(); bitsAt(p.x,p.y-16,18,['#ffc84a','#fff0a8'],80,50,2); sfx('bench'); }
-  if(n && n[0]!=='b' && !fight && held.up && !held.left && !held.right && !held.attack && !p.upUsed && p.swing<=0){ p.still2 = (p.still2||0)+dt; if(p.still2>.12){ p.still2 = 0; p.upUsed = 1; const o = NPCS.find(o => 'n'+o.id===n); if(o){ p.face = Math.sign(o.x*TS-p.x)||1; openTalk(o.id); } else if(n[0]==='m') useMoth(MOTHS[+n.slice(1)]); else { const S = STONES[+n.slice(1)]; if(S.hat) save.hat = true; { const F = foundOf(); F[n] = F['r'+n] = 1; } openTalk('stone',S.s); } } } else p.still2 = 0;
+  if(n && n[0]!=='b' && !fight && held.up && !held.left && !held.right && !held.attack && !p.upUsed && p.swing<=0){ p.still2 = (p.still2||0)+dt; if(p.still2>.12){ p.still2 = 0; p.upUsed = 1; const o = NPCS.find(o => 'n'+o.id===n); if(o){ p.face = Math.sign(o.x*TS-p.x)||1; openTalk(o.id); } else if(n[0]==='h') homeUse(n); else if(n[0]==='m') useMoth(MOTHS[+n.slice(1)]); else { const S = STONES[+n.slice(1)]; if(S.hat) save.hat = true; { const F = foundOf(); F[n] = F['r'+n] = 1; } openTalk('stone',S.s); } } } else p.still2 = 0;
   if(p.atk>0){
     const b = swingBox();
     for(const l of LAMPS) if(!save[l.id] && !p.clank && meet(b,[l.x*TS-6,l.y*TS-40,14,40])){ if(p.fire>=fireMax()){ save[l.id] = true; p.fire = 0; store(); stop = .1; quake(4); sfx('lantern'); fx('parry',l.x*TS,l.y*TS-34+30); bitsAt(l.x*TS,l.y*TS-34,24,['#ffc84a','#fff0a8','#ff8a3c'],110,50,3); } else { p.clank = 1; sfx('clank',{rate:.8}); } }
@@ -358,7 +358,7 @@ function world(dt){ purseStep(dt); armStep(dt); miniStep(dt); momentTick(dt); ru
   if(juke && (A!==5||p.y>164*TS)) juke = null;
   if(!fight && !trial && !juke && !momentOn() && !bosses.some(b=>b.st==='dead')) SND.music(wasTown?(townN()>3?'menu':'roots'):TRACK[Math.max(0,place)],3.4);
   areaMix = Math.min(1,areaMix+dt*1.4);
-  const cx=p.x/TS/6|0, cy=p.y/TS/6|0; for(let j=-1;j<2;j++) for(let i=-1;i<2;i++) seen.add((cx+i)+(cy+j)*100);
+  const cx=p.x/TS/6|0, cy=p.y/TS/6|0; if(!homeIn()) for(let j=-1;j<2;j++) for(let i=-1;i<2;i++) seen.add((cx+i)+(cy+j)*100);
 }
 function effects(dt){
   for(const b of bits){ b.life -= dt; b.vy += b.g*dt; b.x += b.vx*dt; const ny=b.y+b.vy*dt; if(!b.dust && b.vy>0 && solid(at(b.x/TS|0,ny/TS|0))){ b.vy *= -.45; b.vx *= .6; } else b.y = ny; }
@@ -479,9 +479,9 @@ function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.i
   for(let ty=cy/TS|0;ty<=(cy+VH)/TS;ty++) for(let tx=cx/TS|0;tx<=(cx+VW)/TS;tx++) if(at(tx,ty)===0){ const A=areaAt(tx,ty), h=hash(tx,ty*3+1);     // φλόγες κεριών, μανιτάρια
       if(A===1&&h>.55&&at(tx,ty+1)===1){ const n=1+Math.floor(h*9)%3; for(let i=0;i<n;i++){ const HH=4+hash(tx+i,ty)*7|0, X=tx*TS+3+i*5, Y=ty*TS+15-HH, f=Math.floor(t*9+tx*3+i)%3; g.fillStyle='#ff8a3c'; g.fillRect(X-1,Y-2,3,3); g.fillStyle='#ffc84a'; g.fillRect(X+(f-1)*.5|0,Y-4,1,4); g.fillStyle='#fff'; g.fillRect(X,Y-1,1,1); } lamp(tx*TS+8,ty*TS+6,40,WARM); }
       if(A===0&&h>.86&&at(tx,ty+1)===1) lamp(tx*TS+8,ty*TS+8,30,WARM); if(A===2&&h>.7&&at(tx,ty+1)===1) lamp(tx*TS+8,ty*TS+8,30,COLD); if(A===3&&h>.93&&at(tx,ty-1)===1) lamp(tx*TS+8,ty*TS+8,56,[255,130,50]); }
-  townDraw(cx,cy); quarterDraw(cx,cy); extrasDraw(cx,cy); hiveDraw(cx,cy); threadDraw();
+  townDraw(cx,cy); quarterDraw(cx,cy); extrasDraw(cx,cy); hiveDraw(cx,cy); threadDraw(); homeDraw(cx,cy);
   for(const n in GATES){ const o=GATES[n]; o.a=toward(o.a??(o.shut?1:0),o.shut?1:0,.06); if(o.w){ if(o.a>0&&vis(o.x*TS,o.y*TS,160)) for(let i=0;i<o.w;i++) g.drawImage(sprite('lid',18,20,1,1,b=>{ b.rect(0,0,16,14,'#5a3a46'); b.rect(0,0,16,2,'#c9786a'); b.rect(0,12,16,2,'#2a161e'); b.rect(2,5,12,3,'#3a1a24'); b.rect(7,4,2,5,'#ecc888'); }),(o.x+i)*TS-1,o.y*TS-1); } else if(o.a>0&&vis(o.x*TS,o.y*TS,460)){ const h=Math.round(o.h*TS*o.a); g.drawImage(gateArt(o.h),0,o.h*TS-h,20,h+4,o.x*TS-2,o.y*TS-2,20,h+4); } }
-  BENCHES.forEach(([x,y],i)=>{ if(vis(x*TS,y*TS)){ blit(benchArt(save.bench===i&&!lampDark(i)),x*TS,y*TS,36,52); lamp(x*TS+19,y*TS-35,lampDark(i)?0:save.bench===i?64:near==='b'+i?46:30,WARM); } }); sparkDraw();
+  BENCHES.forEach(([x,y],i)=>{ if(i!==HBED&&vis(x*TS,y*TS)){ blit(benchArt(save.bench===i&&!lampDark(i)),x*TS,y*TS,36,52); lamp(x*TS+19,y*TS-35,lampDark(i)?0:save.bench===i?64:near==='b'+i?46:30,WARM); } }); sparkDraw();
   LEVERS.forEach(l=>{ if(vis(l.x*TS,l.y*TS)){ blit(leverArt(!!save[l.id]),l.x*TS+8,l.y*TS,16,28); lamp(l.x*TS+8,l.y*TS-14,40,save[l.id]?[120,230,190]:[255,90,70]); } });
   for(const c of CRACKS) if(!save[c.id]&&vis(c.x*TS,c.y*TS,90)) for(let i=0;i<c.h;i++) g.drawImage(sprite('crk'+(c.n||0)+i,16,16,0,0,b=>{ const n=(c.n||0)+1; for(let q=0;q<n+1;q++){ let x=4+hash(q,i)*8,y=0; for(let k=0;k<16;k++){ b.px(x,k,'#07080c'); if(k%5===2) b.px(x+1,k,'#07080c'); x+=hash(k+q*9,i)*3-1.5; } } }),c.x*TS,(c.y+i)*TS);
   STONES.forEach(o=>{ if(o.bare) return; if(o.hat){ if(vis(o.x*TS,o.y*TS)) blit(sprite('hat',28,14,14,11,b=>{ b.ell(0,-1,10,2,'#c99a3a'); b.poly([[-5,-1],[-4,-7],[5,-7],[6,-1]],'#ffe08a'); b.rect(-5,-3,11,1,'#8f1b2b'); }),o.x*TS,o.y*TS,14,11); return; } if(vis(o.x*TS,o.y*TS)){ blit(sprite('stele',36,44,18,40,b=>{ b.poly([[-9,0],[-10,-26],[-5,-33],[5,-33],[10,-26],[9,0]],'#6a7078'); b.poly([[-9,0],[-10,-26],[-5,-33],[-3,-33],[-6,-25],[-6,0]],'#98a0a4'); b.rect(-12,-3,24,3,'#4b4f55'); for(let i=0;i<5;i++) for(let k=0;k<4;k++) if(hash(i,k)>.3) b.rect(-4+k*3,-26+i*4,2,1,'#2a2e36'); }),o.x*TS,o.y*TS,18,40); } });
@@ -526,7 +526,7 @@ function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.i
   g.globalCompositeOperation='lighter'; for(const [x,y,r,c] of lights) if(c!==PALE){ g.globalAlpha=.17+(c===WARM?.03*Math.sin(t*9+x):0); g.drawImage(lightStamp(r,c),Math.round(x-cx-r),Math.round(y-cy-r)); } g.globalAlpha=1; g.globalCompositeOperation='source-over';
   /* εφέ, πάνω από το σκοτάδι */
   fxDraw(cx,cy);
-  airs(cx,cy,true); fgDraw(cx,cy);
+  if(!homeIn()) airs(cx,cy,true); fgDraw(cx,cy);
   if(dead) deathScene(cx,cy);
   /* κύκλος που κλείνει και ανοίγει */
   const f=dead?0:fade; if(f>0){ const R=Math.max(0,(1-f))*Math.hypot(VW,VH)*.6, X=p.x-cx, Y=p.y-12-cy; g.fillStyle='#0a0c14'; for(let y=0;y<VH;y+=4){ const d=R*R-(y+2-Y)**2, w=d>0?Math.floor(Math.sqrt(d)/4)*4:0; if(w){ g.fillRect(0,y,X-w,4); g.fillRect(X+w,y,VW,4); } else g.fillRect(0,y,VW,4); } }
@@ -617,10 +617,11 @@ function tick(dt){
   /* κοίταγμα πάνω-κάτω: λίγο αμέσως, και πιο μακριά αν το κρατήσεις */ const look=p.floor&&!p.sit&&!talk&&Math.abs(p.vx)<9&&!(p.mend>0)?(held.down?1:held.up?-1:0):0; lookT=look?lookT+dt:0; const far_=lookT>.22?look*VH*(look>0?.17:.12):0;
   const k=1-Math.exp(-7*dt), lx=p.x+(act&&act.k==='run'?-VW*.07:p.face*22), ly=p.y-26+(p.mend>0?0:held.down&&p.floor?34:held.up&&p.floor&&Math.abs(p.vx)<9?-34:0)+far_+(p.vy>300?20:0)+(act&&act.k==='cell'&&!act.full?26:0); const was=cam.y, wasX=cam.x; cam.x+=(lx-cam.x)*k; cam.y+=(ly-cam.y)*k;
   if(fight){ const R=fight.room, F=R[3]*TS, top=flying.has(fight.kind)||fight.kind==='guard'; const l=alive(fight), bx=l.length?l.reduce((a,b)=>a+b.x,0)/l.length:p.x, m=VW*.31; cam.x=wasX+(p.x+Math.max(-m,Math.min(m,(bx-p.x)*.5))-wasX)*k*.8; if(top) cam.y=was+(Math.min(p.y-30,F+14-VH/2)-was)*k; }
+  homeCam();
 }
 function frame(now){ requestAnimationFrame(frame); padStep(); if(A0||shop){ last=now; return; } const dt=Math.min((now-last)/1000,.1); last=now; if(manual) return; if(mode==='intro'){ taleScene(dt); return; } if(mode!=='play'){ if(mode==='end'&&fade>0) fade=Math.max(0,fade-dt*.35); else fade = mode==='go'?Math.min(1,fade+dt*1.7):Math.max(0,fade-dt*1.1); menuScene(dt); return; } tick(dt); draw(); }
 let manual=false;
-function begin(at){ quarterMap(); veilsReset(); errandReset(); place = -1; folk = null; hush(); for(const [k] of planks) map[k]=6; planks.clear(); trial=juke=null; shards=[]; trimEq(); fight=false; layout(); talk=travel=null; $('talk').hidden=$('travel').hidden=true; bellSeq=[]; floorsReset(); for(const c of CRACKS){ c.n=0; if(save[c.id]) breakWall(c); else if(map[c.y*MW+c.x]!==5){ fill(c.x,c.y,c.w,c.h,5); chunks.clear(); } } gates(); momentReset(); coins=[]; booms=[]; coinShow=save.coin||0; bits=[]; fxs=[]; ghosts=[]; dead=0; area=-1; areaMix=1; near=null; const b=BENCHES[save.bench]; newPlayer(at?.x??(b?b[0]*TS:START[0]*TS+8),at?.y??(b?b[1]*TS:START[1]*TS)); spawnFoes(); if(b&&!at){ p.sit=1; p.upUsed=1; near='b'+save.bench; } snap(); fade=1; if(mode==='play') title(AREAS[areaAt(p.x/TS|0,(p.y-8)/TS|0)]);
+function begin(at){ quarterMap(); veilsReset(); errandReset(); place = -1; folk = null; hush(); for(const [k] of planks) map[k]=6; planks.clear(); trial=juke=null; shards=[]; trimEq(); fight=false; layout(); talk=travel=null; $('talk').hidden=$('travel').hidden=true; bellSeq=[]; floorsReset(); for(const c of CRACKS){ c.n=0; if(save[c.id]) breakWall(c); else if(map[c.y*MW+c.x]!==5){ fill(c.x,c.y,c.w,c.h,5); chunks.clear(); } } gates(); momentReset(); coins=[]; booms=[]; coinShow=save.coin||0; bits=[]; fxs=[]; ghosts=[]; dead=0; area=-1; areaMix=1; near=null; const b=BENCHES[save.bench]; newPlayer(at?.x??(b?b[0]*TS:START[0]*TS+8),at?.y??(b?b[1]*TS:START[1]*TS)); spawnFoes(); if(b&&!at){ p.sit=1; p.upUsed=1; near='b'+save.bench; } snap(); fade=1; if(mode==='play') title(homeIn()?'The Red Door':AREAS[areaAt(p.x/TS|0,(p.y-8)/TS|0)]);
 }
 /* αποθηκεύσεις από τον μικρό χάρτη: όλα μετακινήθηκαν 84 δεξιά και 18 κάτω */
 function grow(o){ if(!o||o.v===3) return o; o.v = 3; if(o.ember) o.ember = {x:o.ember.x+84*TS,y:o.ember.y+18*TS}; o.seen = (o.seen||'').split(',').filter(Boolean).map(n => (n%60+14)+((n/60|0)+3)*100).join(','); return o; }

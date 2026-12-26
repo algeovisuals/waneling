@@ -42,5 +42,5 @@ function airs(cx,cy,front){ const i = here(), a = zA[i], b = zB[i]; if(!zW[i]||a
 
 /* --- πότε λέμε ότι άλλαξες τόπο: όταν μπεις για τα καλά, όχι πάνω στη γραμμή --- */
 let place = -1, placeT = 0;
-function placeStep(dt){ if(area===place){ placeT = 0; return; } placeT += dt; if(place<0||zW[here()]<127*(1-6/(BAND+1))||placeT>2.6){ place = area; placeT = 0; title(AREAS[place]); } }
+function placeStep(dt){ if(homeIn()) place = area; if(area===place){ placeT = 0; return; } placeT += dt; if(place<0||zW[here()]<127*(1-6/(BAND+1))||placeT>2.6){ place = area; placeT = 0; title(AREAS[place]); } }
 fieldMake();

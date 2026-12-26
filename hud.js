@@ -88,7 +88,7 @@ function hudTop(X){ if(scene||dead>GONE-.25) return;
 
 /* ένα βελάκι πάνω από ό,τι μπορείς να χρησιμοποιήσεις, μόνο όταν στέκεσαι αρκετά κοντά */
 let askA = 0, askN = null, askT = 0; const askTop = {};
-function askSpot(n){ const i = +n.slice(1); if(n[0]==='b') return [BENCHES[i][0],BENCHES[i][1],38]; if(n[0]==='s') return [STONES[i].x,STONES[i].y,STONES[i].hat?32:STONES[i].bare?44:38];
+function askSpot(n){ const i = +n.slice(1); if(n[0]==='b') return [BENCHES[i][0],BENCHES[i][1],38]; if(n[0]==='h') return HSPOT[n]; if(n[0]==='s') return [STONES[i].x,STONES[i].y,STONES[i].hat?32:STONES[i].bare?44:38];
   const o = n[0]==='m'?MOTHS[i]:NPCS.find(o => 'n'+o.id===n); if(!o) return null; const id = n[0]==='m'?'moth':o.id;
   if(!askTop[id]){ npcSprite(id,0,n[0]==='m'&&save[o.id]); let k = 0; while(k<npcPix.d.length&&!npcPix.d[k]) k++; askTop[id] = Math.max(30,npcPix.oy-(k/npcPix.w|0)); } return [o.x,o.y,askTop[id]]; }
 const askArt = on => sprite('ask'+on,17,19,8,9,b => { const S = (o,c) => { for(let i=0;i<7;i++) b.rect(-i-o,-7+i-o,i*2+1+o*2,1+o*2,c); b.rect(-2-o,-1-o,5+o*2,7+o*2,c); }; S(1,'#07060b'); S(0,on?'#fff6d0':'#ffc84a'); for(let i=0;i<7;i++) b.px(-i,-7+i,'#fff6d0'); b.rect(-2,0,1,6,'#fff6d0'); b.rect(2,0,1,6,'#c9822a'); for(let i=1;i<7;i++) b.px(i,-7+i,'#ffe08a'); b.rect(-6,-1,4,1,'#c9822a'); b.rect(3,-1,4,1,'#c9822a'); b.rect(-2,5,5,1,'#c9822a'); });

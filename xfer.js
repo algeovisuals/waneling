@@ -8,7 +8,7 @@ async function xpack(o){ const s = JSON.stringify(o), a = new TextEncoder().enco
 const xclean = (v,d=0) => { if(v===null||typeof v==='boolean') return v; if(typeof v==='number') return Number.isFinite(v)?v:0; if(typeof v==='string') return /^[\w,.\- ]*$/.test(v)&&v.length<4e5?v:''; if(d>3||typeof v!=='object') return null; if(Array.isArray(v)) return v.slice(0,5000).map(q => xclean(q,d+1)); const o = {}; for(const k of Object.keys(v)) if(/^\w{1,24}$/.test(k)&&k!=='__proto__') o[k] = xclean(v[k],d+1); return o; };
 async function xopen(text){ const m = String(text).replace(/\s+/g,'').match(/WANELING1([zp])\.([0-9a-f]{8})\.([\w-]+)/); if(!m) return null;
   try{ let a = xun(m[3]); if(m[1]==='z') a = await xpipe(a,new DecompressionStream('deflate')); const s = new TextDecoder().decode(a); if(xsum(s)!==m[2]) return null; const o = grow(xclean(JSON.parse(s))); return o&&typeof o==='object'&&!Array.isArray(o)&&'dash' in o?o:null; }catch{ return null; } }
-const xinfo = o => { const keep = save; save = {...fresh(),...o}; const b = BENCHES[save.bench], s = Math.floor(save.time||0), r = hasSave()?(save.bench===19||save.bench===QBENCH?'Lanternholm':b?AREAS[areaAt(b[0],b[1]-1)]:AREAS[0])+'  '+percent()+'%  '+Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):''; save = keep; return r; };
+const xinfo = o => { const keep = save; save = {...fresh(),...o}; const b = BENCHES[save.bench], s = Math.floor(save.time||0), r = hasSave()?(save.bench===19||save.bench===QBENCH||save.bench===HBED?'Lanternholm':b?AREAS[areaAt(b[0],b[1]-1)]:AREAS[0])+'  '+percent()+'%  '+Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):''; save = keep; return r; };
 
 let xcode = '', xgot = null, xn = 0;
 const xsay = s => { $('xmsg').textContent = s; };

@@ -62,7 +62,7 @@ function menuButtons(tt){ const k = dpr/Z; if((mRectT -= 1)<=0){ mRectT = 12; mR
 $('home').addEventListener('pointerover',e => { const b = e.target.closest('.b'); if(b&&!b.classList.contains('vol')&&!b.classList.contains('slot')&&b.id!=='xbtn'&&b.id!=='kbtn') mSel = b; }); $('home').addEventListener('focusin',e => { if(!e.target.classList.contains('vol')&&!e.target.classList.contains('slot')&&e.target.id!=='xbtn'&&e.target.id!=='kbtn') mSel = e.target; });
 addEventListener('pointermove',e => { if(mode==='menu') tiltTo = [ptX(e)/W-.5,ptY(e)/H-.5]; });
 /* μια γραμμή κάτω από το Continue: πού σταμάτησες */
-function menuInfo(){ mSel = null; mRectT = 0; goT = 0; const b = BENCHES[save.bench], s = Math.floor(save.time||0); $('csub').textContent = hasSave()?(save.bench===19||save.bench===QBENCH?'Lanternholm':b?AREAS[areaAt(b[0],b[1]-1)]:AREAS[0])+'  '+percent()+'%  '+Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):''; }
+function menuInfo(){ mSel = null; mRectT = 0; goT = 0; const b = BENCHES[save.bench], s = Math.floor(save.time||0); $('csub').textContent = hasSave()?(save.bench===19||save.bench===QBENCH||save.bench===HBED?'Lanternholm':b?AREAS[areaAt(b[0],b[1]-1)]:AREAS[0])+'  '+percent()+'%  '+Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):''; }
 
 /* --- η σκηνή --- */
 function menuScene(dt){ Pix.now++; mt += dt; const tt = mode==='end'?mt+9:mt; if(mode==='menu'&&mt>3.5) warm(dt); if(mode==='go') goT += dt; else goT = 0;

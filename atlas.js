@@ -15,7 +15,7 @@ const FELL = {boss:'The belfry is empty. Nothing is keeping it that way any more
 
 /* --- τι έχεις βρει --- */
 let SPOTS = null, atlasT = 0;
-const spots = () => SPOTS ??= [...BENCHES.map(([x,y],i) => ({id:'b'+i,x,y,i,type:'bench'})),...MOTHS.map(o => ({id:o.id,x:o.x,y:o.y,o,type:'moth'})),...LAMPS.map(o => ({id:o.id,x:o.x,y:o.y,type:'lamp'})),...BRAZ.map(o => ({id:o.id,x:o.x,y:o.y,type:'braz'})),...STONES.map((o,i) => ({id:'s'+i,x:o.x,y:o.y,o,type:'stone'})),{id:'bells',x:415,y:66,type:'bells'},{id:'town',x:150,y:50,type:'town'},
+const spots = () => SPOTS ??= [...BENCHES.map(([x,y],i) => ({id:'b'+i,x,y,i,type:'bench'})).filter(s => s.i!==HBED),...MOTHS.map(o => ({id:o.id,x:o.x,y:o.y,o,type:'moth'})),...LAMPS.map(o => ({id:o.id,x:o.x,y:o.y,type:'lamp'})),...BRAZ.map(o => ({id:o.id,x:o.x,y:o.y,type:'braz'})),...STONES.map((o,i) => ({id:'s'+i,x:o.x,y:o.y,o,type:'stone'})),{id:'bells',x:415,y:66,type:'bells'},{id:'town',x:150,y:50,type:'town'},
   ...['works','temple','moon','bells','lid','sky','vroot','varch','hive'].map(n => { const o = GATES[n]; return {id:'g_'+n,x:o.x+(o.w||1)/2-.5,y:o.y+o.h,n,type:'gate'}; }),...MINIS.map(d => ({id:'q_'+d.id,x:(d.L+d.R)/2|0,y:d.y,d,type:'near'})),...BOSSES.map(d => ({id:'k_'+d.id,x:(d.room[0]+d.room[1])/2,y:d.room[3],d,type:'boss'}))];
 const cellSeen = (x,y) => seen.has((x/6|0)+(y/6|0)*100);
 /* παλιές αποθηκεύσεις: ό,τι έδειχνε ήδη ο παλιός χάρτης μένει */
@@ -63,7 +63,7 @@ function marksNow(){
     L.push(m); }
   for(const o of NPCS) if(save['t_'+o.id]&&!(o.id==='drop'&&save.child)) L.push({id:'n_'+o.id,type:o.id==='obol'?'shop':'npc',npc:o.id,x:o.x+.5,y:o.y-1,on:0,name:WHO[o.id][0],text:KNOWN[o.id]||''});
   if(save.ember) L.push({id:'ember',type:'ember',x:save.ember.x/TS,y:save.ember.y/TS-1,on:0,name:'Your lost flame',text:'It’s still burning where you left it. It’s being very patient.'+(save.ember.c?`\n${save.ember.c} ${save.ember.c===1?'coin lies':'coins lie'} beside it.`:'')});
-  L.push(...pinMarks()); L.push({id:'you',type:'you',x:p.x/TS,y:p.y/TS-1,on:0,name:'You',text:(save.hood||'red')==='red'?'Small, red, and not finished yet.':'Small, and not finished yet.'}); return L.sort((a,b) => RANK.indexOf(a.type)-RANK.indexOf(b.type));
+  L.push(...pinMarks()); L.push({id:'you',type:'you',x:homeIn()?HOUT[0]:p.x/TS,y:(homeIn()?HOUT[1]:p.y/TS)-1,on:0,name:'You',text:(save.hood||'red')==='red'?'Small, red, and not finished yet.':'Small, and not finished yet.'}); return L.sort((a,b) => RANK.indexOf(a.type)-RANK.indexOf(b.type));
 }
 
 /* --- το μελάνι: δύο εικόνες, μία για μακριά και μία για κοντά --- */
