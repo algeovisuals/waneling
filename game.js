@@ -604,7 +604,7 @@ function hud(){
 }
 
 /* ============ ΚΥΚΛΟΣ ============ */
-let last=0, acc=0, prepF=0;
+let last=0, acc=0, prepF=0, lookT=0;
 function tick(dt){
   if(paused||travel||talk||p.sit) warm(dt); if(paused||travel) return;
   if(save.spark&&flareWarm.length&&(++prepF&1)) flareWarm.shift()();
@@ -614,7 +614,8 @@ function tick(dt){
   for(const f of fxs) f.t+=dt; fxs=fxs.filter(f=>f.t*FX[f.n].fps<FX[f.n].n);
   if(stop>0) stop-=dt; else { acc+=dt; while(acc>=1/120&&stop<=0){ step(1/120); acc-=1/120; } }
   shake=Math.max(shake-dt*22,0); fade=Math.max(fade-dt*1.6,0);
-  const k=1-Math.exp(-7*dt), lx=p.x+(act&&act.k==='run'?-VW*.07:p.face*22), ly=p.y-26+(p.mend>0?0:held.down&&p.floor?34:held.up&&p.floor&&Math.abs(p.vx)<9?-34:0)+(p.vy>300?20:0)+(act&&act.k==='cell'&&!act.full?26:0); const was=cam.y, wasX=cam.x; cam.x+=(lx-cam.x)*k; cam.y+=(ly-cam.y)*k;
+  /* κοίταγμα πάνω-κάτω: λίγο αμέσως, και πιο μακριά αν το κρατήσεις */ const look=p.floor&&!p.sit&&!talk&&Math.abs(p.vx)<9&&!(p.mend>0)?(held.down?1:held.up?-1:0):0; lookT=look?lookT+dt:0; const far_=lookT>.22?look*VH*(look>0?.17:.12):0;
+  const k=1-Math.exp(-7*dt), lx=p.x+(act&&act.k==='run'?-VW*.07:p.face*22), ly=p.y-26+(p.mend>0?0:held.down&&p.floor?34:held.up&&p.floor&&Math.abs(p.vx)<9?-34:0)+far_+(p.vy>300?20:0)+(act&&act.k==='cell'&&!act.full?26:0); const was=cam.y, wasX=cam.x; cam.x+=(lx-cam.x)*k; cam.y+=(ly-cam.y)*k;
   if(fight){ const R=fight.room, F=R[3]*TS, top=flying.has(fight.kind)||fight.kind==='guard'; const l=alive(fight), bx=l.length?l.reduce((a,b)=>a+b.x,0)/l.length:p.x, m=VW*.31; cam.x=wasX+(p.x+Math.max(-m,Math.min(m,(bx-p.x)*.5))-wasX)*k*.8; if(top) cam.y=was+(Math.min(p.y-30,F+14-VH/2)-was)*k; }
 }
 function frame(now){ requestAnimationFrame(frame); padStep(); if(A0||shop){ last=now; return; } const dt=Math.min((now-last)/1000,.1); last=now; if(manual) return; if(mode==='intro'){ taleScene(dt); return; } if(mode!=='play'){ if(mode==='end'&&fade>0) fade=Math.max(0,fade-dt*.35); else fade = mode==='go'?Math.min(1,fade+dt*1.7):Math.max(0,fade-dt*1.1); menuScene(dt); return; } tick(dt); draw(); }
