@@ -224,7 +224,7 @@ function hero(dt){
     if(!noBite()) for(const f of foes) if(!f.dead && !f.safe && !p.hit.has(f) && meet(b,box(f))){ strike(f); hitAny = true; }
     if(!noBite()) for(const o of bosses) if(o.st!=='sleep' && o.st!=='dead' && !o.ghost && !o.gone && !p.hit.has(o) && meet(b,box(o))){ strike(o); hitAny = true; }
     for(const s of shots) if(['glob','orb','page','ink','cres','cold','ball','bub','bee','ndl','rag','tear','cup','card','sun'].includes(s.k) && meet(b,[s.x-5,s.y-5,10,10])){ s.life = 0; sfx('splat'); sfx('hit',{vol:.6}); fx('spark',s.x,s.y+20,p.face<0); hitAny = true; }
-    if(p.dir[1]>0){ if(!hitAny && onSpikes(b[0]+8,b[1],b[2]-16,b[3])){ hitAny = true; sfx('ping'); fx('parry',p.x,p.y+8+30); stop = .03; } if(hitAny){ p.vy = -T.POGO*arm().pogo; p.pogo = .2; p.airDash = true; p.air = jumps(); p.atk = 0; } }
+    if(p.dir[1]>0){ if(!hitAny && onSpikes(b[0]+8,b[1],b[2]-16,b[3])){ hitAny = true; wishBounce(); sfx('ping'); fx('parry',p.x,p.y+8+30); stop = .03; } if(hitAny){ p.vy = -T.POGO*arm().pogo; p.pogo = .2; p.airDash = true; p.air = jumps(); p.atk = 0; } }
     for(const w of SAWS_) if(p.dir[1]>0 && Math.hypot(w.x-p.x,w.y-p.y-12)<26 && p.vy!==-T.POGO){ sfx('ping'); fx('parry',w.x,w.y-8+30); p.vy = -T.POGO; p.pogo = .25; p.airDash = true; p.air = jumps(); p.atk = 0; }
     if(p.dir[1]<=0 && !p.clank && p.dir[0]){ const X=p.x+p.face*34, tx=X/TS|0, ty=(p.y-14)/TS|0; if(solid(at(tx,ty)) && !hitAny && p.hit.size===0){ p.clank = 1; if(at(tx,ty)===5) crackHit(tx,ty); const wx=(p.face>0?tx:tx+1)*TS; if(Math.abs(wx-p.x)<36){ bitsAt(wx,p.y-14,7,['#ffffff','#ffc84a',ROCK[areaAt(tx,ty)].r[3]],120,20,2); quake(1); if(!veilHit(tx,ty)) sfx('clank',{vary:.1}); } } }
   } else p.clank = 0;
@@ -318,7 +318,7 @@ const sawR = w => areaAt(w.x/TS|0,w.y/TS|0)===10?17:22;
 const SAWS_ = SAWS.map(s => ({x:s[0]*TS,y:s[1]*TS})); let bellSeq = [];
 function crackHit(tx,ty){ const c = CRACKS.find(c => tx>=c.x&&tx<c.x+c.w&&ty>=c.y&&ty<c.y+c.h); if(!c) return; c.n = (c.n||0)+(armId()==='clap'?3:1); sfx(c.n<3?'crack':'wall'); quake(c.n<3?2:7); bitsAt((c.x+.5)*TS,(ty+.5)*TS,c.n<3?8:40,ROCK[areaAt(tx,ty)].r,150,50,4); if(c.n>=3){ save[c.id] = true; store(); breakWall(c); } }
 function breakWall(c){ fill(c.x,c.y,c.w,c.h,0); for(let j=-2;j<=c.h+1;j++) for(let i=-2;i<=c.w+1;i++) chunks.delete(((c.x+i)/CH|0)+((c.y+j)/CH|0)*100); }
-function world(dt){ purseStep(dt); armStep(dt); miniStep(dt); momentTick(dt); runnerStep(dt); shardStep(dt); hoodStep(dt); farStep(dt);
+function world(dt){ purseStep(dt); armStep(dt); miniStep(dt); momentTick(dt); runnerStep(dt); shardStep(dt); hoodStep(dt); wishStep(dt); farStep(dt);
   for(const s of shots){ s.life -= dt; s.vy += s.g*dt; s.x += s.vx*dt; s.y += s.vy*dt; const v = at(s.x/TS|0,(s.y-(s.k==='wave'?4:0))/TS|0);
     if(solid(v)||(s.k==='wave'&&!solid(at(s.x/TS|0,(s.y+2)/TS|0)))){ s.life = 0; if(s.k==='glob'){ sfx('splat',{x:s.x,y:s.y}); bitsAt(s.x-s.vx*dt,s.y-s.vy*dt,10,['#ff8a3c','#ffc84a','#d8322f'],90,40,2); } } }
   shots = shots.filter(s => s.life>0);
@@ -330,7 +330,7 @@ function world(dt){ purseStep(dt); armStep(dt); miniStep(dt); momentTick(dt); ru
   /* κάθεσαι μόνο αν κρατήσεις «πάνω» για λίγο, χωρίς να κινείσαι */
   if(!held.up) p.upUsed = 0;
   p.still = n && n[0]==='b' && held.up && !held.left && !held.right && !p.upUsed && !p.sit && p.swing<=0 ? (p.still||0)+dt : 0;
-  if(p.still>.15){ const i=+n.slice(1); p.sit = 1; p.upUsed = 1; p.x = BENCHES[i][0]*TS; p.vx = 0; save.bench = i; p.hp = maxHp(); p.guard = has('k10')?1:0; p.thread = 0; if(has('k7')) p.fire = Math.max(p.fire,3); if(save.xoil) p.fire = Math.max(p.fire,4); store(); spawnFoes(); bitsAt(p.x,p.y-16,18,['#ffc84a','#fff0a8'],80,50,2); sfx('bench'); }
+  if(p.still>.15){ const i=+n.slice(1); p.sit = 1; p.upUsed = 1; p.x = BENCHES[i][0]*TS; p.vx = 0; save.bench = i; wStat().b[i] = 1; p.hp = maxHp(); p.guard = has('k10')?1:0; p.thread = 0; if(has('k7')) p.fire = Math.max(p.fire,3); if(save.xoil) p.fire = Math.max(p.fire,4); store(); spawnFoes(); bitsAt(p.x,p.y-16,18,['#ffc84a','#fff0a8'],80,50,2); sfx('bench'); }
   if(n && n[0]!=='b' && !fight && held.up && !held.left && !held.right && !held.attack && !p.upUsed && p.swing<=0){ p.still2 = (p.still2||0)+dt; if(p.still2>.12){ p.still2 = 0; p.upUsed = 1; const o = NPCS.find(o => 'n'+o.id===n); if(o){ p.face = Math.sign(o.x*TS-p.x)||1; openTalk(o.id); } else if(n[0]==='m') useMoth(MOTHS[+n.slice(1)]); else { const S = STONES[+n.slice(1)]; if(S.hat) save.hat = true; { const F = foundOf(); F[n] = F['r'+n] = 1; } openTalk('stone',S.s); } } } else p.still2 = 0;
   if(p.atk>0){
     const b = swingBox();
@@ -563,7 +563,7 @@ $('rush').onclick = () => { if(mode!=='menu') return; const keep = JSON.stringif
 function rushStep(){ if(fight||bosses.length||dead||fade>.2) return; if(rush.i<rush.list.length-1){ rush.i++; p.hp = Math.min(maxHp(),p.hp+1); rushNext(); } else rushEnd(true); }
 function rushEnd(win){ if(rush.test) return testEnd(win); const T0 = Math.floor(rush.t), keep = JSON.parse(rush.keep); rush = null; save = keep; if(win&&(!save.best||T0<save.best)) save.best = T0; store(); for(const c of CRACKS) if(save[c.id]) breakWall(c); home(); }
 function home(){
-  if(A0) closeMap(); if(shop) closeShop(); scene = null; waxK = null; shopBack = 0; rideOver(); $('plate').classList.remove('on'); mode = 'menu'; paused = false; letGo(); $('pause').hidden = true; $('menu').hidden = true; $('home').hidden = false; $('home').classList.remove('off'); $('area').classList.remove('on'); $('dead').classList.remove('on'); clearTimeout(areaTimer);
+  if(A0) closeMap(); if(shop) closeShop(); scene = null; wQ.length = 0; wSay = 0; $('wished').classList.remove('on'); waxK = null; shopBack = 0; rideOver(); $('plate').classList.remove('on'); mode = 'menu'; paused = false; letGo(); $('pause').hidden = true; $('menu').hidden = true; $('home').hidden = false; $('home').classList.remove('off'); $('area').classList.remove('on'); $('dead').classList.remove('on'); clearTimeout(areaTimer);
   sure = 0; $('new').textContent = 'New game'; $('cont').hidden = !hasSave(); $('rush').hidden = $('night').hidden = !save.eater; armN = 0; $('night').textContent = night()>1?'Next night':'Second night'; $('rush').textContent = 'Seven wardens, one night'+(save.best?'   '+Math.floor(save.best/60)+':'+String(save.best%60).padStart(2,'0'):''); $('new').classList.toggle('hot',!hasSave()); menuInfo(); slotPeek(); mt = 0; fade = 1; dead = 0; SND.muffle(false); SND.music('menu',1.2);
 }
 function enter(at,intro){ if(mode!=='menu') return; mode = 'go'; SND.play('ok',{vary:0}); $('home').classList.add('off'); SND.music(null,.7);

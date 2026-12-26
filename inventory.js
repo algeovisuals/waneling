@@ -59,7 +59,7 @@ function showTab(k){
     const top = document.createElement('div'); top.className = 'slots'; for(let i=0;i<Math.max(4,slots());i++){ const e = document.createElement('span'); e.className = 'cell '+(i<slots()?'slot':'shut'); const c = save.eq[i]; if(c&&i<slots()) e.append(cvs(icon(c))); top.append(e); }
     G.replaceChildren(top,...Object.keys(CHARMS).map(c => save[c] ? cell(cvs(icon(c)),CHARMS[c][0],has(c),() => { tell(...CHARMS[c],factOf(c)); if(picked===c||has(c)||save.eq.length<slots()) wear(c); else { SND.play('clank',{vol:.6}); top.classList.remove('no'); void top.offsetWidth; top.classList.add('no'); } picked = c; }) : Object.assign(document.createElement('span'),{className:'cell void'})));
   }
-  if(k==='hood') hoodTab(G); else hoodDot();
+  if(k==='hood') hoodTab(G); else hoodDot(); if(k==='wish') wishTab(G); else wishDot();
   if(k==='beast'){
     const seenK = save.kills||{}, look = {crawler:0,moth:0,hopper:2,spitter:4,ram:1,shield:1,wisp:6,drop:2,crow:4,page:5,lurk:6,gull:7,sailor:7,turret:7,fish:8,jelly:8,crab:8,bee:9,grub:9,guest:10,hush:10,dune:10,marion:11,visage:11,trunk:11,swift:12,gnomon:12,tock:12};
     G.replaceChildren(...Object.keys(BEASTS).map(b => { const n = seenK[b]||0, f = newFoe(b,0,0,{st:b==='lurk'?'up':'idle',tm:1,floor:true,seed:1}), c = cvs(foeSprite(f,1.3,look[b]),52,46,b==='ram'?12:10,10); if(!n){ const z = c.getContext('2d'); z.globalCompositeOperation = 'source-in'; z.fillStyle = '#22131c'; z.fillRect(0,0,52,46); } return cell(c,n?BEASTS[b][0]:'Unknown',false,() => { SND.play('ui'); n ? tell(BEASTS[b][0]+'   '+n,n>4?BEASTS[b][1]:'...') : tell('?'); }); }),

@@ -42,7 +42,7 @@ BAG.art = ['Held Breath','The longer you wait, the heavier it gets. Once it leav
 STONES.push({x:27,y:25,s:['My teacher’s teacher never cut a thing. That’s why everyone was afraid of him.']});
 /* --- Δεύτερη νύχτα: ο κόσμος ξαναρχίζει, πιο άγριος. Κρατάς ό,τι σε έκανε εσένα --- */
 const night = () => save.night||1;
-function secondNight(){ const o = save, k = fresh(); for(const a of [...HEARTS,...WAX,...ORES,...Object.keys(CHARMS),'waxed','cand','sword','clap','pin','sliver','arm','eq','kills','art','r_martha','r_snail','r_monk','r_kleio','r_ippo','r_violin','r_niko','r_nef','xpin','xcomp','xoil','xhood','best','time','deaths',...LAMPS.map(l=>l.id),...HUNT.map(h=>h.id)]) if(o[a]!==undefined) k[a] = o[a]; k.coin = o.coin||0; k.wish = o.wish||0; k.child = !!o.r_snail; k.hood = o.hood; k.hd = o.hd; k.pins = o.pins; k.night = night()+1; k.healed = true; return k; }
+function secondNight(){ const o = save, k = fresh(); for(const a of [...HEARTS,...WAX,...ORES,...Object.keys(CHARMS),'waxed','cand','sword','clap','pin','sliver','arm','eq','kills','art','r_martha','r_snail','r_monk','r_kleio','r_ippo','r_violin','r_niko','r_nef','xpin','xcomp','xoil','xhood','best','time','deaths','wg','ws',...LAMPS.map(l=>l.id),...HUNT.map(h=>h.id)]) if(o[a]!==undefined) k[a] = o[a]; k.coin = o.coin||0; k.wish = o.wish||0; k.child = !!o.r_snail; k.hood = o.hood; k.hd = o.hd; k.pins = o.pins; k.night = night()+1; k.healed = true; return k; }
 /* --- χειριστήριο, αν υπάρχει συνδεδεμένο --- */
 const padWas = {}; let padOn = false, padDir = '', padNext = 0;
 /* όσο παίζεις με χειριστήριο τα κουμπιά αφής κρύβονται· με το πρώτο άγγιγμα γυρίζουν */
