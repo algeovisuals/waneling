@@ -13,7 +13,7 @@ function extrasStep(dt){
   /* ανελκυστήρες */
   for(const l of LIFTS){ const y0 = l.y; if(l.wait>0) l.wait -= dt; else { l.y += l.d*l.v*dt; if(l.d<0&&l.y<=l.b||l.d>0&&l.y>=l.a){ l.y = l.d<0?l.b:l.a; l.d *= -1; l.wait = 1.3; } } l.dy = l.y-y0;
     if(p.x+p.w/2>l.x && p.x-p.w/2<l.x+l.w && p.vy>=0 && p.dropT<=0 && p.y>=l.y-5+Math.min(0,l.dy) && (p.py??p.y)<=y0+3){ p.y = l.y; p.vy = 0; /* σκόνη μόνο όταν πατάς πάνω του, όχι όσο σε κουβαλάει */ if(!p.floor&&!l.ride) dust(p.x,p.y,3); p.carried = l.ride?1:0; l.ride = 1; p.floor = true; p.on = 9; } else l.ride = 0; }
-  p.py = p.y;
+  titanRide(); p.py = p.y;
 }
 function extrasDraw(cx,cy){
   for(const [x,y,w,h] of WIND){ if((x+w)*TS<cx||x*TS>cx+VW||(y+h)*TS<cy||y*TS>cy+VH) continue; for(let i=0;i<w*7;i++){ const H=h*TS, X=x*TS+hash(i,x)*w*TS+Math.sin(t*2+i)*2, Y=y*TS+H-((t*(130+hash(i,y)*120)+hash(i,3)*H)%H), L=6+hash(i,9)*14|0; g.globalAlpha=.3+.4*hash(i,4); g.fillStyle='#ffffff'; g.fillRect(Math.round(X),Math.round(Y),1+(i%4===0),L+4); if(i%9===0){ g.globalAlpha=.9; g.fillStyle='#c99a5e'; g.fillRect(Math.round(X)+(Math.floor(t*9+i)%3),Math.round(Y),3,2); } } g.globalAlpha=1; }

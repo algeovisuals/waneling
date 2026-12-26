@@ -21,7 +21,7 @@ const rand = (a,b) => a+Math.random()*(b-a);
 /* ΖΩΗ: κάθε χτύπημα δίνει φωτιά. Κρατώντας το κουμπί heal γονατίζεις και healCost() φωτιές γίνονται 1 ζωή. Αν σε χτυπήσουν, κόβεται και χάνεις 1 φωτιά. Με γεμάτο σπαθί, χτύπημα προς τα κάτω = αμέσως +1. */
 const healCost = () => save.r_martha?3:4, MEND = .6;
 function mended(){ p.fire -= healCost(); p.hp++; p.lit = .5; save.healed = true; store(); fx('parry',p.x,p.y+18); bitsAt(p.x,p.y-10,26,['#ffc84a','#fff0a8','#ff8a3c'],130,70,3); sfx('heal'); }
-const TRACK = ['roots','temple','ice','works','moon','archive','abyss','sky','sea','hive','far','stage','dusk','hours','glass'];
+const TRACK = ['roots','temple','ice','works','moon','archive','abyss','sky','sea','hive','far','stage','dusk','hours','glass','hours'];
 const HP = {crawler:3,moth:2,hopper:3,spitter:3,ram:6,...HP2}, SIZE = {crawler:[20,14],moth:[14,14],hopper:[16,14],spitter:[14,24],ram:[30,20],...SIZE2};
 const newFoe = (k,x,y,o={}) => tough({k,x,y,hx:x,hy:y,w:SIZE[k][0],h:SIZE[k][1],vx:0,vy:0,dir:1,hp:HP[k]+(o.area===6?2:(o.area===5||x>342*TS)&&HP[k]>1?1:0),flash:0,knock:0,turn:0,st:'idle',tm:rand(0,1),seed:Math.random()*9,area:0,...o});
 const tough = f => { if(night()>1&&f.hp>1) f.hp = Math.round(f.hp*1.5); return f; };
@@ -133,7 +133,7 @@ function step(dt){
     if(dead>2.15 && !f.out){ f.out = 1; sfx('out'); } if(dead>GONE && !f.txt){ f.txt = 1; sfx('ignite',{rate:.7,vol:.5}); }
     if(dead>4.7 || dead>1.2 && (pressed.jump||pressed.attack)) respawn(); effects(dt); clearKeys(); return; }
   if(p.slow>0) p.slow -= dt; const wt = pipS.daze>0?dt*.05:p.slow>0?dt*.42:dt;
-  hero(dt); for(const f of foes) if(!f.dead && Math.abs(f.x-cam.x)<360 && Math.abs(f.y-cam.y)<300) foe(f,f.elite?wt*1.22:wt); refugeStep(dt); vaultStep(); chestStep(); tendStep(dt); soulStep(dt);
+  titanStep(wt); hero(dt); for(const f of foes) if(!f.dead && Math.abs(f.x-cam.x)<360 && Math.abs(f.y-cam.y)<300) foe(f,f.elite?wt*1.22:wt); refugeStep(dt); vaultStep(); chestStep(); tendStep(dt); soulStep(dt);
   foes = foes.filter(f => !f.dead); for(const b of [...bosses]) bossRun(b,wt); lordStep(dt); buckStep(dt); hazStep(wt); sparkStep(dt); trialStep(dt); save.time += dt; if(rush){ rush.t += dt; rushStep(); }
   world(dt); skyStep(dt); pipStep(dt); hoursStep(dt); glassStep(dt); effects(dt); clearKeys();
 }
@@ -232,7 +232,7 @@ function hero(dt){
   if(p.pogo<=0 && onSpikes(p.x-4,p.y-17,8,17)){ p.ground = 0; if(p.inv<=0) hurt(0,true); }
   else if(p.inv<=0){
     const me = [p.x-4,p.y-18,8,17];
-    const f = foes.find(f => !f.dead && !f.safe && !f.calm && meet(me,[f.x-f.w/2+2,f.y-f.h+2,f.w-4,f.h-3])) || bosses.find(b => b.st!=='sleep' && b.st!=='dead' && b.st!=='tired' && !(pipS.daze>0) && !b.ghost && !b.gone && (meet(me,[b.x-b.w/2+5,b.y-b.h+5,b.w-10,b.h-6])||b.kind==='guard'&&meet(me,hammer(b)))) || p.pogo<=0&&SAWS_.find(w => Math.hypot(w.x-p.x,w.y-p.y+10)<sawR(w));
+    const f = foes.find(f => !f.dead && !f.safe && !f.calm && meet(me,[f.x-f.w/2+2,f.y-f.h+2,f.w-4,f.h-3])) || bosses.find(b => b.st!=='sleep' && b.st!=='dead' && b.st!=='tired' && !b.soft && !(pipS.daze>0) && !b.ghost && !b.gone && (meet(me,[b.x-b.w/2+5,b.y-b.h+5,b.w-10,b.h-6])||b.kind==='guard'&&meet(me,hammer(b)))) || p.pogo<=0&&SAWS_.find(w => Math.hypot(w.x-p.x,w.y-p.y+10)<sawR(w));
     if(f) hurt(Math.sign(p.x-f.x)||1); else { const s = shots.find(s => meet(me,s.k==='wave'?[s.x-8,s.y-18,16,18]:[s.x-4,s.y-4,8,8])); if(s){ if(s.k!=='wave') s.life = 0; hurt(Math.sign(s.vx)||1); } }
   }
   if(p.floor && p.on===1 && p.inv<=0 && !onSpikes(p.x-4,p.y-17,8,17)){ p.ground += dt; if(p.ground>.15 && solid(at((p.x-9)/TS|0,p.y/TS|0)) && solid(at((p.x+9)/TS|0,p.y/TS|0))) p.safe = safeSpot(p.x,p.y); } else p.ground = 0;
@@ -279,7 +279,7 @@ function foe(f,dt){
 }
 
 const hammer = b => b.st==='smash'&&b.tm<.12 ? [b.x+(b.dir>0?18:-62),b.y-34,44,34] : b.st==='rush' ? [b.x+(b.dir>0?10:-54),b.y-50,44,26] : [0,0,0,0];
-function startFight(d){ fight = d; layout(); gates(); sfx('gate'); sfx('roar',{rate:{guard:1,queen:1.2,priest:1.5,wolf:1.4,gear:1.1,owl:1.3,shade:1.7,eater:.75,keeper:.8,tailor:.55}[d.kind]}); SND.music(d.music,.3); quake(5); for(const b of bosses) if(b.def===d){ const m = bossLife(d); b.hp *= m/b.max; b.max = m; b.st = 'walk'; b.tm = 0; } bossIntro(d); }
+function startFight(d){ if(has('k35')) p.fire = fireMax(); if(d.id==='morrow') Object.assign(M,{st:'calm',tm:0,cd:4,pn:0,n:0,did:0}); fight = d; layout(); gates(); sfx('gate'); sfx('roar',{rate:{guard:1,queen:1.2,priest:1.5,wolf:1.4,gear:1.1,owl:1.3,shade:1.7,eater:.75,keeper:.8,tailor:.55}[d.kind]}); SND.music(d.music,.3); quake(5); for(const b of bosses) if(b.def===d){ const m = bossLife(d); b.hp *= m/b.max; b.max = m; b.st = 'walk'; b.tm = 0; } bossIntro(d); }
 function bossRun(b,dt){
   const R = b.def.room;
   if(b.st==='sleep'){ b.tm += dt; if(!dead && !fight && p.x>(R[0]+1)*TS && p.x<R[1]*TS && p.y>R[2]*TS && p.y<=R[3]*TS+2 && (p.floor||flying.has(b.kind))) startFight(b.def); return; }
@@ -458,7 +458,7 @@ let lights=[], prep=0;
 let eyeX=0, eyeY=0;
 const lamp=(x,y,r,rgb)=>{ const R=lampR(r)+1; if(x+R>eyeX&&x-R<eyeX+VW&&y+R>eyeY&&y-R<eyeY+VH) lights.push([x,y,R-1,rgb]); };
 const WARM=[255,190,90], COLD=[150,220,255], PALE=[210,200,255];
-const AMB=[.5,.42,.4,.55,.3,.5,.72,.16,.4,.4,.3,.5,.1,.66,.26], TINT=['5,14,18','18,6,12','5,10,30','14,8,8','10,8,34','4,16,20','8,2,12','60,30,50','2,10,26','24,12,2','8,10,26','14,4,10','60,20,50','5,6,26','6,14,26'];
+const AMB=[.5,.42,.4,.55,.3,.5,.72,.16,.4,.4,.3,.5,.1,.66,.26,.4], TINT=['5,14,18','18,6,12','5,10,30','14,8,8','10,8,34','4,16,20','8,2,12','60,30,50','2,10,26','24,12,2','8,10,26','14,4,10','60,20,50','5,6,26','6,14,26','8,8,30'];
 
 function bitsDraw(){ for(const b of bits){ g.globalAlpha=b.dust?Math.min(.7,b.life*2.5):1; g.fillStyle=b.c; g.fillRect(Math.round(b.x),Math.round(b.y),b.s,b.s); } g.globalAlpha=1; }
 function fxDraw(cx,cy){ for(const f of fxs){ const m=FX[f.n], i=Math.floor(f.t*m.fps); if(i>=m.n||!m.img.complete||!m.img.naturalWidth) continue; g.save(); g.translate(f.x-cx,f.y-cy); if(f.flip) g.scale(-1,1); const H_ = f.cut||m.h; g.drawImage(m.img,(i%m.cols)*m.w,(i/m.cols|0)*m.h,m.w,H_,-m.px,-m.py,m.w,H_); g.restore(); } }
@@ -467,11 +467,11 @@ function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.i
   if(scene&&scene.forge){ smithDraw(); G.imageSmoothingEnabled = false; G.drawImage(low,0,0,VW*Z,VH*Z); sceneBars(); return; }
   lights=[]; if(area<0) area = lastArea = areaAt(p.x/TS|0,(p.y-8)/TS|0);
   const q=calm.matches?0:shake, cx=Math.round(Math.max(VW/2,Math.min(MW*TS-VW/2,cam.x))-VW/2+rand(-q,q)), cy=Math.round(Math.max(VH/2,Math.min(MH*TS-VH/2,cam.y))-VH/2+rand(-q,q)); eyeX=cx; eyeY=cy;
-  const bg=(g,A,i)=>{ const L=backdrops(A), [k,ky]=[[.03,.02],[.14,.08],[.32,.18]][i]; const o=Math.floor(cx*k)%BGW, mid=[64,62,100,100,30,150,170,44,196,118,206,126,250,248,256][A]*TS, y=Math.round((VH-BGH)/2-Math.max(-60,Math.min(60,(cy+VH/2-mid)*ky))*(i?1:.4)); for(let x=-((o+BGW)%BGW);x<VW;x+=BGW) { const Y=Math.min(0,Math.max(VH-BGH,y)); g.drawImage(L[i],x,Y); if(A===4&&i===0&&!save.eater) g.drawImage(sprite('eclipse',92,92,46,46,b=>{ for(let j=-42;j<=42;j++) for(let k=-42;k<=42;k++){ const d=Math.hypot(k,j); if(d<42) b.px(k,j,d>40&&(k<-6||bay(k+64,j+64)>.6)?'#d8c9f0':d>38&&k<-14&&bay(k+64,j+64)>.4?'#7d6fb5':hash(k>>3,j>>3)>.82?'#1f1a4a':'#141034'); } }),x+330-46,Y+110-46); } if(A===3&&i) cogsDraw(g,i,((o+BGW)%BGW),Math.min(0,Math.max(VH-BGH,y))); };
+  const bg=(g,A,i)=>{ const L=backdrops(A), [k,ky]=[[.03,.02],[.14,.08],[.32,.18]][i]; const o=Math.floor(cx*k)%BGW, mid=[64,62,100,100,30,150,170,44,196,118,206,126,250,248,256,258][A]*TS, y=Math.round((VH-BGH)/2-Math.max(-60,Math.min(60,(cy+VH/2-mid)*ky))*(i?1:.4)); for(let x=-((o+BGW)%BGW);x<VW;x+=BGW) { const Y=Math.min(0,Math.max(VH-BGH,y)); g.drawImage(L[i],x,Y); if(A===4&&i===0&&!save.eater) g.drawImage(sprite('eclipse',92,92,46,46,b=>{ for(let j=-42;j<=42;j++) for(let k=-42;k<=42;k++){ const d=Math.hypot(k,j); if(d<42) b.px(k,j,d>40&&(k<-6||bay(k+64,j+64)>.6)?'#d8c9f0':d>38&&k<-14&&bay(k+64,j+64)>.4?'#7d6fb5':hash(k>>3,j>>3)>.82?'#1f1a4a':'#141034'); } }),x+330-46,Y+110-46); } if(A===3&&i) cogsDraw(g,i,((o+BGW)%BGW),Math.min(0,Math.max(VH-BGH,y))); };
   g.globalAlpha=1; backs(cx,cy,bg); g.globalAlpha=1;
   airs(cx,cy,false); const HI=here();
   /* σωματίδια στον αέρα */
-  for(let i=0;i<34;i++){ const area=pickA(HI,hash(i,77)), k=.5+hash(i)*.4, sp=[-7,-11,16,-15,5,-5,-9,-4,-16,-6,6,-4,-5,-7,-3][area], x=((hash(i,1)*VW*2-cx*k+Math.sin(t*.7+i)*14)%VW+VW)%VW, y=((hash(i,2)*VH*2-cy*k+t*sp*(1+hash(i,3)))%VH+VH)%VH; g.fillStyle=['#b4d765','#ffc84a','#ffffff','#ff8a3c','#d8c9f0','#8fe0cf','#e08ab8','#fff0cc','#b0f0d8','#ffe08a','#ffffff','#ffd890','#ffd070','#a4b0e8','#e8fbff'][area]; g.globalAlpha=.25+.45*Math.abs(Math.sin(t*1.3+i)); g.fillRect(x|0,y|0,hash(i,4)>.75?2:1,hash(i,4)>.75?2:1); } g.globalAlpha=1;
+  for(let i=0;i<34;i++){ const area=pickA(HI,hash(i,77)), k=.5+hash(i)*.4, sp=[-7,-11,16,-15,5,-5,-9,-4,-16,-6,6,-4,-5,-7,-3,-9][area], x=((hash(i,1)*VW*2-cx*k+Math.sin(t*.7+i)*14)%VW+VW)%VW, y=((hash(i,2)*VH*2-cy*k+t*sp*(1+hash(i,3)))%VH+VH)%VH; g.fillStyle=['#b4d765','#ffc84a','#ffffff','#ff8a3c','#d8c9f0','#8fe0cf','#e08ab8','#fff0cc','#b0f0d8','#ffe08a','#ffffff','#ffd890','#ffd070','#a4b0e8','#e8fbff','#ffd8a8'][area]; g.globalAlpha=.25+.45*Math.abs(Math.sin(t*1.3+i)); g.fillRect(x|0,y|0,hash(i,4)>.75?2:1,hash(i,4)>.75?2:1); } g.globalAlpha=1;
   g.save(); g.translate(-cx,-cy);
   const vis=(x,y,m=60)=>x>cx-m&&x<cx+VW+m&&y>cy-m&&y<cy+VH+m;
   /* χάρτης */
@@ -496,7 +496,7 @@ function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.i
   runnerDraw(vis); wrenDraw(vis); armProps(vis); vaultDraw(vis); ITEMS.forEach(k=>{ if(save[k.id]||trial&&k.x>280&&k.x<326&&k.y>140||k.need&&(!save[k.need]||bosses.some(b=>b.def.id===k.need))||!vis(k.x*TS,k.y*TS)) return; const X=k.x*TS+8,Y=k.y*TS+Math.round(Math.sin(t*2.5)*3); if(k.id==='wings') blit(wingItem(Math.floor(t*6)%4),X,Y-6,42,36); else if(k.id==='dash') blit(dashArt(Math.floor(t*9)%3),X,Y-6,24,14); else if(k.id[0]==='h') blit(flickArt(Math.floor(t*8)%4),X,Y,12,16); else blit(icon(ICON[k.id]?k.id:k.id[0]),X,Y-2,12,12); lamp(X,Y-3,k.id[0]==='h'?40:64,k.id==='wings'?COLD:WARM); if(Math.random()<.12) bits.push({x:X+rand(-10,10),y:Y+4,vx:0,vy:-22,life:.7,c:k.id==='wings'?'#e9fff8':k.id==='dash'?'#b4d765':'#ffc84a',s:1,g:0,dust:1}); });
   purseDraw(vis);
   if(save.ember && !dead && vis(save.ember.x,save.ember.y)){ const e=save.ember, y=e.y-9+Math.round(Math.sin(t*2.2)*2); blit(emberArt(Math.floor(t*8)%4),e.x,y,14,20); lamp(e.x,y,64,[255,110,80]); if(Math.random()<.2) bits.push({x:e.x+rand(-5,5),y:y-4,vx:rand(-5,5),vy:rand(-26,-12),life:.7,c:Math.random()<.5?'#ff6a4d':'#ffc84a',s:1,g:0,dust:1}); }
-  glassDraw(cx,cy,vis);
+  glassDraw(cx,cy,vis); titanDraw(cx,cy,vis);
   /* εχθροί */
   for(const f of foes) if(!f.side&&vis(f.x,f.y)){ if(f.hunt){ lamp(f.x,f.y-12,64,[255,200,80]); if(!paused&&Math.random()<.2) bits.push({x:f.x+rand(-10,10),y:f.y-rand(0,20),vx:0,vy:-16,life:.6,c:'#ffe08a',s:1,g:0,dust:1}); } if(f.k==='wisp') g.globalAlpha=.82; if(f.mini) blit(nearSprite(f,t+f.seed),f.x,f.y,80,104,f.dir<0); else blit(foeSprite(f,t+f.seed,f.elite?TWICE_C:f.area),f.x,f.y,36,50,f.dir<0); g.globalAlpha=1; if(f.k==='wisp') lamp(f.x,f.y-10,40,area===6?[230,120,190]:COLD); if(f.k==='spitter'&&f.st==='swell') lamp(f.x+f.dir*6,f.y-20,30,WARM); }
   momentDraw(cx,cy,vis); duelDraw(); nearDraw(); armFx(); hazDraw();
@@ -580,7 +580,7 @@ bars();
 addEventListener('keydown',e => { if(mode==='play'&&!paused&&!travel) return; const d = {ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.code]; if(!d) return; e.preventDefault(); if(travel&&!travel.juke){ focusGo('#travel',{ArrowDown:'down',ArrowRight:'right',ArrowUp:'up',ArrowLeft:'left'}[e.code]); return; } const l = [...document.querySelectorAll((travel?'#travel':mode==='menu'?'#home':mode==='end'?'#credits':'#pause')+' .b')].filter(b => !b.hidden), i = l.indexOf(document.activeElement); l[i<0?0:(i+d+l.length)%l.length].focus(); SND.play('ui'); });
 
 /* Καιρός και κομμάτια μπροστά από την κάμερα, διαφορετικά σε κάθε περιοχή */
-const frontArt = (A,i) => sprite('front'+A+i,150,110,75,0,b => { const c=['#050b0c','#0c0508','#060a18','#0a0605','#080617','#040a0b','#050207','#3a2530','#020810','#0d0703','#04050c','#0c0308','#2a1030','#05061a','#060c14'][A]; if(AREAART[A]) AREAART[A].front(b,i,c); if(A===10) for(let k=0;k<5;k++){ const x=-60+k*30, L=22+hash(k,i)*62; for(let y=0;y<L;y++) b.rect(x,y,1,1,c); b.rect(x-10,L,21,13,c); b.rect(x-10,L,21,1,'#1a2038'); b.line(x-10,L,x,L+7,'#1a2038'); b.line(x+10,L,x,L+7,'#1a2038'); }
+const frontArt = (A,i) => sprite('front'+A+i,150,110,75,0,b => { const c=['#050b0c','#0c0508','#060a18','#0a0605','#080617','#040a0b','#050207','#3a2530','#020810','#0d0703','#04050c','#0c0308','#2a1030','#05061a','#060c14','#07061a'][A]; if(AREAART[A]) AREAART[A].front(b,i,c); if(A===10) for(let k=0;k<5;k++){ const x=-60+k*30, L=22+hash(k,i)*62; for(let y=0;y<L;y++) b.rect(x,y,1,1,c); b.rect(x-10,L,21,13,c); b.rect(x-10,L,21,1,'#1a2038'); b.line(x-10,L,x,L+7,'#1a2038'); b.line(x+10,L,x,L+7,'#1a2038'); }
   if(A===0||A===6) for(let k=0;k<5;k++){ const x=-60+k*28+hash(k,i)*14, L=30+hash(i,k)*70; for(let y=0;y<L;y++){ const w=Math.max(1,(1-y/L)*7); b.rect(x+Math.sin(y*.07+k)*5-w/2,y,w,1,c); if(y%13===6) b.rect(x+Math.sin(y*.07+k)*5+(k%2?1:-5),y,5,2,c); } }
   if(A===1||A===5||A===4){ const L=46+hash(i,2)*46; for(let y=0;y<L;y+=5){ b.rect(-1,y,3,4,c); b.rect(-2,y+1,5,2,c); } if(A===5){ b.rect(-26,L,52,5,c); for(let k=0;k<9;k++) b.rect(-24+k*5.4,L-12-hash(k,i)*8,4,20,c); } else { b.poly([[-22,L+14],[-16,L],[16,L],[22,L+14],[0,L+22]],c); for(let k=-2;k<3;k++) b.rect(k*8-1,L-8,3,10,c); } }
   if(A===9) for(let k=0;k<6;k++){ const x=-60+k*24, L=14+hash(k,i)*52; b.poly([[x-15,-2],[x+15,-2],[x+15,L*.4],[x,L*.4+9],[x-15,L*.4]],c); for(let y=0;y<L;y++) b.rect(x-(y>L-6?3:1),L*.4+y,y>L-6?6:3,1,c); }
@@ -617,12 +617,12 @@ function tick(dt){
   shake=Math.max(shake-dt*22,0); fade=Math.max(fade-dt*1.6,0);
   /* κοίταγμα πάνω-κάτω: λίγο αμέσως, και πιο μακριά αν το κρατήσεις */ const look=p.floor&&!p.sit&&!talk&&Math.abs(p.vx)<9&&!(p.mend>0)?(held.down?1:held.up?-1:0):0; lookT=look?lookT+dt:0; const far_=lookT>.22?look*VH*(look>0?.17:.12):0;
   const k=1-Math.exp(-7*dt), lx=p.x+(act&&act.k==='run'?-VW*.07:p.face*22), ly=p.y-26+(p.mend>0?0:held.down&&p.floor?34:held.up&&p.floor&&Math.abs(p.vx)<9?-34:0)+far_+(p.vy>300?20:0)+(act&&act.k==='cell'&&!act.full?26:0); const was=cam.y, wasX=cam.x; cam.x+=(lx-cam.x)*k; cam.y+=(ly-cam.y)*k;
-  if(fight){ const R=fight.room, F=R[3]*TS, top=flying.has(fight.kind)||fight.kind==='guard'; const l=alive(fight), bx=l.length?l.reduce((a,b)=>a+b.x,0)/l.length:p.x, m=VW*.31; cam.x=wasX+(p.x+Math.max(-m,Math.min(m,(bx-p.x)*.5))-wasX)*k*.8; if(top) cam.y=was+(Math.min(p.y-30,F+14-VH/2)-was)*k; }
+  if(fight&&fight.id!=='morrow'){ const R=fight.room, F=R[3]*TS, top=flying.has(fight.kind)||fight.kind==='guard'; const l=alive(fight), bx=l.length?l.reduce((a,b)=>a+b.x,0)/l.length:p.x, m=VW*.31; cam.x=wasX+(p.x+Math.max(-m,Math.min(m,(bx-p.x)*.5))-wasX)*k*.8; if(top) cam.y=was+(Math.min(p.y-30,F+14-VH/2)-was)*k; }
   homeCam(); glassCam();
 }
 function frame(now){ requestAnimationFrame(frame); padStep(); skySound(); if(A0||shop){ last=now; return; } const dt=Math.min((now-last)/1000,.1); last=now; if(manual) return; if(mode==='intro'){ taleScene(dt); return; } if(mode!=='play'){ if(mode==='end'&&fade>0) fade=Math.max(0,fade-dt*.35); else fade = mode==='go'?Math.min(1,fade+dt*1.7):Math.max(0,fade-dt*1.1); menuScene(dt); return; } tick(dt); draw(); }
 let manual=false;
-function begin(at){ quarterMap(); veilsReset(); errandReset(); hoursReset(); pipReset(); place = -1; folk = null; hush(); for(const [k] of planks) map[k]=6; planks.clear(); trial=juke=null; shards=[]; trimEq(); fight=false; layout(); talk=travel=null; $('talk').hidden=$('travel').hidden=true; bellSeq=[]; floorsReset(); for(const c of CRACKS){ c.n=0; if(save[c.id]) breakWall(c); else if(map[c.y*MW+c.x]!==5){ fill(c.x,c.y,c.w,c.h,5); chunks.clear(); } } gates(); momentReset(); coins=[]; booms=[]; coinShow=save.coin||0; bits=[]; fxs=[]; ghosts=[]; dead=0; area=-1; areaMix=1; near=null; const b=BENCHES[save.bench]; newPlayer(at?.x??(b?b[0]*TS:START[0]*TS+8),at?.y??(b?b[1]*TS:START[1]*TS)); spawnFoes(); if(b&&!at){ p.sit=1; p.upUsed=1; near='b'+save.bench; } snap(); fade=1; if(mode==='play') title(homeIn()?'The Red Door':AREAS[areaAt(p.x/TS|0,(p.y-8)/TS|0)]);
+function begin(at){ quarterMap(); veilsReset(); errandReset(); hoursReset(); pipReset(); titanReset(); place = -1; folk = null; hush(); for(const [k] of planks) map[k]=6; planks.clear(); trial=juke=null; shards=[]; trimEq(); fight=false; layout(); talk=travel=null; $('talk').hidden=$('travel').hidden=true; bellSeq=[]; floorsReset(); for(const c of CRACKS){ c.n=0; if(save[c.id]) breakWall(c); else if(map[c.y*MW+c.x]!==5){ fill(c.x,c.y,c.w,c.h,5); chunks.clear(); } } gates(); momentReset(); coins=[]; booms=[]; coinShow=save.coin||0; bits=[]; fxs=[]; ghosts=[]; dead=0; area=-1; areaMix=1; near=null; const b=BENCHES[save.bench]; newPlayer(at?.x??(b?b[0]*TS:START[0]*TS+8),at?.y??(b?b[1]*TS:START[1]*TS)); spawnFoes(); if(b&&!at){ p.sit=1; p.upUsed=1; near='b'+save.bench; } snap(); fade=1; if(mode==='play') title(homeIn()?'The Red Door':AREAS[areaAt(p.x/TS|0,(p.y-8)/TS|0)]);
 }
 /* αποθηκεύσεις από τον μικρό χάρτη: όλα μετακινήθηκαν 84 δεξιά και 18 κάτω */
 function grow(o){ if(!o||o.v===3) return o; o.v = 3; if(o.ember) o.ember = {x:o.ember.x+84*TS,y:o.ember.y+18*TS}; o.seen = (o.seen||'').split(',').filter(Boolean).map(n => (n%60+14)+((n/60|0)+3)*100).join(','); return o; }

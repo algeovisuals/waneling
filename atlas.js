@@ -75,7 +75,7 @@ function inkMap(){
   for(let h=0;h<Q.length;h++){ const i = Q[h], x = i%MW, y = i/MW|0; go(x+1,y); go(x-1,y); go(x,y+1); go(x,y-1); }
   let x0=1e9,y0=1e9,x1=0,y1=0; for(const i of Q){ const x = i%MW, y = i/MW|0; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
   const far = mk(MW,MH), near4 = mk(MW*4,MH*4), fz = far.getContext('2d'), nz = near4.getContext('2d'), a = fz.createImageData(MW,MH), b = nz.createImageData(MW*4,MH*4), fa = new Uint32Array(a.data.buffer), fb = new Uint32Array(b.data.buffer), W4 = MW*4;
-  const C = INK.map(r => r.map(c => K(c))), rock = ['#22301f','#36211c','#20344c','#33221a','#2c2748','#1a3532','#321a2a','#4c3436','#152c40','#3c2a10','#343a54','#3a1c1c','#4a2c48','#22265a','#24364c'].map(c => K(c)), edge = K('#07080f'), bar = K('#dcd8bd'), bar2 = K('#6a6670'), spike = K('#f0e4d0'), spikeD = K('#a04a48'), wood = K('#e8b878'), hz = K('#1d2238'), hz2 = K('#141828');
+  const C = INK.map(r => r.map(c => K(c))), rock = ['#22301f','#36211c','#20344c','#33221a','#2c2748','#1a3532','#321a2a','#4c3436','#152c40','#3c2a10','#343a54','#3a1c1c','#4a2c48','#22265a','#24364c','#282650'].map(c => K(c)), edge = K('#07080f'), bar = K('#dcd8bd'), bar2 = K('#6a6670'), spike = K('#f0e4d0'), spikeD = K('#a04a48'), wood = K('#e8b878'), hz = K('#1d2238'), hz2 = K('#141828');
   const vis = (x,y) => x>=0&&y>=0&&x<MW&&y<MH&&V[y*MW+x]===1, rk = (x,y) => { const v = x<0||y<0||x>=MW||y>=MH?1:map[y*MW+x]; return v===1||v===5; }, open = (x,y) => !rk(x,y)&&!vis(x,y);
   const put = (x,y,i,j,c) => { fb[(y*4+j)*W4+x*4+i] = c; };
   for(let y=0;y<MH;y++) for(let x=0;x<MW;x++){ const i = y*MW+x;

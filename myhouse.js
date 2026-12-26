@@ -29,7 +29,7 @@ const TROPH = {
   playact:['Half a mask. The Understudy knew everybody’s lines, and never got to say one.',b => { b.poly([[-4,-9],[1,-10],[1,0],[-2,-1],[-4,-5]],'#fff8e0'); b.rect(-3,-6,2,1,'#33222a'); b.line(-1,-3,1,-2,'#c83038'); b.line(1,-10,1,0,'#c83038'); }],
   vesper:['A bit of evening, in a bottle. The cork’s been in and out a few times.',b => { b.ell(0,-4,4,4,'#7a2f6a'); b.ell(0,-3,3,3,'#ff8a5a'); b.px(-2,-5,'#fff2c4'); b.rect(-1,-10,3,3,'#b88aa8'); b.rect(-1,-12,3,2,'#c9a06a'); }]
 };
-const tropAt = i => [HRX+274+i%6*18,HRY-38-(2-(i/6|0))*19], tropGot = () => BOSSES.filter(b => save[b.id]&&TROPH[b.id]);
+const tropAt = i => [HRX+272+i%7*15.5|0,HRY-38-(2-(i/7|0))*19], tropGot = () => BOSSES.filter(b => save[b.id]&&TROPH[b.id]);
 /* --- γράμματα: έρχεται ένα για κάθε έναν που βοήθησες --- */
 const POSTS = [
   ['p0',() => 1,['“The door sticks when it rains. Give it a push. It only wants to be asked. Hodge.”']],

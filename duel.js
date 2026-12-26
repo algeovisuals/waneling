@@ -42,7 +42,7 @@ function slump(b){ if(b.st!=='tired'||b.kind==='priest') return 0; return Math.m
    και σκάνε. Όσο είναι λαχανιασμένος δεν τον νοιάζει: εκεί το κερδίζεις. */
 const BUCK = {need:2.4,cool:.36,tel:.46,out:.2};
 const buckBox = f => ({w:f.w/2+24,t:f.y-f.h-76,b:f.y-f.h*.45});
-function headHit(f){ if(!(f.k==='boss'||f.mini)||f.st==='tired'||f.buck>0||f.hp<=0) return; f.hat = (f.hat||0)+1; if(f.hat<BUCK.need) return; f.hat = 0; f.buck = .001; f.bucked = 0; sfx('charge',{rate:1.5,vol:.8}); }
+function headHit(f){ if(f.soft) return; if(!(f.k==='boss'||f.mini)||f.st==='tired'||f.buck>0||f.hp<=0) return; f.hat = (f.hat||0)+1; if(f.hat<BUCK.need) return; f.hat = 0; f.buck = .001; f.bucked = 0; sfx('charge',{rate:1.5,vol:.8}); }
 function buckStep(dt){ for(const f of [...bosses,...foes]){ if(!f.hat&&!f.buck) continue; f.hat = Math.max(0,(f.hat||0)-BUCK.cool*dt); if(!f.buck) continue; if(f.dead||['dead','sleep'].includes(f.st)||f.ghost||f.gone||f.ghosty){ f.buck = 0; continue; }
   f.buck += dt; const tel = BUCK.tel*(night()>1?.85:1); if(f.buck<tel) continue; const B = buckBox(f); if(!f.bucked){ f.bucked = 1; sfx('slam',{rate:1.7,vol:.7}); quake(4); const C = hotC(); for(let i=0;i<16;i++) bits.push({x:f.x+rand(-B.w,B.w),y:f.y-f.h,vx:rand(-60,60),vy:-rand(140,330),life:.35,c:C[i&1],s:2,g:300}); }
   if(p.inv<=0&&!dead&&Math.abs(p.x-f.x)<B.w&&p.y>B.t&&p.y<B.b) hurt(Math.sign(p.x-f.x)||p.face); if(f.buck>tel+BUCK.out) f.buck = 0; } }
