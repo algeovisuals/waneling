@@ -26,5 +26,5 @@ const BARB = {
 };
 /* όλα τα καρφιά ενός κομματιού του κόσμου. Ό,τι περισσεύει δίπλα ή από πάνω ζωγραφίζεται και στο διπλανό κομμάτι, άρα δεν κόβεται πουθενά */
 function spikesIn(b,cx,cy){ b.gx = cx*CH*TS; const px0 = b.px, X0 = cx*CH, Y0 = cy*CH; b.px = function(x,y,c){ x = Math.round(x); y = Math.round(y); if(x<0||y<0||x>=b.w||y>=b.h) return; const v = at(X0+(x>>4),Y0+(y>>4)); if(v===1||v===4||v===5) return; px0.call(b,x,y,c); }; const r0 = b.rect; b.rect = function(x,y,w,h,c){ x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); for(let j=0;j<h;j++) for(let i=0;i<w;i++) b.px(x+i,y+j,c); };
-  for(const z of [0,1]) for(let ty=0;ty<=CH+1;ty++) for(let tx=-1;tx<=CH;tx++){ const wx = X0+tx, wy = Y0+ty; if(wx<0||wy<0||wx>=MW||wy>=MH||at(wx,wy)!==3) continue; const A = pickA(fidx(wx,wy),hash(wx*3+1,wy+57)); (BARB[A]||BARB[0])(b,tx*TS,ty*TS,i => hash(wx*31+i*7+z*3,wy*17+i),(z?BARBR:dimR)[A],z); }
+  for(const z of [0,1]) for(let ty=0;ty<=CH+1;ty++) for(let tx=-1;tx<=CH;tx++){ const wx = X0+tx, wy = Y0+ty; if(wx<0||wy<0||wx>=MW||wy>=MH||at(wx,wy)!==3||HIDSP.has(wx+wy*MW)) continue; const A = pickA(fidx(wx,wy),hash(wx*3+1,wy+57)); (BARB[A]||BARB[0])(b,tx*TS,ty*TS,i => hash(wx*31+i*7+z*3,wy*17+i),(z?BARBR:dimR)[A],z); }
   delete b.px; delete b.rect; }
