@@ -92,7 +92,7 @@ button:focus-visible{outline:3px solid #ffc84a;outline-offset:2px}.pad button:fo
 #shop>div{position:relative;width:min(560px,100%);display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"scene scene" "quip quip" "goods goods" "desc desc" "buy close"}
 #scene{grid-area:scene;width:100%;display:block;box-shadow:0 0 0 2px #07080f,0 0 0 4px #b07a30,0 0 0 6px #07080f}#squip{grid-area:quip;margin:4px 0 0;min-height:3.4em;font-size:12px;line-height:1.7;color:#d9dccb;text-align:center;display:grid;place-items:center}
 #scoins{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:6px;background:#140c14;padding:5px 9px 4px;color:#ffc84a;box-shadow:0 0 0 2px #6a431e}#scoin{width:28px;height:28px;margin:-4px 0}#scoins.no{animation:no .3s;color:#ff6a4d}
-#goods{grid-area:goods;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}#goods .cell{height:74px;place-items:start center;padding-top:5px}#goods em{position:absolute;left:0;right:0;bottom:3px;font-style:normal;font-size:11px;line-height:1.3;color:#ffc84a;text-align:center}#goods em.no{color:#a87a74}#goods .gone canvas{opacity:.25}#goods .gone em{color:#7a6a70}
+#goods{grid-area:goods;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}#goods .cell{height:74px;place-items:start center;padding-top:5px}#goods em{position:absolute;left:0;right:0;bottom:3px;font-style:normal;font-size:11px;line-height:1.3;color:#ffc84a;text-align:center}#goods em.no{color:#a87a74}#goods .cell.pick,.pad #goods .cell:focus{outline:0;background:#6b3a22;box-shadow:inset 0 0 0 2px #7d4629}#goods .cell:focus{outline:0}#goods .cell.pick em{color:#fff3cf}#goods .gone canvas{opacity:.25}#goods .gone em{color:#7a6a70}
 #sdesc{grid-area:desc;min-height:112px;background:#140c14;box-shadow:inset 0 0 0 3px #38222e;padding:14px;margin:0;font-size:12px;line-height:1.7}#sdesc b{display:block;font-weight:400;color:#ffc84a;margin-bottom:4px}#sbuy{grid-area:buy;white-space:pre}#sclose{grid-area:close}#sbuy.low,#sbuy:disabled{background:#4a2a30;box-shadow:inset 0 3px 0 #6a4048,inset 0 -3px 0 #2a161c;color:#b8a0a0}
 @container stage (max-height:480px){#shop>div{width:min(780px,100%);gap:8px 14px;grid-template-columns:minmax(0,1.05fr) minmax(0,.6fr) minmax(0,.6fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"scene goods goods" "scene desc desc" "quip desc desc" "quip buy close"}#squip{align-self:center;grid-row:3/5;min-height:0}#scoins{right:auto;left:8px}#goods .cell{height:66px}#sdesc{min-height:104px;padding:11px;font-size:11px}#goods{gap:5px}
 #pause>div{gap:7px}#book{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#told{max-width:52em}#desc{font-size:11px;line-height:1.5;padding:11px;min-height:0;max-height:52cqh;overflow:auto;touch-action:pan-y}#grid{max-height:52cqh}#row{display:none}#tabs .b{min-height:40px}#mhead{top:calc(var(--st) + 18px)}#mkey{max-height:calc(100cqh - 160px);width:min(560px,calc(100% - 108px - var(--sl) - var(--sr)));display:grid;grid-template-columns:1fr 1fr;column-gap:10px}#mkey>b{grid-column:1/-1}#mcard{max-height:calc(100cqh - 160px)}.b{min-height:44px;padding:4px 8px}}
@@ -168,73 +168,73 @@ button:focus-visible{outline:3px solid #ffc84a;outline-offset:2px}.pad button:fo
   <button id="tback" class="b">Back</button><button id="tgo" class="b hot">Fight</button></div></div>
 <div id="keys" hidden><div><div id="ktabs"><button class="b" data-d="key">Keyboard</button><button class="b" data-d="mouse">Mouse</button><button class="b" data-d="pad">Controller</button></div><div id="kgrid"></div><p id="kmsg" role="status"></p><button id="kreset" class="b">Reset</button><button id="kdone" class="b hot">Done</button></div></div>
 </div>
-<script src="world.js?v=202612260131"></script>
-<script src="art.js?v=202612260131"></script>
-<script src="audio.js?v=202612260131"></script>
+<script src="world.js?v=202612260836"></script>
+<script src="art.js?v=202612260836"></script>
+<script src="audio.js?v=202612260836"></script>
 <script>const $ = id => document.getElementById(id);</script>
-<script src="forge.js?v=202612260131"></script>
-<script src="slabs.js?v=202612260131"></script>
-<script src="barbs.js?v=202612260131"></script>
-<script src="planks.js?v=202612260131"></script>
-<script src="cogs.js?v=202612260131"></script>
-<script src="foes.js?v=202612260131"></script>
-<script src="foes2.js?v=202612260131"></script>
-<script src="quests.js?v=202612260131"></script>
-<script src="plain.js?v=202612260131"></script>
-<script src="inventory.js?v=202612260131"></script>
-<script src="extras.js?v=202612260131"></script>
-<script src="town.js?v=202612260131"></script>
-<script src="hive.js?v=202612260131"></script>
-<script src="tailor.js?v=202612260131"></script>
-<script src="duel.js?v=202612260131"></script>
-<script src="hud.js?v=202612260131"></script>
-<script src="parts.js?v=202612260131"></script>
-<script src="atlas.js?v=202612260131"></script>
-<script src="purse.js?v=202612260131"></script>
-<script src="arms.js?v=202612260131"></script>
-<script src="nearly.js?v=202612260131"></script>
-<script src="nearart.js?v=202612260131"></script>
-<script src="moments.js?v=202612260131"></script>
-<script src="village.js?v=202612260131"></script>
-<script src="runner.js?v=202612260131"></script>
-<script src="sliver.js?v=202612260131"></script>
-<script src="charge.js?v=202612260131"></script>
-<script src="far.js?v=202612260131"></script>
-<script src="stage.js?v=202612260131"></script>
-<script src="dusk.js?v=202612260131"></script>
-<script src="wardrobe.js?v=202612260131"></script>
-<script src="skins.js?v=202612260131"></script>
-<script src="lords.js?v=202612260131"></script>
-<script src="lords2.js?v=202612260131"></script>
-<script src="lords3.js?v=202612260131"></script>
-<script src="lords4.js?v=202612260131"></script>
-<script src="lords5.js?v=202612260131"></script>
-<script src="lords6.js?v=202612260131"></script>
-<script src="lords7.js?v=202612260131"></script>
-<script src="lords8.js?v=202612260131"></script>
-<script src="lords9.js?v=202612260131"></script>
-<script src="lords10.js?v=202612260131"></script>
-<script src="lords11.js?v=202612260131"></script>
-<script src="lords12.js?v=202612260131"></script>
-<script src="lords13.js?v=202612260131"></script>
-<script src="lords14.js?v=202612260131"></script>
-<script src="lords15.js?v=202612260131"></script>
-<script src="lords16.js?v=202612260131"></script>
-<script src="lords17.js?v=202612260131"></script>
-<script src="omens.js?v=202612260131"></script>
-<script src="moths.js?v=202612260131"></script>
-<script src="refuge.js?v=202612260131"></script>
-<script src="blend.js?v=202612260131"></script>
-<script src="veils.js?v=202612260131"></script>
-<script src="menu.js?v=202612260131"></script>
-<script src="flare.js?v=202612260131"></script>
-<script src="grasp.js?v=202612260131"></script>
-<script src="smith.js?v=202612260131"></script>
-<script src="wings.js?v=202612260131"></script>
-<script src="scenes.js?v=202612260131"></script>
-<script src="xfer.js?v=202612260131"></script>
-<script src="game.js?v=202612260131"></script>
-<script src="controls.js?v=202612260131"></script>
-<script src="tester.js?v=202612260131"></script>
+<script src="forge.js?v=202612260836"></script>
+<script src="slabs.js?v=202612260836"></script>
+<script src="barbs.js?v=202612260836"></script>
+<script src="planks.js?v=202612260836"></script>
+<script src="cogs.js?v=202612260836"></script>
+<script src="foes.js?v=202612260836"></script>
+<script src="foes2.js?v=202612260836"></script>
+<script src="quests.js?v=202612260836"></script>
+<script src="plain.js?v=202612260836"></script>
+<script src="inventory.js?v=202612260836"></script>
+<script src="extras.js?v=202612260836"></script>
+<script src="town.js?v=202612260836"></script>
+<script src="hive.js?v=202612260836"></script>
+<script src="tailor.js?v=202612260836"></script>
+<script src="duel.js?v=202612260836"></script>
+<script src="hud.js?v=202612260836"></script>
+<script src="parts.js?v=202612260836"></script>
+<script src="atlas.js?v=202612260836"></script>
+<script src="purse.js?v=202612260836"></script>
+<script src="arms.js?v=202612260836"></script>
+<script src="nearly.js?v=202612260836"></script>
+<script src="nearart.js?v=202612260836"></script>
+<script src="moments.js?v=202612260836"></script>
+<script src="village.js?v=202612260836"></script>
+<script src="runner.js?v=202612260836"></script>
+<script src="sliver.js?v=202612260836"></script>
+<script src="charge.js?v=202612260836"></script>
+<script src="far.js?v=202612260836"></script>
+<script src="stage.js?v=202612260836"></script>
+<script src="dusk.js?v=202612260836"></script>
+<script src="wardrobe.js?v=202612260836"></script>
+<script src="skins.js?v=202612260836"></script>
+<script src="lords.js?v=202612260836"></script>
+<script src="lords2.js?v=202612260836"></script>
+<script src="lords3.js?v=202612260836"></script>
+<script src="lords4.js?v=202612260836"></script>
+<script src="lords5.js?v=202612260836"></script>
+<script src="lords6.js?v=202612260836"></script>
+<script src="lords7.js?v=202612260836"></script>
+<script src="lords8.js?v=202612260836"></script>
+<script src="lords9.js?v=202612260836"></script>
+<script src="lords10.js?v=202612260836"></script>
+<script src="lords11.js?v=202612260836"></script>
+<script src="lords12.js?v=202612260836"></script>
+<script src="lords13.js?v=202612260836"></script>
+<script src="lords14.js?v=202612260836"></script>
+<script src="lords15.js?v=202612260836"></script>
+<script src="lords16.js?v=202612260836"></script>
+<script src="lords17.js?v=202612260836"></script>
+<script src="omens.js?v=202612260836"></script>
+<script src="moths.js?v=202612260836"></script>
+<script src="refuge.js?v=202612260836"></script>
+<script src="blend.js?v=202612260836"></script>
+<script src="veils.js?v=202612260836"></script>
+<script src="menu.js?v=202612260836"></script>
+<script src="flare.js?v=202612260836"></script>
+<script src="grasp.js?v=202612260836"></script>
+<script src="smith.js?v=202612260836"></script>
+<script src="wings.js?v=202612260836"></script>
+<script src="scenes.js?v=202612260836"></script>
+<script src="xfer.js?v=202612260836"></script>
+<script src="game.js?v=202612260836"></script>
+<script src="controls.js?v=202612260836"></script>
+<script src="tester.js?v=202612260836"></script>
 </body>
 </html>
