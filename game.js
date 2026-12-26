@@ -132,10 +132,10 @@ function step(dt){
     if(f.cy<f.y-3){ f.cy += 15*dt; f.cx = f.x+Math.sin(dead*3.4)*9; }
     if(dead>2.15 && !f.out){ f.out = 1; sfx('out'); } if(dead>GONE && !f.txt){ f.txt = 1; sfx('ignite',{rate:.7,vol:.5}); }
     if(dead>4.7 || dead>1.2 && (pressed.jump||pressed.attack)) respawn(); effects(dt); clearKeys(); return; }
-  if(p.slow>0) p.slow -= dt; const wt = p.slow>0?dt*.42:dt;
+  if(p.slow>0) p.slow -= dt; const wt = pipS.daze>0?dt*.05:p.slow>0?dt*.42:dt;
   hero(dt); for(const f of foes) if(!f.dead && Math.abs(f.x-cam.x)<360 && Math.abs(f.y-cam.y)<300) foe(f,f.elite?wt*1.22:wt); refugeStep(dt); vaultStep(); chestStep(); tendStep(dt); soulStep(dt);
   foes = foes.filter(f => !f.dead); for(const b of [...bosses]) bossRun(b,wt); lordStep(dt); buckStep(dt); hazStep(wt); sparkStep(dt); trialStep(dt); save.time += dt; if(rush){ rush.t += dt; rushStep(); }
-  world(dt); skyStep(dt); effects(dt); clearKeys();
+  world(dt); skyStep(dt); pipStep(dt); effects(dt); clearKeys();
 }
 const clearKeys = () => { for(const o of [pressed,released]) for(const k in o) o[k] = false; };
 
@@ -232,7 +232,7 @@ function hero(dt){
   if(p.pogo<=0 && onSpikes(p.x-4,p.y-17,8,17)){ p.ground = 0; if(p.inv<=0) hurt(0,true); }
   else if(p.inv<=0){
     const me = [p.x-4,p.y-18,8,17];
-    const f = foes.find(f => !f.dead && !f.safe && !f.calm && meet(me,[f.x-f.w/2+2,f.y-f.h+2,f.w-4,f.h-3])) || bosses.find(b => b.st!=='sleep' && b.st!=='dead' && b.st!=='tired' && !b.ghost && !b.gone && (meet(me,[b.x-b.w/2+5,b.y-b.h+5,b.w-10,b.h-6])||b.kind==='guard'&&meet(me,hammer(b)))) || p.pogo<=0&&SAWS_.find(w => Math.hypot(w.x-p.x,w.y-p.y+10)<sawR(w));
+    const f = foes.find(f => !f.dead && !f.safe && !f.calm && meet(me,[f.x-f.w/2+2,f.y-f.h+2,f.w-4,f.h-3])) || bosses.find(b => b.st!=='sleep' && b.st!=='dead' && b.st!=='tired' && !(pipS.daze>0) && !b.ghost && !b.gone && (meet(me,[b.x-b.w/2+5,b.y-b.h+5,b.w-10,b.h-6])||b.kind==='guard'&&meet(me,hammer(b)))) || p.pogo<=0&&SAWS_.find(w => Math.hypot(w.x-p.x,w.y-p.y+10)<sawR(w));
     if(f) hurt(Math.sign(p.x-f.x)||1); else { const s = shots.find(s => meet(me,s.k==='wave'?[s.x-8,s.y-18,16,18]:[s.x-4,s.y-4,8,8])); if(s){ if(s.k!=='wave') s.life = 0; hurt(Math.sign(s.vx)||1); } }
   }
   if(p.floor && p.on===1 && p.inv<=0 && !onSpikes(p.x-4,p.y-17,8,17)){ p.ground += dt; if(p.ground>.15 && solid(at((p.x-9)/TS|0,p.y/TS|0)) && solid(at((p.x+9)/TS|0,p.y/TS|0))) p.safe = safeSpot(p.x,p.y); } else p.ground = 0;
@@ -490,7 +490,7 @@ function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.i
   MOTHS.forEach(o=>{ if(vis(o.x*TS,o.y*TS)){ blit(npcSprite('moth',t+o.x,mothAway===o.id?2:save[o.id]?1:0),o.x*TS,o.y*TS,40,NPCOY); if(mothAway!==o.id) lamp(o.x*TS,o.y*TS-44,save[o.id]?64:30,PALE); } });
   NPCS.forEach(o=>{ if(o.id==='drop'&&save.child||o.busy) return; if(vis(o.x*TS,o.y*TS)){ blit(npcSprite(o.id,t+o.x),o.x*TS,o.y*TS,40,NPCOY,p.x<o.x*TS&&!['lazar','kleio'].includes(o.id)); lamp(o.x*TS+(o.id==='martha'?(p.x<o.x*TS?-20:20):0),o.y*TS-34,o.id==='martha'||o.id==='monk'&&save.r_monk?64:o.id==='fani'?58:40,o.id==='flame'?[190,150,220]:WARM); if(o.id==='snail'&&save.child) blit(npcSprite('drop',t),(o.x-3)*TS,o.y*TS,40,NPCOY); } });
   BRAZ.forEach(z=>{ const X=z.x*TS+8, Y=z.y*TS+8; if(!vis(X,Y)) return; const on=!!save[z.id]; blit(sprite('braz'+on,36,46,18,36,b=>{ b.line(-9,-1,-4,-34,'#4b4f55'); b.line(9,-1,4,-34,'#4b4f55'); b.rect(-5,-35,11,2,'#8b8f86'); b.poly([[-12,-3],[12,-3],[7,6],[-7,6]],'#8b8f86'); b.rect(-12,-3,25,2,'#d9dccb'); b.rect(-6,-5,13,2,on?'#ff8a3c':'#2a2430'); for(let i=0;i<3;i++) b.rect(-6+i*5,2,2,2,'#4b4f55'); }),X,Y,18,36); if(on){ const f=Math.floor(t*11)%4; blit(emberArt(f),X,Y-9,14,20); lamp(X,Y-8,100,WARM); } });
-  errandDraw(vis); tendDraw(vis); cindrDraw(vis); soulDraw(vis); ballDraw();
+  errandDraw(vis); pipDraw(vis); tendDraw(vis); cindrDraw(vis); soulDraw(vis); ballDraw();
   SAWS_.forEach((w,i)=>{ if(vis(w.x,w.y)){ if(areaAt(w.x/TS|0,w.y/TS|0)===10){ blit(farRing(Math.floor(t*5+i)%4),w.x,w.y,22,26); lamp(w.x,w.y,40,WARM); return; } blit(sawBlade(Math.floor(t*24+i*3)%8),w.x,w.y,22,22); } });
   if(vis(END[0]*TS,END[1]*TS,100)){ SEALS.forEach((k,i)=>{ const a=Math.PI*(1+i/6), x=END[0]*TS+Math.cos(a)*34, y=END[1]*TS-60+Math.sin(a)*34; g.fillStyle=save[k]?'#ffe08a':'#2a2450'; g.fillRect(Math.round(x)-2,Math.round(y)-2,5,5); if(save[k]){ g.fillStyle='#ffffff'; g.fillRect(Math.round(x)-1,Math.round(y)-1,2,2); lamp(x,y,24,WARM); } }); blit(endArt(),END[0]*TS,END[1]*TS,40,92); lamp(END[0]*TS,END[1]*TS-62,save.end?100:64,PALE); }
   runnerDraw(vis); wrenDraw(vis); armProps(vis); vaultDraw(vis); ITEMS.forEach(k=>{ if(save[k.id]||trial&&k.x>280&&k.x<326&&k.y>140||k.need&&(!save[k.need]||bosses.some(b=>b.def.id===k.need))||!vis(k.x*TS,k.y*TS)) return; const X=k.x*TS+8,Y=k.y*TS+Math.round(Math.sin(t*2.5)*3); if(k.id==='wings') blit(wingItem(Math.floor(t*6)%4),X,Y-6,42,36); else if(k.id==='dash') blit(dashArt(Math.floor(t*9)%3),X,Y-6,24,14); else if(k.id[0]==='h') blit(flickArt(Math.floor(t*8)%4),X,Y,12,16); else blit(icon(ICON[k.id]?k.id:k.id[0]),X,Y-2,12,12); lamp(X,Y-3,k.id[0]==='h'?40:64,k.id==='wings'?COLD:WARM); if(Math.random()<.12) bits.push({x:X+rand(-10,10),y:Y+4,vx:0,vy:-22,life:.7,c:k.id==='wings'?'#e9fff8':k.id==='dash'?'#b4d765':'#ffc84a',s:1,g:0,dust:1}); });
@@ -621,7 +621,7 @@ function tick(dt){
 }
 function frame(now){ requestAnimationFrame(frame); padStep(); skySound(); if(A0||shop){ last=now; return; } const dt=Math.min((now-last)/1000,.1); last=now; if(manual) return; if(mode==='intro'){ taleScene(dt); return; } if(mode!=='play'){ if(mode==='end'&&fade>0) fade=Math.max(0,fade-dt*.35); else fade = mode==='go'?Math.min(1,fade+dt*1.7):Math.max(0,fade-dt*1.1); menuScene(dt); return; } tick(dt); draw(); }
 let manual=false;
-function begin(at){ quarterMap(); veilsReset(); errandReset(); place = -1; folk = null; hush(); for(const [k] of planks) map[k]=6; planks.clear(); trial=juke=null; shards=[]; trimEq(); fight=false; layout(); talk=travel=null; $('talk').hidden=$('travel').hidden=true; bellSeq=[]; floorsReset(); for(const c of CRACKS){ c.n=0; if(save[c.id]) breakWall(c); else if(map[c.y*MW+c.x]!==5){ fill(c.x,c.y,c.w,c.h,5); chunks.clear(); } } gates(); momentReset(); coins=[]; booms=[]; coinShow=save.coin||0; bits=[]; fxs=[]; ghosts=[]; dead=0; area=-1; areaMix=1; near=null; const b=BENCHES[save.bench]; newPlayer(at?.x??(b?b[0]*TS:START[0]*TS+8),at?.y??(b?b[1]*TS:START[1]*TS)); spawnFoes(); if(b&&!at){ p.sit=1; p.upUsed=1; near='b'+save.bench; } snap(); fade=1; if(mode==='play') title(homeIn()?'The Red Door':AREAS[areaAt(p.x/TS|0,(p.y-8)/TS|0)]);
+function begin(at){ quarterMap(); veilsReset(); errandReset(); pipReset(); place = -1; folk = null; hush(); for(const [k] of planks) map[k]=6; planks.clear(); trial=juke=null; shards=[]; trimEq(); fight=false; layout(); talk=travel=null; $('talk').hidden=$('travel').hidden=true; bellSeq=[]; floorsReset(); for(const c of CRACKS){ c.n=0; if(save[c.id]) breakWall(c); else if(map[c.y*MW+c.x]!==5){ fill(c.x,c.y,c.w,c.h,5); chunks.clear(); } } gates(); momentReset(); coins=[]; booms=[]; coinShow=save.coin||0; bits=[]; fxs=[]; ghosts=[]; dead=0; area=-1; areaMix=1; near=null; const b=BENCHES[save.bench]; newPlayer(at?.x??(b?b[0]*TS:START[0]*TS+8),at?.y??(b?b[1]*TS:START[1]*TS)); spawnFoes(); if(b&&!at){ p.sit=1; p.upUsed=1; near='b'+save.bench; } snap(); fade=1; if(mode==='play') title(homeIn()?'The Red Door':AREAS[areaAt(p.x/TS|0,(p.y-8)/TS|0)]);
 }
 /* αποθηκεύσεις από τον μικρό χάρτη: όλα μετακινήθηκαν 84 δεξιά και 18 κάτω */
 function grow(o){ if(!o||o.v===3) return o; o.v = 3; if(o.ember) o.ember = {x:o.ember.x+84*TS,y:o.ember.y+18*TS}; o.seen = (o.seen||'').split(',').filter(Boolean).map(n => (n%60+14)+((n/60|0)+3)*100).join(','); return o; }

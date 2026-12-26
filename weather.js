@@ -4,7 +4,7 @@ const SKYK = {0:['rain','fog'],2:['fog','wind'],4:['wind','rain'],5:['rain'],6:[
 const SKYC = {0:['#b8ece0','#4a6e62'],2:['#e4f8ff','#6f8fae'],4:['#d0c8ff','#5a5688'],5:['#b8f0e0','#4a6e68'],6:['#f0c0d8','#5c3654'],7:['#ffffff','#a89cb0'],12:['#fff4e0','#a8706c']};
 const skyW = {k:null,a:0,t:22+Math.random()*16,on:false,d:1,g:0,last:'',drip:0};
 /* όπου χρειάζεται καθαρός αέρας: μάχες, σκηνές, δοκιμασίες, μέσα στο σπίτι δεν βρέχει */
-const skyHush = () => !!(fight||trial||scene||act||rush||dead||foes.some(f => f.mini&&!f.dead&&Math.abs(f.x-p.x)<300&&Math.abs(f.y-p.y)<150));
+const skyHush = () => !!(fight||pipS.st==='duel'||trial||scene||act||rush||dead||foes.some(f => f.mini&&!f.dead&&Math.abs(f.x-p.x)<300&&Math.abs(f.y-p.y)<150));
 const skyA = k => skyW.k===k?skyW.a:0;
 function skyGo(k){ skyW.k = k; skyW.on = true; skyW.a = 0; skyW.g = 0; skyW.t = 48+Math.random()*30; skyW.d = Math.random()<.5?-1:1; skyW.last = k; }
 /* στεγνός από κάτω: ταβάνι χαμηλά ή σανίδα από πάνω */
@@ -16,13 +16,13 @@ function skyStep(dt){ const W = skyW, L = SKYK[area], hush = skyHush();
     if(W.a>.6&&!(save.wxs||'').includes(W.k)){ save.wxs = (save.wxs||'')+W.k; } }
   else { W.a = Math.max(0,W.a-dt*.3); if(W.a<=0){ if(W.k){ W.k = null; W.t = 60+Math.random()*70; } else if(!hush&&L&&(W.t -= dt)<=0) skyGo(L.length>1?L.find(k => k!==W.last&&Math.random()<.7)||L[0]:L[0]); } }
   if(!W.k||dead) return; W.g += dt;
-  if(W.k==='rain'&&W.a>.5&&!homeIn()&&!p.wet&&rainOn(p.x,p.y-10)){
+  if(W.k==='rain'&&W.a>.5&&!homeIn()&&!p.wet&&!has('k32')&&rainOn(p.x,p.y-10)){
     if(Math.random()<dt*16) bits.push({x:p.x+rand(-6,6),y:p.y-25,vx:rand(-26,26),vy:rand(-38,-12),life:.22,c:SKYC[area]?.[0]||'#a4d8cc',s:1,g:220,dust:1});
     /* η λεπίδα σβήνει σιγά, ποτέ κάτω από τρεις φλόγες */ if(p.fire>3&&!hush){ W.drip += dt; if(W.drip>9){ W.drip = 0; p.fire--; p.lost = .5; sfx('fizzle',{vol:.5}); bitsAt(p.x+p.face*9,p.y-16,9,['#d9dccb','#a8b8c0','#6a7078'],36,46,2); } }
     for(const s of sparks) s.life -= dt*.6; for(const s of sparks) if(Math.random()<dt*24) puffs.push({x:s.x,y:s.y-4,t:0,r:5,vx:0,vy:-22});
   } else W.drip = Math.max(0,W.drip-dt*2);
   if(W.k==='wind'){ const F = gustK()*W.a*W.d; const s = p.scarf; if(s) for(let i=1;i<s.length;i++) s[i].x += F*i*9*dt+W.d*W.a*i*1.5*dt;
-    if(F&&!hush&&!homeIn()&&!p.floor&&!p.sit&&!p.wet&&!p.cling&&!p.dive&&p.dash<=0&&!p.carried){ const nx = p.x+F*54*dt, e = (nx+Math.sign(F)*(p.w/2+.5))/TS|0; if(![2,10,p.h-2].some(y => solid(at(e,(p.y-y)/TS|0)))) p.x = nx; } } }
+    if(F&&!hush&&!has('k32')&&!homeIn()&&!p.floor&&!p.sit&&!p.wet&&!p.cling&&!p.dive&&p.dash<=0&&!p.carried){ const nx = p.x+F*54*dt, e = (nx+Math.sign(F)*(p.w/2+.5))/TS|0; if(![2,10,p.h-2].some(y => solid(at(e,(p.y-y)/TS|0)))) p.x = nx; } } }
 
 /* --- εικόνα: όλα σε μεγάλα, λίγα pixel, πάνω από το σκοτάδι --- */
 function skyRain(cx,cy){ const a = skyA('rain'); if(a<=0) return; const C = SKYC[area]||SKYC[0]; g.fillStyle = '#0c1a2c'; g.globalAlpha = .2*a; g.fillRect(0,0,VW,VH);
