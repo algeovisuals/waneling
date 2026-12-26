@@ -42,7 +42,7 @@ BAG.art = ['Held Breath','The longer you wait, the heavier it gets. Once it leav
 STONES.push({x:27,y:25,s:['My teacher’s teacher never cut a thing. That’s why everyone was afraid of him.']});
 /* --- Δεύτερη νύχτα: ο κόσμος ξαναρχίζει, πιο άγριος. Κρατάς ό,τι σε έκανε εσένα --- */
 const night = () => save.night||1;
-function secondNight(){ const o = save, k = fresh(); for(const a of [...HEARTS,...WAX,...ORES,...Object.keys(CHARMS),'waxed','cand','sword','clap','pin','sliver','arm','eq','kills','art','r_martha','r_snail','r_monk','r_kleio','r_ippo','r_violin','r_niko','r_nef','xpin','xcomp','xoil','xhood','best','time','deaths','wg','ws',...LAMPS.map(l=>l.id),...HUNT.map(h=>h.id)]) if(o[a]!==undefined) k[a] = o[a]; k.coin = o.coin||0; k.wish = o.wish||0; k.child = !!o.r_snail; k.hood = o.hood; k.hd = o.hd; k.pins = o.pins; k.night = night()+1; k.healed = true; return k; }
+function secondNight(){ const o = save, k = fresh(); for(const a of [...HEARTS,...WAX,...ORES,...Object.keys(CHARMS),'waxed','cand','sword','clap','pin','sliver','arm','eq','kills','art','r_martha','r_snail','r_monk','r_kleio','r_ippo','r_violin','r_niko','r_nef','r_wat','r_melpo','r_errata','r_abel','ab','xpin','xcomp','xoil','xhood','best','time','deaths','wg','ws',...LAMPS.map(l=>l.id),...HUNT.map(h=>h.id)]) if(o[a]!==undefined) k[a] = o[a]; k.coin = o.coin||0; k.wish = o.wish||0; k.child = !!o.r_snail; k.hood = o.hood; k.hd = o.hd; k.pins = o.pins; k.night = night()+1; k.healed = true; return k; }
 /* --- χειριστήριο, αν υπάρχει συνδεδεμένο --- */
 const padWas = {}; let padOn = false, padDir = '', padNext = 0;
 /* όσο παίζεις με χειριστήριο τα κουμπιά αφής κρύβονται· με το πρώτο άγγιγμα γυρίζουν */
@@ -76,7 +76,7 @@ function padStep(){
   /* στα μενού: πάντα σταυρός ή μοχλός, A για ναι, B για πίσω. Στο παιχνίδι: ό,τι έχει δέσει ο παίκτης */
   const Q = {left:X<-.35,right:X>.35,up:Y<-.55,down:Y>.55}, M = {left:Q.left||b(14),right:Q.right||b(15),up:Q.up||b(12),down:Q.down||b(13),A:b(0)}, S = {}; for(const [a] of ACTS) S[a] = !!Q[a]||BIND.pad[a].some(id => id&&padRaw(c,id));
   const was = a => S[a]&&!padWas[a], keep = () => Object.assign(padWas,S,{A:b(0),B:b(1),l1:b(4),r1:b(5)}); if(padAsk()){ keep(); return; }
-  if(talk){ if(was('jump')||was('attack')||b(0)&&!padWas.A) talkNext(); } else if(mode==='play'&&!paused&&!travel) for(const a in S) if(a!=='map'&&a!=='pause'&&S[a]!==!!padWas[a]) S[a]?press(a):release(a);
+  if(talk){ if(askOn()&&(was('left')||was('right')||was('up')||was('down'))) askMove(); else if(was('jump')||was('attack')||b(0)&&!padWas.A) talkNext(); } else if(mode==='play'&&!paused&&!travel) for(const a in S) if(a!=='map'&&a!=='pause'&&S[a]!==!!padWas[a]) S[a]?press(a):release(a);
   const A1 = A0; if(was('map')&&mode==='play') A0?closeMap():openMap(); if(A0){ if(A1&&(b(1)&&!padWas.B||was('pause'))) closeMap(); if(Math.hypot(X,Y)>.2){ to = inert = null; vw.x += X*7*mD/vw.s; vw.y += Y*7*mD/vw.s; clampView(); } if(b(5)||b(7)) zoomAt(1.03); if(b(4)||b(6)) zoomAt(1/1.03); }
   padMenu(M,b); if(shop){ if(b(1)&&!padWas.B||was('pause')) closeShop(); keep(); return; }
   if(was('pause')&&mode==='play'&&!A1) pause(!paused); keep();
