@@ -74,7 +74,7 @@ function bossBar(X){
   const rage=l.some(b=>b.rage), C=rage?['#ffc0a0','#ff5a3a','#d8322f','#8f1b2b']:['#ff9a80','#d8322f','#b0242e','#6a1424']; if(F>0){ u.fillStyle=C[1]; u.fillRect(x,y,F,5); u.fillStyle=C[0]; u.fillRect(x,y,F,1); u.fillStyle=C[2]; u.fillRect(x,y+3,F,1); u.fillStyle=C[3]; u.fillRect(x,y+4,F,1); u.fillStyle='#ffffff'; u.fillRect(x+F-1,y,1,5); const sh=Math.round((t*46)%(w+60))-20; for(let i=0;i<5;i++){ const a=sh+i-(i>>1); if(a>0&&a<F-3){ u.globalAlpha=.35; u.fillRect(x+a,y+i,3,1); u.globalAlpha=1; } } }
   u.fillStyle='rgba(8,7,13,.5)'; for(let i=1;i<10;i++) if(i!==5) u.fillRect(x+Math.round(w*i/10),y,1,2);
 }
-function hudTop(X){ if(scene) return;
+function hudTop(X){ if(scene||dead>GONE-.25) return;
   const mh=maxHp(), lostE=lostFlame(), x0=X(safe.l+10), y0=X(safe.t+9), gap=mh>9?11:13, hx=i=>x0+37+(i%12)*gap, hy=i=>y0+17+(i/12|0)*19, rows=Math.ceil((mh+lostE)/12);
   if(!dead) for(let i=0;i<mh;i++){ const on=i<p.hp, last=on&&p.hp===1, f=Math.floor(t*(last?12:7)+i*1.7)%4; u.drawImage(candleArt(on,on?f:0),hx(i)-8,hy(i)-18); if(!on) smokeAt(hx(i),hy(i)-4,i); }
   if(lostE){ u.globalAlpha=.4+.2*Math.sin(t*3); u.drawImage(candleArt(false,0),hx(mh)-8,hy(mh)-18); u.globalAlpha=1; }

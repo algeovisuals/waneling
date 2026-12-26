@@ -113,14 +113,14 @@ function hurt(dir,trap){
   if(p.fire){ p.lost = .5; bitsAt(p.x,p.y-14,6,['#6a5a6e','#3a2f42','#8b8f86'],80,40,2); sfx('fizzle',{vol:p.fire>=fireMax()?1:.5}); p.fire = Math.max(0,p.fire-(has('k7')?0:1)); }
   fx('spark',p.x,p.y-12+20,dir>0); bitsAt(p.x,p.y-12,12,['#d8322f','#ff6a4d','#ffc84a'],130,50,2);
   if(p.hp<=0){
-    dead = .001; p.vx = 0; stop = .35; save.deaths++; if(!rush) save.ember = coinLoss(bellSpot(emberSpot())); store(); SND.music(null,.25); letGo();
+    deathWas(trap); dead = .001; p.vx = 0; stop = .35; save.deaths++; if(!rush) save.ember = coinLoss(bellSpot(emberSpot())); store(); SND.music(null,.25); letGo();
     p.fall = {x:p.x,y:p.y,vy:-60,cx:p.x,cy:p.y-20}; bitsAt(p.x,p.y-14,34,['#d8322f','#8f1b2b','#ffc84a','#ffffff'],170,70,3); quake(8); return;
   }
   if(trap){ p.vy = Math.min(p.vy,-150); p.floor = false; p.coyote = Math.max(p.coyote,.12); } else { p.vx = dir*175; p.vy = -180; p.knock = .2; }
 }
-function respawn(){
-  if(rush){ dead = 0; $('dead').classList.remove('on'); rushEnd(false); return; }
-  fight = false; layout(); gates(); const b = BENCHES[save.bench]; newPlayer(...(b?[b[0]*TS,b[1]*TS]:[START[0]*TS+8,START[1]*TS])); spawnFoes(); coins = []; bits = []; fxs = []; ghosts = []; trial = null; gates(); momentReset(); dead = 0; fade = 1; $('dead').classList.remove('on'); if(b){ p.sit = 1; p.upUsed = 1; near = 'b'+save.bench; } snap();
+function respawn(){ const from_ = p.fall?[p.fall.x,p.fall.y]:[p.x,p.y];
+  if(rush){ dead = 0; rushEnd(false); return; }
+  fight = false; layout(); gates(); const b = BENCHES[save.bench]; newPlayer(...(b?[b[0]*TS,b[1]*TS]:[START[0]*TS+8,START[1]*TS])); spawnFoes(); coins = []; bits = []; fxs = []; ghosts = []; trial = null; gates(); momentReset(); dead = 0; fade = 1; sparkHome(from_); if(b){ p.sit = 1; p.upUsed = 1; near = 'b'+save.bench; } snap();
 }
 const snap = () => { cam.x = p.x; cam.y = p.y-26; };
 
@@ -130,7 +130,7 @@ function step(dt){
   if(dead){ dead += dt; const f = p.fall;
     if(!f.set){ f.vy = Math.min(f.vy+700*dt,400); const e = {x:f.x,y:f.y,w:4,h:6,vx:0,vy:f.vy}; if(moveBody(e,dt)){ f.set = 1; sfx('clank',{vol:.7}); } f.y = e.y; if(onSpikes(f.x-2,f.y-6,4,6)) f.set = 1; }
     if(f.cy<f.y-3){ f.cy += 15*dt; f.cx = f.x+Math.sin(dead*3.4)*9; }
-    if(dead>2.15 && !f.out){ f.out = 1; sfx('out'); } if(dead>2.5 && !f.txt){ f.txt = 1; $('dead').textContent = 'You went out'; $('dead').classList.add('on'); }
+    if(dead>2.15 && !f.out){ f.out = 1; sfx('out'); } if(dead>GONE && !f.txt){ f.txt = 1; sfx('ignite',{rate:.7,vol:.5}); }
     if(dead>4.7 || dead>1.2 && (pressed.jump||pressed.attack)) respawn(); effects(dt); clearKeys(); return; }
   if(p.slow>0) p.slow -= dt; const wt = p.slow>0?dt*.42:dt;
   hero(dt); for(const f of foes) if(!f.dead && Math.abs(f.x-cam.x)<360 && Math.abs(f.y-cam.y)<300) foe(f,f.elite?wt*1.22:wt); refugeStep(dt); vaultStep(); chestStep(); tendStep(dt); soulStep(dt);
@@ -318,7 +318,7 @@ const sawR = w => areaAt(w.x/TS|0,w.y/TS|0)===10?17:22;
 const SAWS_ = SAWS.map(s => ({x:s[0]*TS,y:s[1]*TS})); let bellSeq = [];
 function crackHit(tx,ty){ const c = CRACKS.find(c => tx>=c.x&&tx<c.x+c.w&&ty>=c.y&&ty<c.y+c.h); if(!c) return; c.n = (c.n||0)+(armId()==='clap'?3:1); sfx(c.n<3?'crack':'wall'); quake(c.n<3?2:7); bitsAt((c.x+.5)*TS,(ty+.5)*TS,c.n<3?8:40,ROCK[areaAt(tx,ty)].r,150,50,4); if(c.n>=3){ save[c.id] = true; store(); breakWall(c); } }
 function breakWall(c){ fill(c.x,c.y,c.w,c.h,0); for(let j=-2;j<=c.h+1;j++) for(let i=-2;i<=c.w+1;i++) chunks.delete(((c.x+i)/CH|0)+((c.y+j)/CH|0)*100); }
-function world(dt){ purseStep(dt); armStep(dt); miniStep(dt); momentTick(dt); runnerStep(dt); shardStep(dt); hoodStep(dt); wishStep(dt); farStep(dt); errandStep(dt);
+function world(dt){ purseStep(dt); armStep(dt); miniStep(dt); momentTick(dt); runnerStep(dt); shardStep(dt); hoodStep(dt); wishStep(dt); farStep(dt); errandStep(dt); deathStep(dt);
   for(const s of shots){ s.life -= dt; s.vy += s.g*dt; s.x += s.vx*dt; s.y += s.vy*dt; const v = at(s.x/TS|0,(s.y-(s.k==='wave'?4:0))/TS|0);
     if(solid(v)||(s.k==='wave'&&!solid(at(s.x/TS|0,(s.y+2)/TS|0)))){ s.life = 0; if(s.k==='glob'){ sfx('splat',{x:s.x,y:s.y}); bitsAt(s.x-s.vx*dt,s.y-s.vy*dt,10,['#ff8a3c','#ffc84a','#d8322f'],90,40,2); } } }
   shots = shots.filter(s => s.life>0);
@@ -481,7 +481,7 @@ function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.i
       if(A===0&&h>.86&&at(tx,ty+1)===1) lamp(tx*TS+8,ty*TS+8,30,WARM); if(A===2&&h>.7&&at(tx,ty+1)===1) lamp(tx*TS+8,ty*TS+8,30,COLD); if(A===3&&h>.93&&at(tx,ty-1)===1) lamp(tx*TS+8,ty*TS+8,56,[255,130,50]); }
   townDraw(cx,cy); quarterDraw(cx,cy); extrasDraw(cx,cy); hiveDraw(cx,cy); threadDraw();
   for(const n in GATES){ const o=GATES[n]; o.a=toward(o.a??(o.shut?1:0),o.shut?1:0,.06); if(o.w){ if(o.a>0&&vis(o.x*TS,o.y*TS,160)) for(let i=0;i<o.w;i++) g.drawImage(sprite('lid',18,20,1,1,b=>{ b.rect(0,0,16,14,'#5a3a46'); b.rect(0,0,16,2,'#c9786a'); b.rect(0,12,16,2,'#2a161e'); b.rect(2,5,12,3,'#3a1a24'); b.rect(7,4,2,5,'#ecc888'); }),(o.x+i)*TS-1,o.y*TS-1); } else if(o.a>0&&vis(o.x*TS,o.y*TS,460)){ const h=Math.round(o.h*TS*o.a); g.drawImage(gateArt(o.h),0,o.h*TS-h,20,h+4,o.x*TS-2,o.y*TS-2,20,h+4); } }
-  BENCHES.forEach(([x,y],i)=>{ if(vis(x*TS,y*TS)){ blit(benchArt(save.bench===i),x*TS,y*TS,36,52); lamp(x*TS+19,y*TS-35,save.bench===i?64:near==='b'+i?46:30,WARM); } });
+  BENCHES.forEach(([x,y],i)=>{ if(vis(x*TS,y*TS)){ blit(benchArt(save.bench===i&&!lampDark(i)),x*TS,y*TS,36,52); lamp(x*TS+19,y*TS-35,lampDark(i)?0:save.bench===i?64:near==='b'+i?46:30,WARM); } }); sparkDraw();
   LEVERS.forEach(l=>{ if(vis(l.x*TS,l.y*TS)){ blit(leverArt(!!save[l.id]),l.x*TS+8,l.y*TS,16,28); lamp(l.x*TS+8,l.y*TS-14,40,save[l.id]?[120,230,190]:[255,90,70]); } });
   for(const c of CRACKS) if(!save[c.id]&&vis(c.x*TS,c.y*TS,90)) for(let i=0;i<c.h;i++) g.drawImage(sprite('crk'+(c.n||0)+i,16,16,0,0,b=>{ const n=(c.n||0)+1; for(let q=0;q<n+1;q++){ let x=4+hash(q,i)*8,y=0; for(let k=0;k<16;k++){ b.px(x,k,'#07080c'); if(k%5===2) b.px(x+1,k,'#07080c'); x+=hash(k+q*9,i)*3-1.5; } } }),c.x*TS,(c.y+i)*TS);
   STONES.forEach(o=>{ if(o.bare) return; if(o.hat){ if(vis(o.x*TS,o.y*TS)) blit(sprite('hat',28,14,14,11,b=>{ b.ell(0,-1,10,2,'#c99a3a'); b.poly([[-5,-1],[-4,-7],[5,-7],[6,-1]],'#ffe08a'); b.rect(-5,-3,11,1,'#8f1b2b'); }),o.x*TS,o.y*TS,14,11); return; } if(vis(o.x*TS,o.y*TS)){ blit(sprite('stele',36,44,18,40,b=>{ b.poly([[-9,0],[-10,-26],[-5,-33],[5,-33],[10,-26],[9,0]],'#6a7078'); b.poly([[-9,0],[-10,-26],[-5,-33],[-3,-33],[-6,-25],[-6,0]],'#98a0a4'); b.rect(-12,-3,24,3,'#4b4f55'); for(let i=0;i<5;i++) for(let k=0;k<4;k++) if(hash(i,k)>.3) b.rect(-4+k*3,-26+i*4,2,1,'#2a2e36'); }),o.x*TS,o.y*TS,18,40); } });
@@ -541,12 +541,13 @@ function deathScene(cx,cy){
   const f=p.fall, k=Math.min(1,dead/.9), X=Math.round(f.x-cx), Y=Math.round(f.y-cy);
   g.globalCompositeOperation='saturation'; g.globalAlpha=k; g.fillStyle='#808080'; g.fillRect(0,0,VW,VH); g.globalCompositeOperation='source-over';
   const R=Math.round(Math.max(0,dead<2.15?170-k*96+Math.sin(dead*13)*2:74*(1-(dead-2.15)/.3))); dg.globalCompositeOperation='source-over'; dg.globalAlpha=1; dg.clearRect(0,0,VW,VH); dg.fillStyle='#07080d'; dg.fillRect(0,0,VW,VH); if(R>2){ dg.globalCompositeOperation='destination-out'; const r=[24,40,56,74,100,130,170].find(v=>v>=R)||170; dg.drawImage(lightStamp(r,PALE),X-r,Y-14-r); dg.globalCompositeOperation='source-over'; }
-  g.globalAlpha=k; g.drawImage(dark,0,0); g.globalAlpha=1;
+  g.globalAlpha=k; g.drawImage(dark,0,0); g.globalAlpha=1; deathHoods(cx,cy);
   if(dead<2.45){ g.save(); g.translate(-cx,-cy);
     blit(sprite('grave',16,30,8,27,b=>{ b.line(0,-17,0,1,'#d5e6ea',2); b.line(0,-15,0,0,'#ffffff'); b.rect(-3,-18,7,2,'#ffc84a'); b.rect(0,-23,2,5,'#38222e'); }),f.x,f.y,8,27);
     const s=Math.floor(dead*6)%2; blit(sprite('cloth'+hoodNow().id+s+(f.cy>=f.y-3),32,20,16,14,b=>{ if(f.cy>=f.y-3) b.poly([[-10,4],[-7,0],[-1,-2],[6,0],[11,4]],hoodNow().c[1]); else b.poly(s?[[-10,-4],[0,-1],[9,-5],[6,2],[-3,4]]:[[-9,-1],[-1,-5],[10,-2],[5,4],[-5,2]],hoodNow().c[1]); b.shade([hoodNow().c]); }),f.cx-5,f.cy,16,14);
     if(dead<2.2){ const y=f.y-20-Math.min(20,dead*16)-Math.sin(dead*4)*2; blit(emberArt(Math.floor(dead*9)%4),f.x,y,14,20); g.globalCompositeOperation='lighter'; g.globalAlpha=.3; g.drawImage(lightStamp(40,WARM),Math.round(f.x)-40,Math.round(y)-44); g.globalAlpha=1; g.globalCompositeOperation='source-over'; }
     g.restore(); }
+  deathWords(cx,cy);
 }
 /* ============ ΑΡΧΙΚΟ ΜΕΝΟΥ ============ */
 const mscarf=Array.from({length:11},()=>({x:0,y:0})); let mt=0;
