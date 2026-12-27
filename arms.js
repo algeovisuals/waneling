@@ -28,7 +28,7 @@ function armSwing(){ const A = arm(), k = armId(); p.atkCd = has('k2')?A.fast:A.
 /* το γλωσσίδι σκάει στο χώμα */
 let booms = [];
 function armStep(dt){ if(p.boom>0){ p.boom -= dt; if(p.boom<=0&&p.floor){ const x = p.x+p.face*36; if(solid(at(x/TS|0,(p.y+3)/TS|0))||at(x/TS|0,(p.y+3)/TS|0)===2){ booms.push({x,y:p.y,t:0}); quake(4); sfx('slam',{rate:1.5,vol:.55}); sfx('belln',{rate:.5,vol:.5,gap:0,vary:.04}); bitsAt(x,p.y-3,12,[ROCK[areaAt(x/TS|0,(p.y-4)/TS|0)].r[3],ROCK[areaAt(x/TS|0,(p.y-4)/TS|0)].t[1],'#ffe08a'],120,110,3); dust(x,p.y,8); } } } if(p.stitch&&((p.stitch.t -= dt)<=0||p.stitch.f.dead)) p.stitch = null; for(const o of booms) o.t += dt; if(booms.length) booms = booms.filter(o => o.t<.3); }
-const armFire = () => { const f = arm().fire; if(f>=1) return f; p.half = (p.half||0)+f; if(p.half>=1){ p.half -= 1; return 1; } return 0; };
+const armFire = () => { if(armId()==='staff') return matchFire(); const f = arm().fire; if(f>=1) return f; p.half = (p.half||0)+f; if(p.half>=1){ p.half -= 1; return 1; } return 0; };
 /* η βελόνα: κάθε τέταρτο χτύπημα στον ίδιο εχθρό σφίγγει την κλωστή */
 function stitchUp(f){ if(armId()!=='pin') return 0; if(p.stitch?.f!==f) p.stitch = {f,n:0}; p.stitch.n++; p.stitch.t = 1.1; if(p.stitch.n<4) return 0; p.stitch.n = 0; sfx('nova',{rate:1.8,vol:.45}); sfx('slash3',{rate:1.6,gap:0}); f.snap = .22; bitsAt(f.x,f.y-f.h/2,14,['#d8322f','#ff8a6a','#ffffff'],170,50,2); return 1; }
 

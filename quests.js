@@ -17,7 +17,7 @@ function npcSprite(id,tt,a){ const k = Math.floor(tt*10)+'|'+a+'|'+(waxK??''), o
 
 const count = a => a.filter(k => save[k]).length;
 const PAGES = ['g1','g2','g3','g4','g5'], ORES = ['o1','o2','o3','o4','o5','o6'], HEARTS = ['h1','h2','h3','h4','h5','h6','h7','h8','h9','h10'];
-const fireMax = () => 8;
+const fireMax = () => has('k42')?12:8;
 const damage = () => (1+(save.sword||0)*.5)*(has('k24')&&t-(p.hurtAt??-99)<4?1.5:1)*dashEdge();
 const gift = (key,name) => () => { save[key] = true; store(); p.hp = maxHp(); giveTo(key,name); };
 
@@ -133,7 +133,7 @@ function closeTravel(){ travel = null; $('travel').hidden = true; p.upUsed = 1; 
 $('stay').onclick = closeTravel;
 
 /* ============ ΠΟΣΟΣΤΟ ΚΑΙ ΣΑΚΟΣ ============ */
-const GOALS = () => ['dash','wings','claws','ice','wax','back','lens','seed','r_martha','r_zach','r_snail','r_monk','r_kleio','belldone','eater','spark','spark2','r_ippo','r_violin','r_niko','r_nef','captain','angler','keeper','tailor','playact','vesper','mirr','morrow','r_cue','r_wat','r_melpo','r_errata','r_abel','nod','xnight','dive','trial1','trial2','trial3','art','clap','pin','sliver','lure','halves',...MINIS.map(d=>d.id),'m_run','m_cell','m_span',...HUNT.map(h=>h.id),'z1','z2','z3',...WAX,...Object.keys(CHARMS),...STRINGS,...HEARTS,...PAGES,...ORES,...SEALS,...LAMPS.map(l=>l.id),...MOTHS.map(m=>m.id)];
+const GOALS = () => ['dash','wings','claws','ice','wax','back','lens','seed','r_martha','r_zach','r_snail','r_monk','r_kleio','belldone','eater','spark','spark2','r_ippo','r_violin','r_niko','r_nef','captain','angler','keeper','tailor','playact','vesper','mirr','morrow','r_cue','r_wat','r_melpo','r_errata','r_abel','nod','xnight','dive','trial1','trial2','trial3','art','clap','pin','sliver','lure','halves','staff','seek','blast',...MINIS.map(d=>d.id),'m_run','m_cell','m_span',...HUNT.map(h=>h.id),'z1','z2','z3',...WAX,...Object.keys(CHARMS),...STRINGS,...HEARTS,...PAGES,...ORES,...SEALS,...LAMPS.map(l=>l.id),...MOTHS.map(m=>m.id)];
 const percent = () => { const g = [...GOALS(),...VEILS.map(v => v.id)]; return Math.floor((count(g)+(save.sword||0)+(save.cand||0))/(g.length+7)*100); };
 const ICON = {
   dash:b=>{ b.poly([[-6,-4],[1,0],[-6,4]],'#6f9f45'); b.poly([[0,-4],[7,0],[0,4]],'#b4d765'); }, wings:b=>{ for(const s of [-1,1]) for(let i=0;i<3;i++) b.line(s,i*2,s*(7-i*2),-5+i*3,'#a9e6dc',2); }, claws:b=>{ for(let i=0;i<3;i++) b.line(-5+i*5,-6,-7+i*5,6,i%2?'#ffffff':'#8fe0cf',2); },

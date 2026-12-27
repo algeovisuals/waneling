@@ -15,7 +15,7 @@ const press = a => { if(!held[a]) pressed[a] = true; held[a] = true; };
 const release = a => { if(held[a]) released[a] = true; held[a] = false; };
 function letGo(){ for(const a in held) release(a); touches.clear(); joy = null; }
 /* Όταν χάνεις όλη τη ζωή, μια φλόγα σου μένει εκεί που έπεσες (save.ember). Μέχρι να τη βρεις έχεις μία λιγότερη. Πόσες ζωές έχεις: parts.js */
-const maxHp = () => rush&&rush.test?rush.test.lives:Math.max(1,HP0+partNow().full-lostFlame()-(has('k11')?2:0));
+const maxHp = () => rush&&rush.test?rush.test.lives:Math.max(1,HP0+partNow().full-lostFlame()-(has('k11')?2:0)-(has('k42')?2:0));
 const rand = (a,b) => a+Math.random()*(b-a);
 
 /* ΖΩΗ: κάθε χτύπημα δίνει φωτιά. Κρατώντας το κουμπί heal γονατίζεις και healCost() φωτιές γίνονται 1 ζωή. Αν σε χτυπήσουν, κόβεται και χάνεις 1 φωτιά. Με γεμάτο σπαθί, χτύπημα προς τα κάτω = αμέσως +1. */
@@ -27,7 +27,7 @@ const newFoe = (k,x,y,o={}) => tough({k,x,y,hx:x,hy:y,w:SIZE[k][0],h:SIZE[k][1],
 const tough = f => { if(night()>1&&f.hp>1) f.hp = Math.round(f.hp*1.5); return f; };
 function spawnFoes(){ settle();
   foes = FOES.map(([k,x,y],i) => newFoe(k,x*TS+8,y*TS,{dir:i%2?1:-1,seed:i*1.7,area:areaAt(x,y-1)}));
-  shots = []; haz = []; sparks = []; blooms = []; puffs = []; cindrs = []; souls = []; if(!rush) refugeSpawn();
+  shots = []; haz = []; sparks = []; seekers = []; blasts = []; blooms = []; puffs = []; cindrs = []; souls = []; if(!rush) refugeSpawn();
   spawnHunt(); spawnMinis(); vaultSpawn();
   bosses = BOSSES.filter(d => !save[d.id]).flatMap(d => d.at.map(([x,y],i) => { const [w,h] = BSIZE[d.kind], R = d.room; return {k:'boss',def:d,kind:d.kind,i,x:x*TS,y:y*TS,w,h,vx:0,vy:0,dir:i?1:-1,hp:bossLife(d),max:bossLife(d),flash:0,knock:0,st:'sleep',tm:0,floor:true,L:R[0]*TS,R:(R[1]+1)*TS,T:R[2]*TS,F:R[3]*TS}; }));
 }
@@ -56,7 +56,7 @@ const quake = v => shake = Math.max(shake,v);
 function swingBox(){ const [dx,dy] = p.dir, L = (has('k1')?11:0)+(p.heavy?18:0); const AB = armBox(dx,dy,L); if(AB) return AB; if(dy<0) return [p.x-17-L/3,p.y-58-L,34+L*.66,38+L]; if(dy>0) return [p.x-16-L/3,p.y-6,32+L*.66,34+L]; return [dx>0?p.x-2:p.x-40-L,p.y-30-(p.heavy?10:0),42+L,p.heavy?46:32]; }
 function charge(f){
   if(p.fire>=fireMax()){
-    if(p.dir[1]>0 && p.hp<maxHp()){ mended(); stop = .12; quake(4); return true; }
+    if(p.dir[1]>0 && p.hp<maxHp() && healFire()>=healCost()){ mended(); stop = .12; quake(4); return true; }
     return false;
   }
   const F1 = armFire(); if(!F1) return false; const F0 = p.fire; p.fire = Math.min(fireMax(),p.fire+F1);
@@ -72,7 +72,7 @@ function wound(f,d,dx,push=110){
   if(!f.mini&&!['boss','spitter','lurk','drop','turret'].includes(f.k)){ f.vx = dx*push; f.knock = .13; } if(f.hp<=0) f.k==='boss'?bossDead(f):kill(f); else sfx('hit',{vary:.1}); return true;
 }
 /* πόσο δυνατή είναι μία χτυπιά με όλα τα φυλαχτά. Ίδια για κάθε όπλο, και για ό,τι πετάς */
-const blow = f => (damage()+paid()+firstBlow(f)+(has('k11')?.5:0)+(has('k12')?.5:0)+(has('k37')?1:0)+calmBlow())*heron()*(has('k4')&&p.hp===1?2:1)*fifth();
+const blow = f => (damage()+paid()+firstBlow(f)+(has('k11')?.5:0)+(has('k12')?.5:0)+(has('k37')?1:0)+calmBlow())*heron()*(has('k40')?.6:1)*(has('k4')&&p.hp===1?2:1)*fifth();
 function strike(f){
   if(p.dir[0] && blocks(f,p.dir[0]) && armId()==='clap'){ if(f.k==='shield'){ f.st = 'open'; f.tm = 0; } sfx('crash',{vol:.6}); bitsAt(f.x+f.dir*8,f.y-14,12,['#ecc888','#fff3cf','#ffe08a'],140,60,3); }
   else if(p.dir[0] && blocks(f,p.dir[0])){ p.hit.add(f); sfx('clank',{vary:.1}); stop = .04; quake(2); fx('parry',f.x+f.dir*8,f.y-14+30); p.vx = -p.dir[0]*150; p.knock = .1; if(f.st==='idle') f.tm += .4; return; }
@@ -86,7 +86,7 @@ function strike(f){
   if(big) f.k==='boss' ? bossDead(f) : kill(f);
 }
 function kill(f){
-  f.dead = 1; save.kills[f.k] = (save.kills[f.k]||0)+1; if(f.hunt) huntDead(f); if(f.vault) vaultDead(f); if(f.elite||f.mini){ f.flash = 0; if(f.mini) soulUp(nearSprite(f,t+f.seed),f.x,f.y,80,104,f.dir<0,.35); else soulUp(foeSprite(f,t+f.seed,TWICE_C),f.x,f.y,36,50,f.dir<0,f.lit===t?.75:.5); f.flash = .09; } if(f.mini) miniDead(f); coinDrop(f); if(f.k==='grub') grubPop(f); if(f.flash) sfx('kill',{vary:.1}); if(!f.mini&&f.lit===t) return cindr(f); fx('poof',f.x,f.y+4); bitsAt(f.x,f.y-f.h/2,14,[...SHELL[f.area],BODY[0]],200,90,4);
+  f.dead = 1; save.kills[f.k] = (save.kills[f.k]||0)+1; if(f.hunt) huntDead(f); if(f.vault) vaultDead(f); if(f.elite||f.mini){ f.flash = 0; if(f.mini) soulUp(nearSprite(f,t+f.seed),f.x,f.y,80,104,f.dir<0,.35); else soulUp(foeSprite(f,t+f.seed,TWICE_C),f.x,f.y,36,50,f.dir<0,f.lit===t?.75:.5); f.flash = .09; } if(f.mini) miniDead(f); coinDrop(f); fireBack(f); if(f.k==='grub') grubPop(f); if(f.flash) sfx('kill',{vary:.1}); if(!f.mini&&f.lit===t) return cindr(f); fx('poof',f.x,f.y+4); bitsAt(f.x,f.y-f.h/2,14,[...SHELL[f.area],BODY[0]],200,90,4);
 }
 function bossDead(b){
   b.st = 'dead'; b.tm = 0; b.vx = b.vy = 0; b.ghost = false; slowmo = .5; quake(8); if(alive(b.def).length) return;
@@ -135,7 +135,7 @@ function step(dt){
     if(dead>4.7 || dead>1.2 && (pressed.jump||pressed.attack)) respawn(); effects(dt); clearKeys(); return; }
   if(p.slow>0) p.slow -= dt; const wt = pipS.daze>0?dt*.05:p.slow>0?dt*.42:dt;
   titanStep(wt); hero(dt); for(const f of foes) if(!f.dead && Math.abs(f.x-cam.x)<360 && Math.abs(f.y-cam.y)<300) foe(f,f.elite?wt*1.22:wt); refugeStep(dt); vaultStep(); chestStep(); tendStep(dt); soulStep(dt);
-  foes = foes.filter(f => !f.dead); for(const b of [...bosses]) bossRun(b,wt); lordStep(dt); buckStep(dt); hazStep(wt); sparkStep(dt); trialStep(dt); save.time += dt; if(rush){ rush.t += dt; rushStep(); }
+  foes = foes.filter(f => !f.dead); for(const b of [...bosses]) bossRun(b,wt); lordStep(dt); buckStep(dt); hazStep(wt); sparkStep(dt); spellStep(dt); trialStep(dt); save.time += dt; if(rush){ rush.t += dt; rushStep(); }
   world(dt); skyStep(dt); pipStep(dt); hoursStep(dt); glassStep(dt); effects(dt); clearKeys();
 }
 const clearKeys = () => { for(const o of [pressed,released]) for(const k in o) o[k] = false; };
@@ -144,8 +144,9 @@ const clearKeys = () => { for(const o of [pressed,released]) for(const k in o) o
 let sparks = [];
 const sparkCost = () => (save.r_nef?2:3)-(has('k13')?1:0);
 function castSpark(){
-  if(p.sparkCd>0) return; p.sparkCd = .32; const c = sparkCost(); if(p.fire<c){ sfx('fizzle',{vol:.45,rate:1.5}); bitsAt(p.x+p.face*10,p.y-13,4,['#6a5a6e','#8b8f86'],40,20,1); return; }
-  p.fire -= c; const up = held.up, dn = held.down&&!p.floor, a = up?-Math.PI/2:dn?Math.PI/2:p.face>0?0:Math.PI, n = has('k9')?2:1; p.cast = .22;
+  if(p.sparkCd>0) return; p.sparkCd = .32; const c = spellCost(); if(p.fire<c){ sfx('fizzle',{vol:.45,rate:1.5}); bitsAt(p.x+p.face*10,p.y-13,4,['#6a5a6e','#8b8f86'],40,20,1); return; }
+  if(spellId()!=='spark') return castSpell(spellId());
+  spend(c); const up = held.up, dn = held.down&&!p.floor, a = up?-Math.PI/2:dn?Math.PI/2:p.face>0?0:Math.PI, n = has('k9')?2:1; p.cast = .22;
   for(let i=0;i<n;i++){ const A = a+(n>1?(i?.13:-.13):0); sparks.push({x:p.x+Math.cos(a)*10,y:p.y-13+Math.sin(a)*8,vx:Math.cos(A)*265,vy:Math.sin(A)*265,life:save.r_nef?.86:.745,hit:new Set(),big:!!save.spark2,a:A,a0:A}); }
   ballCast(n,a); if(!up&&!dn){ p.vx -= p.face*60; } if(dn){ p.vy = Math.min(p.vy,-150); }
 }
@@ -153,7 +154,7 @@ function sparkStep(dt){
   for(const s of sparks){ s.life -= dt; ballMove(s,dt);
     const R = s.big?12:8, b = [s.x-R,s.y-R,R*2,R*2], end = () => { if(s.done) return; s.life = 0; s.done = 1; ballBurst(s); };
     for(const z of BRAZ) if(!save[z.id] && Math.hypot(z.x*TS+8-s.x,z.y*TS+4-s.y)<16){ save[z.id] = true; store(); gates(); sfx('brazier'); quake(6); fx('parry',z.x*TS+8,z.y*TS+30); setTimeout(() => sfx('gate'),500); end(); }
-    for(const f of [...foes,...bosses]) if(s.life>0 && !s.hit.has(f) && !f.dead && f.st!=='dead' && f.st!=='sleep' && !f.safe && !f.ghost && !f.gone && meet(b,box(f))){ s.hit.add(f); const block = blocks(f,Math.sign(s.vx)); f.lit = t; wound(f,(s.big?2.5:1.5)*damage(),Math.sign(s.vx)||1,150); if(!s.big||block||f.k==='boss') end(); else { blooms.push({x:f.x,y:f.y-f.h/2,t:0,big:0}); sfx('burn',{x:f.x,y:f.y,rate:.9,gap:0}); stop = .04; quake(4); } }
+    for(const f of [...foes,...bosses]) if(s.life>0 && !s.hit.has(f) && !f.dead && f.st!=='dead' && f.st!=='sleep' && !f.safe && !f.ghost && !f.gone && meet(b,box(f))){ s.hit.add(f); const block = blocks(f,Math.sign(s.vx)); f.lit = t; wound(f,(s.big?2.5:1.5)*damage()*spellMul(),Math.sign(s.vx)||1,150); if(!s.big||block||f.k==='boss') end(); else { blooms.push({x:f.x,y:f.y-f.h/2,t:0,big:0}); sfx('burn',{x:f.x,y:f.y,rate:.9,gap:0}); stop = .04; quake(4); } }
     for(const o of shots) if(s.life>0 && o.k!=='wave' && meet(b,[o.x-5,o.y-5,10,10])){ o.life = 0; bitsAt(o.x,o.y,8,['#ffc84a','#ffffff'],90,20,2); if(!s.big) end(); }
     const v = at(s.x/TS|0,s.y/TS|0); if(s.life>0 && solid(v)){ veilHit(s.x/TS|0,s.y/TS|0); s.x -= s.vx*dt; s.y -= s.vy*dt; end(); }
   }
@@ -162,11 +163,11 @@ function sparkStep(dt){
 }
 function hero(dt){
   const w0 = p.wet; p.wet = wet(p.x,p.y-10); if(p.wet!==w0 && w0!==undefined){ sfx('splash',{vol:Math.min(1,.4+Math.abs(p.vy)/400)}); bitsAt(p.x,WATER*TS,18,['#b0f0d8','#3a9a9e','#ffffff'],110,110,2); }
-  p.sparkCd = Math.max(0,(p.sparkCd||0)-dt); p.cast = Math.max(0,(p.cast||0)-dt); if(save.spark && pressed.spark && !p.sit && !(p.trap>0)) castSpark();
+  p.sparkCd = Math.max(0,(p.sparkCd||0)-dt); p.cast = Math.max(0,(p.cast||0)-dt); if(spells().length && pressed.spark && !p.sit && !(p.trap>0)) castSpark();
   for(const k of ['coyote','buffer','dash','dashCd','atk','atkCd','inv','knock','land','dropT','flap','hurtT','lost','lit','pogo']) p[k] = Math.max(p[k]-dt,0);
   if(p.swing>0){ p.swing += dt; if(p.swing>(p.heavy?.27:arm().len)) p.swing = 0; }
   /* κουμπί heal: όσο το κρατάς, το χειριστήριο δεν μετράει */
-  const ready = p.hp<maxHp() && p.fire>=healCost(), kneel = held.heal && ready && p.floor && !p.sit && !p.dive && p.knock<=0 && p.dash<=0 && !pressed.jump && !pressed.attack && !pressed.dash;
+  const ready = p.hp<maxHp() && healFire()>=healCost(), kneel = held.heal && ready && p.floor && !p.sit && !p.dive && p.knock<=0 && p.dash<=0 && !pressed.jump && !pressed.attack && !pressed.dash;
   if(pressed.heal && !ready && p.hp<maxHp()) sfx('fizzle',{vol:.4,rate:1.5});
   const ix = kneel?0:(held.right?1:0)-(held.left?1:0);
   /* γονατίζει: η φωτιά της λεπίδας περνάει στο στήθος */
@@ -349,7 +350,7 @@ function world(dt){ purseStep(dt); armStep(dt); miniStep(dt); momentTick(dt); ru
     save[k.id] = true; p.claimed = 1; store(); fx('parry',k.x*TS+8,k.y*TS+30); quake(4); stop = .15; p.hp = maxHp();
     if(k.id in VGIFT){ sfx('item'); if(k.id==='xhood'||k.id==='xnight') hoodsCheck(false); else title(VGIFT[k.id]); }
     else if(k.id==='dash'){ gainScene('dash','Rush'); }
-    else if(k.id==='wings'){ p.air = 1; gainScene('wings','Wings'); } else if(k.id==='spark'){ gainScene('spark','Spark'); p.fire = fireMax(); } else if(k.id==='spark2'){ gainScene('spark2','Flamecast'); p.fire = fireMax(); } else if(k.id==='dive'){ gainScene('dive','Weight'); } else if(k.id[0]==='w'){ title('Wax tear'); sfx('relic',{rate:.9}); } else if(k.id[0]==='k'){ title(CHARMS[k.id][0]); sfx('relic',{rate:1.12}); putOn(k.id); } else if(k.id[0]==='v'){ title('String'); sfx('relic',{rate:1.3}); } else if(k.id==='step'){ p.air = jumps(); gainScene('step','Moonstep'); } else if(ARMNAME[k.id]){ title(ARMNAME[k.id]); sfx('item'); setArm(k.id,true); if(k.id==='pin'){ sfx('ice'); bitsAt(k.x*TS+8,k.y*TS-20,30,['#9ad4f0','#ffffff','#3f7aa8'],150,80,3); } } else if(k.id==='claws'){ gainScene('claws','Claws'); gates(); } else if(k.id[0]==='g'){ title('Page'); sfx('page'); sfx('relic',{gap:0}); } else if(k.id[0]==='o'){ title('Black iron'); sfx('relic',{rate:.8}); } else if(k.id==='seed'){ title('Seed of fire'); sfx('relic'); } else if(k.id[0]==='t'){ title('Ticket stub'); sfx('page'); sfx('relic',{gap:0,rate:1.2}); } else if(k.id==='lens'){ title('Cracked lens'); sfx('relic'); } else { title('Flicker'); sfx('relic'); }
+    else if(k.id==='wings'){ p.air = 1; gainScene('wings','Wings'); } else if(k.id==='spark'){ gainScene('spark','Spark'); p.fire = fireMax(); } else if(k.id==='spark2'){ gainScene('spark2','Flamecast'); p.fire = fireMax(); } else if(k.id==='dive'){ gainScene('dive','Weight'); } else if(k.id==='blast'){ if(!save.spell) save.spell = 'spark'; giveTo('blast',BAG.blast[0],'none'); } else if(k.id[0]==='w'){ title('Wax tear'); sfx('relic',{rate:.9}); } else if(k.id[0]==='k'){ title(CHARMS[k.id][0]); sfx('relic',{rate:1.12}); putOn(k.id); } else if(k.id[0]==='v'){ title('String'); sfx('relic',{rate:1.3}); } else if(k.id==='step'){ p.air = jumps(); gainScene('step','Moonstep'); } else if(ARMNAME[k.id]){ title(ARMNAME[k.id]); sfx('item'); setArm(k.id,true); if(k.id==='pin'){ sfx('ice'); bitsAt(k.x*TS+8,k.y*TS-20,30,['#9ad4f0','#ffffff','#3f7aa8'],150,80,3); } } else if(k.id==='claws'){ gainScene('claws','Claws'); gates(); } else if(k.id[0]==='g'){ title('Page'); sfx('page'); sfx('relic',{gap:0}); } else if(k.id[0]==='o'){ title('Black iron'); sfx('relic',{rate:.8}); } else if(k.id==='seed'){ title('Seed of fire'); sfx('relic'); } else if(k.id[0]==='t'){ title('Ticket stub'); sfx('page'); sfx('relic',{gap:0,rate:1.2}); } else if(k.id==='lens'){ title('Cracked lens'); sfx('relic'); } else { title('Flicker'); sfx('relic'); }
   }
   if(save.ember && !dead && meet(box(p),[save.ember.x-9,save.ember.y-22,18,22])){ const e = save.ember; save.ember = null; coinBack(e); p.hp = Math.min(maxHp(),p.hp+1); store(); sfx('heal'); quake(2); fx('parry',e.x,e.y+18); bitsAt(e.x,e.y-10,26,['#ffc84a','#fff0a8','#d8322f'],120,60,3); }
   if(!save.end && Math.abs(p.x-END[0]*TS)<26 && p.y<=END[1]*TS+2 && p.y>END[1]*TS-40){ save.end = true; store(); fx('crit',END[0]*TS,END[1]*TS-60+26); sfx('item'); quake(3); }
