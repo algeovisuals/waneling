@@ -49,7 +49,7 @@ function wishStep(dt){
   if(rush){ wF = null; return; } if(p.floor||p.cling||dead) wB = 0;
   if(fight&&(!wF||wF.d!==fight)) wF = {d:fight,had:!!save[fight.id],lost:0,hp:p.hp,eq:save.eq.length}; 
   if(wF){ if(fight){ if(p.hp<wF.hp) wF.lost += wF.hp-p.hp; wF.hp = p.hp; wF.eq = Math.max(wF.eq,save.eq.length); } else { const F = wF, S = wStat(); wF = null; if(save[F.d.id]&&!F.had&&!dead){ if(!F.lost) S.clean[F.d.id] = 1; if(F.hp===1) S.last = 1; if(!F.eq&&Object.keys(CHARMS).filter(c => save[c]).length>=3) S.bare = 1; store(); } } }
-  if(wSay>0){ if((wSay -= dt)<=0) $('wished').classList.remove('on'); } else if(wSay>-.6) wSay -= dt; else if(wQ.length&&!fight&&!trial&&!scene&&!talk&&!shop&&!travel&&!dead&&!act){ const w = wQ.shift(); wSay = 4; $('wished').replaceChildren(wishArt(w,1),Object.assign(document.createElement('span'),{textContent:w[1]})); $('wished').classList.add('on'); sfx('ignite',{rate:1.5,vol:.4}); }
+  if(wSay>0){ if((wSay -= dt)<=0) $('wished').classList.remove('on'); } else if(wSay>-.6) wSay -= dt; else if(wQ.length&&!fight&&!trial&&!scene&&!talk&&!shop&&!travel&&!dead&&!act){ const w = wQ.shift(); wSay = 4; $('wished').replaceChildren(w.art?w.art():wishArt(w,1),Object.assign(document.createElement('span'),{textContent:w[1]})); $('wished').classList.add('on'); sfx('ignite',{rate:1.5,vol:.4}); }
 }
 const wishBounce = () => { if(++wB>=10) wStat().pogo = 1; };
 /* ένα κερί: σβηστό, ή αναμμένο με την εικόνα του από πάνω */
