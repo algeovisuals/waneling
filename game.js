@@ -93,7 +93,7 @@ function bossDead(b){
   slowmo = 1; save[b.def.id] = true; bossDrop(b); for(const f of foes) if(f.mine) f.dead = 1; shots = []; haz = []; store(); fight = false; layout(); SND.music(null,.6); sfx('bossdie'); gates(); quake(10);
 }
 /* η φλόγα μένει στο πάτωμα κάτω από εκεί που έπεσες, ή στο τελευταίο ασφαλές σημείο αν από κάτω έχει αγκάθια */
-function emberSpot(){
+function emberSpot(){ if(inSpine()) return {x:70*TS,y:MF*TS};
   const tx = p.x/TS|0; for(let y=(p.y-2)/TS|0,i=0;i<9;i++,y++){ const v = at(tx,y); if(v===3) break; if(v===1||v===2) return {x:Math.round(p.x),y:y*TS}; }
   return {x:Math.round(p.safe[0]),y:Math.round(p.safe[1])};
 }
@@ -225,7 +225,7 @@ function hero(dt){
     const b = swingBox(); let hitAny = false;
     if(!noBite()) for(const f of foes) if(!f.dead && !f.safe && !p.hit.has(f) && meet(b,box(f))){ strike(f); hitAny = true; }
     if(!noBite()) for(const o of bosses) if(o.st!=='sleep' && o.st!=='dead' && !o.ghost && !o.gone && !p.hit.has(o) && meet(b,box(o))){ strike(o); hitAny = true; }
-    for(const s of shots) if(['glob','orb','page','ink','cres','cold','ball','bub','bee','ndl','rag','tear','cup','card','sun'].includes(s.k) && meet(b,[s.x-5,s.y-5,10,10])){ s.life = 0; sfx('splat'); sfx('hit',{vol:.6}); fx('spark',s.x,s.y+20,p.face<0); hitAny = true; }
+    for(const s of shots) if(['glob','orb','page','ink','cres','cold','ball','bub','bee','ndl','rag','tear','cup','card','sun','numr'].includes(s.k) && meet(b,[s.x-5,s.y-5,10,10])){ s.life = 0; sfx('splat'); sfx('hit',{vol:.6}); fx('spark',s.x,s.y+20,p.face<0); hitAny = true; }
     if(p.dir[1]>0){ if(!hitAny && onSpikes(b[0]+8,b[1],b[2]-16,b[3])){ hitAny = true; wishBounce(); sfx('ping'); fx('parry',p.x,p.y+8+30); stop = .03; } if(hitAny){ p.vy = -T.POGO*arm().pogo; p.pogo = .2; p.airDash = true; p.air = jumps(); p.atk = 0; } }
     for(const w of SAWS_) if(p.dir[1]>0 && Math.hypot(w.x-p.x,w.y-p.y-12)<26 && p.vy!==-T.POGO){ sfx('ping'); fx('parry',w.x,w.y-8+30); p.vy = -T.POGO; p.pogo = .25; p.airDash = true; p.air = jumps(); p.atk = 0; }
     if(p.dir[1]<=0 && !p.clank && p.dir[0]){ const X=p.x+p.face*34, tx=X/TS|0, ty=(p.y-14)/TS|0; if(solid(at(tx,ty)) && !hitAny && p.hit.size===0){ p.clank = 1; if(at(tx,ty)===5) crackHit(tx,ty); const wx=(p.face>0?tx:tx+1)*TS; if(Math.abs(wx-p.x)<36){ bitsAt(wx,p.y-14,7,['#ffffff','#ffc84a',ROCK[areaAt(tx,ty)].r[3]],120,20,2); quake(1); if(!veilHit(tx,ty)) sfx('clank',{vary:.1}); } } }
@@ -281,7 +281,7 @@ function foe(f,dt){
 }
 
 const hammer = b => b.st==='smash'&&b.tm<.12 ? [b.x+(b.dir>0?18:-62),b.y-34,44,34] : b.st==='rush' ? [b.x+(b.dir>0?10:-54),b.y-50,44,26] : [0,0,0,0];
-function startFight(d){ if(has('k35')) p.fire = fireMax(); if(d.id==='morrow') Object.assign(M,{st:'calm',tm:0,cd:4,pn:0,n:0,did:0}); fight = d; layout(); gates(); sfx('gate'); sfx('roar',{rate:{guard:1,queen:1.2,priest:1.5,wolf:1.4,gear:1.1,owl:1.3,shade:1.7,eater:.75,keeper:.8,tailor:.55}[d.kind]}); SND.music(d.music,.3); quake(5); for(const b of bosses) if(b.def===d){ const m = bossLife(d); b.hp *= m/b.max; b.max = m; b.st = 'walk'; b.tm = 0; } bossIntro(d); }
+function startFight(d){ if(has('k35')) p.fire = fireMax(); fight = d; layout(); gates(); sfx('gate'); sfx('roar',{rate:{guard:1,queen:1.2,priest:1.5,wolf:1.4,gear:1.1,owl:1.3,shade:1.7,eater:.75,keeper:.8,tailor:.55}[d.kind]}); SND.music(d.music,.3); quake(5); for(const b of bosses) if(b.def===d){ const m = bossLife(d); b.hp *= m/b.max; b.max = m; b.st = 'walk'; b.tm = 0; } if(d.id==='morrow') morrowStart(); bossIntro(d); }
 function bossRun(b,dt){
   const R = b.def.room;
   if(b.st==='sleep'){ b.tm += dt; if(!dead && !fight && p.x>(R[0]+1)*TS && p.x<R[1]*TS && p.y>R[2]*TS && p.y<=R[3]*TS+2 && (p.floor||flying.has(b.kind))) startFight(b.def); return; }
@@ -360,7 +360,7 @@ function world(dt){ purseStep(dt); armStep(dt); miniStep(dt); momentTick(dt); ru
   if(juke && (A!==5||p.y>164*TS)) juke = null;
   if(!fight && !trial && !juke && !momentOn() && !bosses.some(b=>b.st==='dead')) SND.music(wasTown?(townN()>3?'menu':'roots'):TRACK[Math.max(0,place)],3.4);
   areaMix = Math.min(1,areaMix+dt*1.4);
-  const cx=p.x/TS/6|0, cy=p.y/TS/6|0; if(!homeIn()) for(let j=-1;j<2;j++) for(let i=-1;i<2;i++) seen.add((cx+i)+(cy+j)*100);
+  const cx=p.x/TS/6|0, cy=p.y/TS/6|0; if(!homeIn()&&!inSpine()) for(let j=-1;j<2;j++) for(let i=-1;i<2;i++) seen.add((cx+i)+(cy+j)*100);
 }
 function effects(dt){
   for(const b of bits){ b.life -= dt; b.vy += b.g*dt; b.x += b.vx*dt; const ny=b.y+b.vy*dt; if(!b.dust && b.vy>0 && solid(at(b.x/TS|0,ny/TS|0))){ b.vy *= -.45; b.vx *= .6; } else b.y = ny; }
@@ -477,11 +477,11 @@ function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.i
   g.save(); g.translate(-cx,-cy);
   const vis=(x,y,m=60)=>x>cx-m&&x<cx+VW+m&&y>cy-m&&y<cy+VH+m;
   /* χάρτης */
-  const N=CH*TS; for(let y=Math.floor(cy/N);y<=Math.floor((cy+VH)/N);y++) for(let x=Math.floor(cx/N);x<=Math.floor((cx+VW)/N);x++) if(x>=0&&y>=0&&x*CH<MW&&y*CH<MH) g.drawImage(chunk(x,y),x*N,y*N); else { g.fillStyle='#0a0c14'; g.fillRect(x*N,y*N,N,N); }
+  const N=CH*TS; if(!inSpine()) for(let y=Math.floor(cy/N);y<=Math.floor((cy+VH)/N);y++) for(let x=Math.floor(cx/N);x<=Math.floor((cx+VW)/N);x++) if(x>=0&&y>=0&&x*CH<MW&&y*CH<MH) g.drawImage(chunk(x,y),x*N,y*N); else { g.fillStyle='#0a0c14'; g.fillRect(x*N,y*N,N,N); }
   for(let ty=cy/TS|0;ty<=(cy+VH)/TS;ty++) for(let tx=cx/TS|0;tx<=(cx+VW)/TS;tx++) if(at(tx,ty)===0){ const A=areaAt(tx,ty), h=hash(tx,ty*3+1);     // φλόγες κεριών, μανιτάρια
       if(A===1&&h>.55&&at(tx,ty+1)===1){ const n=1+Math.floor(h*9)%3; for(let i=0;i<n;i++){ const HH=4+hash(tx+i,ty)*7|0, X=tx*TS+3+i*5, Y=ty*TS+15-HH, f=Math.floor(t*9+tx*3+i)%3; g.fillStyle='#ff8a3c'; g.fillRect(X-1,Y-2,3,3); g.fillStyle='#ffc84a'; g.fillRect(X+(f-1)*.5|0,Y-4,1,4); g.fillStyle='#fff'; g.fillRect(X,Y-1,1,1); } lamp(tx*TS+8,ty*TS+6,40,WARM); }
       if(A===0&&h>.86&&at(tx,ty+1)===1) lamp(tx*TS+8,ty*TS+8,30,WARM); if(A===2&&h>.7&&at(tx,ty+1)===1) lamp(tx*TS+8,ty*TS+8,30,COLD); if(A===3&&h>.93&&at(tx,ty-1)===1) lamp(tx*TS+8,ty*TS+8,56,[255,130,50]); }
-  townDraw(cx,cy); quarterDraw(cx,cy); extrasDraw(cx,cy); hiveDraw(cx,cy); threadDraw(); homeDraw(cx,cy); craftDraw(cx,cy);
+  townDraw(cx,cy); quarterDraw(cx,cy); extrasDraw(cx,cy); hiveDraw(cx,cy); threadDraw(); homeDraw(cx,cy); craftDraw(cx,cy); spineDraw(cx,cy,vis);
   for(const n in GATES){ const o=GATES[n]; o.a=toward(o.a??(o.shut?1:0),o.shut?1:0,.06); if(o.w){ if(o.a>0&&vis(o.x*TS,o.y*TS,160)) for(let i=0;i<o.w;i++) g.drawImage(sprite('lid',18,20,1,1,b=>{ b.rect(0,0,16,14,'#5a3a46'); b.rect(0,0,16,2,'#c9786a'); b.rect(0,12,16,2,'#2a161e'); b.rect(2,5,12,3,'#3a1a24'); b.rect(7,4,2,5,'#ecc888'); }),(o.x+i)*TS-1,o.y*TS-1); } else if(o.a>0&&vis(o.x*TS,o.y*TS,460)){ const h=Math.round(o.h*TS*o.a); g.drawImage(gateArt(o.h),0,o.h*TS-h,20,h+4,o.x*TS-2,o.y*TS-2,20,h+4); } }
   BENCHES.forEach(([x,y],i)=>{ if(i!==HBED&&vis(x*TS,y*TS)){ blit(benchArt(save.bench===i&&!lampDark(i)),x*TS,y*TS,36,52); lamp(x*TS+19,y*TS-35,lampDark(i)?0:save.bench===i?64:near==='b'+i?46:30,WARM); } }); sparkDraw();
   LEVERS.forEach(l=>{ if(vis(l.x*TS,l.y*TS)){ blit(leverArt(!!save[l.id]),l.x*TS+8,l.y*TS,16,28); lamp(l.x*TS+8,l.y*TS-14,40,save[l.id]?[120,230,190]:[255,90,70]); } });
@@ -537,7 +537,7 @@ function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.i
   if(scene&&scene.over) scene.over(cx,cy);
   hud(); sceneBars();
   /* ετοίμασε από πριν τα γειτονικά κομμάτια του χάρτη, ένα κάθε φορά */
-  if(++prep%5===0){ const N=CH*TS; find: for(let y=Math.floor((cy-90)/N);y<=Math.floor((cy+VH+90)/N);y++) for(let x=Math.floor((cx-150)/N);x<=Math.floor((cx+VW+150)/N);x++) if(x>=0&&y>=0&&x*CH<MW&&y*CH<MH&&!chunks.has(x+y*100)){ if(!slabWarm(x,y)) chunk(x,y); break find; } }
+  if(++prep%5===0&&!inSpine()){ const N=CH*TS; find: for(let y=Math.floor((cy-90)/N);y<=Math.floor((cy+VH+90)/N);y++) for(let x=Math.floor((cx-150)/N);x<=Math.floor((cx+VW+150)/N);x++) if(x>=0&&y>=0&&x*CH<MW&&y*CH<MH&&!chunks.has(x+y*100)){ if(!slabWarm(x,y)) chunk(x,y); break find; } }
 }
 /* Θάνατος: ο κόσμος χάνει το χρώμα του, το πανί πέφτει, το σπαθί μένει όρθιο και η φλόγα σβήνει */
 function deathScene(cx,cy){
@@ -620,11 +620,11 @@ function tick(dt){
   /* κοίταγμα πάνω-κάτω: λίγο αμέσως, και πιο μακριά αν το κρατήσεις */ const look=p.floor&&!p.sit&&!talk&&Math.abs(p.vx)<9&&!(p.mend>0)?(held.down?1:held.up?-1:0):0; lookT=look?lookT+dt:0; const far_=lookT>.22?look*VH*(look>0?.17:.12):0;
   const k=1-Math.exp(-7*dt), lx=p.x+(act&&act.k==='run'?-VW*.07:p.face*22), ly=p.y-26+(p.mend>0?0:held.down&&p.floor?34:held.up&&p.floor&&Math.abs(p.vx)<9?-34:0)+far_+(p.vy>300?20:0)+(act&&act.k==='cell'&&!act.full?26:0); const was=cam.y, wasX=cam.x; cam.x+=(lx-cam.x)*k; cam.y+=(ly-cam.y)*k;
   if(fight&&fight.id!=='morrow'){ const R=fight.room, F=R[3]*TS, top=flying.has(fight.kind)||fight.kind==='guard'; const l=alive(fight), bx=l.length?l.reduce((a,b)=>a+b.x,0)/l.length:p.x, m=VW*.31; cam.x=wasX+(p.x+Math.max(-m,Math.min(m,(bx-p.x)*.5))-wasX)*k*.8; if(top) cam.y=was+(Math.min(p.y-30,F+14-VH/2)-was)*k; }
-  homeCam(); glassCam();
+  homeCam(); glassCam(); titanCam();
 }
 function frame(now){ requestAnimationFrame(frame); padStep(); skySound(); if(A0||shop){ last=now; return; } const dt=Math.min((now-last)/1000,.1); last=now; if(manual) return; if(mode==='intro'){ taleScene(dt); return; } if(mode!=='play'){ if(mode==='end'&&fade>0) fade=Math.max(0,fade-dt*.35); else fade = mode==='go'?Math.min(1,fade+dt*1.7):Math.max(0,fade-dt*1.1); menuScene(dt); return; } tick(dt); draw(); }
 let manual=false;
-function begin(at){ quarterMap(); veilsReset(); errandReset(); hoursReset(); pipReset(); titanReset(); place = -1; folk = null; hush(); for(const [k] of planks) map[k]=6; planks.clear(); trial=juke=null; shards=[]; trimEq(); fight=false; layout(); talk=travel=null; $('talk').hidden=$('travel').hidden=true; bellSeq=[]; floorsReset(); for(const c of CRACKS){ c.n=0; if(save[c.id]) breakWall(c); else if(map[c.y*MW+c.x]!==5){ fill(c.x,c.y,c.w,c.h,5); chunks.clear(); } } gates(); momentReset(); coins=[]; booms=[]; coinShow=save.coin||0; bits=[]; fxs=[]; ghosts=[]; dead=0; area=-1; areaMix=1; near=null; const b=BENCHES[save.bench]; newPlayer(at?.x??(b?b[0]*TS:START[0]*TS+8),at?.y??(b?b[1]*TS:START[1]*TS)); spawnFoes(); if(b&&!at){ p.sit=1; p.upUsed=1; near='b'+save.bench; } snap(); fade=1; if(mode==='play') title(homeIn()?'The Red Door':AREAS[areaAt(p.x/TS|0,(p.y-8)/TS|0)]);
+function begin(at){ titanReset(); quarterMap(); veilsReset(); errandReset(); hoursReset(); pipReset(); place = -1; folk = null; hush(); for(const [k] of planks) map[k]=6; planks.clear(); trial=juke=null; shards=[]; trimEq(); fight=false; layout(); talk=travel=null; $('talk').hidden=$('travel').hidden=true; bellSeq=[]; floorsReset(); for(const c of CRACKS){ c.n=0; if(save[c.id]) breakWall(c); else if(map[c.y*MW+c.x]!==5){ fill(c.x,c.y,c.w,c.h,5); chunks.clear(); } } gates(); momentReset(); coins=[]; booms=[]; coinShow=save.coin||0; bits=[]; fxs=[]; ghosts=[]; dead=0; area=-1; areaMix=1; near=null; const b=BENCHES[save.bench]; newPlayer(at?.x??(b?b[0]*TS:START[0]*TS+8),at?.y??(b?b[1]*TS:START[1]*TS)); spawnFoes(); if(b&&!at){ p.sit=1; p.upUsed=1; near='b'+save.bench; } snap(); fade=1; if(mode==='play') title(homeIn()?'The Red Door':AREAS[areaAt(p.x/TS|0,(p.y-8)/TS|0)]);
 }
 /* αποθηκεύσεις από τον μικρό χάρτη: όλα μετακινήθηκαν 84 δεξιά και 18 κάτω */
 function grow(o){ if(!o||o.v===3) return o; o.v = 3; if(o.ember) o.ember = {x:o.ember.x+84*TS,y:o.ember.y+18*TS}; o.seen = (o.seen||'').split(',').filter(Boolean).map(n => (n%60+14)+((n/60|0)+3)*100).join(','); return o; }

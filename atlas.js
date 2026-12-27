@@ -63,7 +63,7 @@ function marksNow(){
     L.push(m); }
   for(const o of NPCS) if(save['t_'+o.id]&&!(o.id==='drop'&&save.child)) L.push({id:'n_'+o.id,type:o.id==='obol'?'shop':'npc',npc:o.id,x:o.x+.5,y:o.y-1,on:0,name:WHO[o.id][0],text:KNOWN[o.id]||''});
   if(save.ember) L.push({id:'ember',type:'ember',x:save.ember.x/TS,y:save.ember.y/TS-1,on:0,name:'Your lost flame',text:'It’s still burning where you left it. It’s being very patient.'+(save.ember.c?`\n${save.ember.c} ${save.ember.c===1?'coin lies':'coins lie'} beside it.`:'')});
-  L.push(...pinMarks()); L.push({id:'you',type:'you',x:homeIn()?HOUT[0]:p.x/TS,y:(homeIn()?HOUT[1]:p.y/TS)-1,on:0,name:'You',text:(save.hood||'red')==='red'?'Small, red, and not finished yet.':'Small, and not finished yet.'}); return L.sort((a,b) => RANK.indexOf(a.type)-RANK.indexOf(b.type));
+  L.push(...pinMarks()); L.push({id:'you',type:'you',x:homeIn()?HOUT[0]:inSpine()?MX/TS:p.x/TS,y:(homeIn()?HOUT[1]:inSpine()?MF:p.y/TS)-1,on:0,name:'You',text:(save.hood||'red')==='red'?'Small, red, and not finished yet.':'Small, and not finished yet.'}); return L.sort((a,b) => RANK.indexOf(a.type)-RANK.indexOf(b.type));
 }
 
 /* --- το μελάνι: δύο εικόνες, μία για μακριά και μία για κοντά --- */

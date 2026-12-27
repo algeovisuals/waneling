@@ -47,7 +47,7 @@ function skyWind(cx,cy){ const a = skyA('wind'); if(a<=0) return; const C = SKYC
   for(let i=0;i<38;i++){ if(i>=9+F*29) break; const h = hash(i,61), h2 = hash(i,62), v = (300+h*180), W_ = VW+120, x = (((h*1700+skyW.g*v*d-cx*.9)%W_)+W_)%W_-60, y = ((h2*700+Math.floor((skyW.g*v+h*1700)/W_)*53-cy*.9)%VH+VH)%VH, L = 18+h2*44*E|0; for(let k=0;k<L;k+=4){ g.globalAlpha = a*E*(i%3?.5:.95)*(1-Math.abs(k/L*2-1)); g.fillStyle = C[0]; g.fillRect(Math.round(x+k*d),Math.round(y+Math.sin((x+k*d)*.021+i)*4),4,1); } }
   /* φύλλα, χιόνι, κουρέλια */ const lf = {2:['#ffffff','#b2e3f6'],4:['#c9b8ff','#7a70c0'],7:['#fff0cc','#e8b858'],12:['#ff9a70','#ffd070']}[area]||C; for(let i=0;i<24;i++){ if(i>=4+F*20) break; const h = hash(i,71), v = 150+h*120, W_ = VW+40, x = (((h*900+skyW.g*v*d-cx)%W_)+W_)%W_-20, y = ((hash(i,72)*600+Math.sin(skyW.g*3+i)*12+skyW.g*14-cy)%VH+VH)%VH, f = Math.floor(skyW.g*9+i)%4; g.globalAlpha = a*(.5+F*.5); g.fillStyle = lf[i&1]; g.fillRect(Math.round(x),Math.round(y),f&1?4:3,f&1?2:3); if(f===2) g.fillRect(Math.round(x)+2,Math.round(y)-1,1,1); }
   g.globalAlpha = 1; }
-function skyDraw(cx,cy){ if(!skyW.k||homeIn()) return; skyRain(cx,cy); skyWind(cx,cy); skyFog(cx,cy); }
+function skyDraw(cx,cy){ if(!skyW.k||homeIn()||inSpine()) return; skyRain(cx,cy); skyWind(cx,cy); skyFog(cx,cy); }
 /* σταγόνες στο στρογγυλό τζάμι, όσο βρέχει έξω */
 function skyPane(X,Y){ const a = skyA('rain'); if(a<=0) return; g.fillStyle = '#cfe0ff'; for(let i=0;i<20;i++){ const x = hash(i,81)*48-24|0, H_ = Math.sqrt(Math.max(0,25*25-x*x)), q = (hash(i,82)+t*(.12+hash(i,83)*.35))%1, y = -H_+q*H_*2; g.globalAlpha = a*.55; g.fillRect(X+x,Math.round(Y+y),1,3); g.globalAlpha = a*.2; g.fillRect(X+x,Math.round(Y+y)-6,1,6); } g.globalAlpha = 1; }
 let skyLast = 0;
