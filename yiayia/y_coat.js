@@ -1,0 +1,20 @@
+/* ============ ΚΑΘΕ ΜΑΝΤΗΛΙ ΜΕ ΤΟ ΔΙΚΟ ΤΟΥ ΚΑΠΕΛΟ ============ οι ειδικές φορεσιές αλλάζουν και φόρεμα και κεφάλι */
+const YHAT = {
+  play(b,x,y){ for(const [i,j] of [[-5,-6],[-1,-7],[3,-6],[-3,-9],[1,-10],[-1,-12]]) orb(b,x+i,y+j,2.5,2.4,YR.purple,null,.06); tube(b,[[x,y-12],[x+3,y-15]],() => .8,YR.brown); orb(b,x+5,y-12,2.8,1.8,YR.green); },
+  martin(b,x,y,s,R){ for(let j=-9;j<9;j++) for(let i=-10;i<4;i++) if(((i+20)/3|0)+((j+20)/3|0)&1&&Math.hypot(i+1.5,j)<7.4&&i<-1-Math.max(0,j)*.2) b.px(x+i,y+j,'#ffffff'); },
+  taper(b,x,y){ tube(b,[[x-2,y-6],[x-2,y-12]],() => 2.4,YR.white); const f = Math.sin(t*9)*.8; tube(b,[[x-2,y-13],[x-2+f,y-16],[x-2+f*1.4,y-19]],u => 2*(1-u)+.4,YR.gold,null,.24); },
+  rust(b,x,y){ form(b,[[x-10,y-3],[x-8,y-11],[x+5,y-11],[x+7,y-3]],YR.grey,5); tube(b,[[x-11,y-3],[x+8,y-3]],() => 1.3,YR.grey,null,.16); tube(b,[[x-10,y-5],[x-15,y-6]],() => 1.2,YR.dark); for(const i of [-5,-1,3]) b.rect(x+i,y-7,1,1,'#3c3c54'); },
+  brass(b,x,y){ orb(b,x-1,y-5,11.5,3.2,YR.straw); orb(b,x-1,y-9,6,5,YR.straw,(X,Y,v) => v+((Math.round(X)+Math.round(Y))%2?-.06:.05)); tube(b,[[x-7,y-6],[x-1,y-5],[x+5,y-6]],() => 1.1,YR.blue); },
+  lamp(b,x,y){ tube(b,[[x-4,y-7],[x-1,y-13],[x+5,y-14],[x+8,y-11]],() => .7,YR.grey); orb(b,x+9,y-8,2.8,3.2,YR.gold,null,.3); b.rect(x+7,y-12,4,1,'#6a431e'); b.rect(x+8,y-9,2,3,'#ffffff'); },
+  fold(b,x,y){ form(b,[[x-12,y-5],[x-1,y-15],[x+9,y-5],[x+5,y-3],[x-8,y-3]],YR.white,3); b.line(x-1,y-15,x-1,y-4,'#b0b8dc'); b.line(x-8,y-4,x-1,y-8,'#b0b8dc'); b.rect(x+2,y-7,3,1,'#dc3c44'); },
+  mothling(b,x,y){ for(const k of [-1,1]){ tube(b,[[x-1,y-7],[x-1+k*3,y-12],[x-1+k*7,y-14+Math.sin(t*5+k)]],() => .7,YR.brown); orb(b,x-1+k*7,y-15+Math.sin(t*5+k),1.9,1.8,YR.gold,null,.1); } },
+  cres(b,x,y){ orb(b,x-4,y-9,6,5.8,YR.gold,null,.16); b.ell(x-6,y-10,1.3,1.2,'#c07c1c'); b.ell(x-2,y-8,1,1,'#c07c1c'); b.ell(x-4,y-13,.9,.8,'#c07c1c'); },
+  kint(b,x,y){ for(const [i,j,k,l] of [[-8,-3,-5,0],[-5,0,-7,4],[-5,0,-2,-5],[-2,-5,1,-8]]) b.line(x+i,y+j,x+k,y+l,'#ffe070'); },
+  puff(b,x,y){ const r = 6; for(let i=0;i<22;i++){ const a = i*.571, R = r*(i&1?1:.66); b.px(x-2+Math.cos(a)*R,y-12+Math.sin(a)*R,i%3?'#ffffff':'#d8e8f4'); b.px(x-2+Math.cos(a)*R*.5,y-12+Math.sin(a)*R*.5,'#e8f4ff'); } tube(b,[[x-2,y-6],[x-2,y-11]],() => .7,YR.green); },
+  well(b,x,y){ form(b,[[x-8,y-5],[x-7,y-13],[x+5,y-13],[x+6,y-5]],YR.brown,4,(X,Y,v) => v+((Math.round(X)%4)===0?-.2:0)); tube(b,[[x-9,y-7],[x+6,y-7]],() => 1,YR.grey,null,.1); tube(b,[[x-7,y-13],[x-1,y-18],[x+5,y-13]],() => .7,YR.grey); },
+  granted(b,x,y){ for(let i=0;i<4;i++){ const a = t*1.6+i*1.571, X = x-1+Math.cos(a)*9, Y = y-9+Math.sin(a)*2.6; b.rect(X-1,Y,3,1,'#ffe070'); b.rect(X,Y-1,1,3,'#fffad0'); } },
+  windup(b,x,y){ const w = Math.cos(t*3); tube(b,[[x-9,y+12],[x-16,y+12]],() => 1.2,YR.gold); for(const k of [-1,1]) orb(b,x-18,y+12+k*w*4.4,2.8,Math.max(1,Math.abs(w)*3),YR.gold); form(b,[[x-6,y-6],[x-5,y-12],[x+3,y-12],[x+4,y-6]],YR.red,3); tube(b,[[x-7,y-6],[x+6,y-6]],() => 1,YR.gold); },
+  antler(b,x,y){ for(let i=0;i<6;i++){ const a = -2.9+i*.5, X = x-1+Math.cos(a)*8, Y = y+1+Math.sin(a)*8.4; orb(b,X,Y,2.5,2.4,[YR.pink,YR.white,YR.gold,YR.red][i%4],null,.06); b.px(X,Y,'#ffe070'); } orb(b,x-9,y-1,2,1.5,YR.green); orb(b,x+5,y-7,1.8,1.4,YR.green); },
+  shroom(b,x,y){ for(let j=0;j<=10;j++){ const u = 1-j/10, w = 12*Math.sqrt(1-u*u); for(let i=-w;i<=w;i++) b.px(x-1+i,y-14+j,YR.purple[Math.max(1,Math.min(4,2+(i>0?1:0)+(u>.7?1:0)+(bay(i+40|0,j)>.7?1:0)-(u<.15?1:0)))]); } for(const [i,j,r] of [[-6,-7,1.8],[0,-11,2],[6,-7,1.8]]) orb(b,x-1+i,y+j,r,r*.85,YR.white,null,.1); },
+  wiz(b,x,y){ orb(b,x-1,y-7,10,4.4,YR.grey,(X,Y,v,u,w) => v+Math.sin(Math.hypot(u,w)*8)*.1,.06); tube(b,[[x-1,y-11],[x-1,y-13]],() => 1,YR.dark); orb(b,x-1,y-14,2.3,2,YR.red); } };
+function yHat(b,H,x,y,s,R){ const f = H.form&&YHAT[H.form]; if(f) f(b,x,y,s,R); else if(H.id==='xnight'||/Night/.test(H.name)){ tube(b,[[x-3,y-7],[x-8,y-12],[x-14,y-9]],u => 4.4*(1-u)+1,R,null,.04); orb(b,x-15,y-8,2.2,2.1,YR.white,null,.14); } }
