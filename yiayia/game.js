@@ -532,7 +532,7 @@ function draw(){ Pix.now++; if(inSky()){ skyRide(); wingWipe(wipeAt(scene)); G.i
   if(!homeIn()) airs(cx,cy,true); skyDraw(cx,cy); fgDraw(cx,cy);
   if(dead) deathScene(cx,cy);
   /* κύκλος που κλείνει και ανοίγει */
-  const f=dead?0:fade; if(f>0){ const R=Math.max(0,(1-f))*Math.hypot(VW,VH)*.6, X=p.x-cx, Y=p.y-12-cy; g.fillStyle='#0a0c14'; for(let y=0;y<VH;y+=4){ const d=R*R-(y+2-Y)**2, w=d>0?Math.floor(Math.sqrt(d)/4)*4:0; if(w){ g.fillRect(0,y,X-w,4); g.fillRect(X+w,y,VW,4); } else g.fillRect(0,y,VW,4); } }
+  const f=dead?0:fade; if(f>0) slipIris(g,VW,VH,Math.round(p.x-cx),Math.round(p.y-14-cy),1-f,'#0e1030');
   if(scene&&scene.moth) wingWipe(wipeAt(scene));
   if(scene&&scene.over) scene.over(cx,cy);
   hud(); sceneBars();
@@ -622,7 +622,7 @@ function tick(dt){
   if(fight&&fight.id!=='morrow'){ const R=fight.room, F=R[3]*TS, top=flying.has(fight.kind)||fight.kind==='guard'; const l=alive(fight), bx=l.length?l.reduce((a,b)=>a+b.x,0)/l.length:p.x, m=VW*.31; cam.x=wasX+(p.x+Math.max(-m,Math.min(m,(bx-p.x)*.5))-wasX)*k*.8; if(top) cam.y=was+(Math.min(p.y-30,F+14-VH/2)-was)*k; }
   homeCam(); glassCam(); titanCam();
 }
-function frame(now){ requestAnimationFrame(frame); padStep(); skySound(); if(A0||shop){ last=now; return; } const dt=Math.min((now-last)/1000,.1); last=now; if(manual) return; if(mode==='intro'){ taleScene(dt); return; } if(mode!=='play'){ if(mode==='end'&&fade>0) fade=Math.max(0,fade-dt*.35); else fade = mode==='go'?Math.min(1,fade+dt*1.7):Math.max(0,fade-dt*1.1); menuScene(dt); return; } tick(dt); draw(); }
+function frame(now){ requestAnimationFrame(frame); if(!window.yReady){ last = now; return; } padStep(); skySound(); if(A0||shop){ last=now; return; } const dt=Math.min((now-last)/1000,.1); last=now; if(manual) return; if(mode==='intro'){ taleScene(dt); return; } if(mode!=='play'){ if(mode==='end'&&fade>0) fade=Math.max(0,fade-dt*.35); else fade = mode==='go'?Math.min(1,fade+dt*1.7):Math.max(0,fade-dt*1.1); menuScene(dt); return; } tick(dt); draw(); }
 let manual=false;
 function begin(at){ titanReset(); quarterMap(); veilsReset(); errandReset(); hoursReset(); pipReset(); place = -1; folk = null; hush(); for(const [k] of planks) map[k]=6; planks.clear(); trial=juke=null; shards=[]; trimEq(); fight=false; layout(); talk=travel=null; $('talk').hidden=$('travel').hidden=true; bellSeq=[]; floorsReset(); for(const c of CRACKS){ c.n=0; if(save[c.id]) breakWall(c); else if(map[c.y*MW+c.x]!==5){ fill(c.x,c.y,c.w,c.h,5); chunks.clear(); } } gates(); momentReset(); coins=[]; booms=[]; coinShow=save.coin||0; bits=[]; fxs=[]; husks=[]; plates=[]; fedUp=[]; noms=[]; ghosts=[]; dead=0; area=-1; areaMix=1; near=null; const b=BENCHES[save.bench]; newPlayer(at?.x??(b?b[0]*TS:START[0]*TS+8),at?.y??(b?b[1]*TS:START[1]*TS)); spawnFoes(); if(b&&!at){ p.sit=1; p.upUsed=1; near='b'+save.bench; } snap(); fade=1; if(mode==='play') title(homeIn()?'The Red Door':AREAS[areaAt(p.x/TS|0,(p.y-8)/TS|0)]);
 }
